@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-11-09.1">
+<meta name="lp-versione" content="2026-12-02.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -183,6 +183,43 @@ table.clas tr.noi td{background:var(--bordeaux-ch);color:var(--bordeaux);font-we
 .chip{white-space:nowrap;border:1px solid var(--line);color:var(--ink-2);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;background:var(--card);cursor:pointer}
 .chip:hover{border-color:var(--ink-2)}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* sport: banner in cima, schede per sport e categoria */
+.bn-wrap{margin:0 0 24px}
+.bn-scroll{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px;box-shadow:var(--ombra)}
+.bn-scroll::-webkit-scrollbar{display:none}
+.bn{flex:0 0 100%;scroll-snap-align:start;position:relative;aspect-ratio:16/5;min-height:150px;display:flex;align-items:flex-end;color:#fff;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,#1F5130,#0F2418)}
+.bn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.bn.con-testo:not(.senza)::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,6,8,.74),rgba(12,6,8,.12) 72%)}
+.bn.senza::after{content:'';position:absolute;right:-60px;top:-90px;width:250px;height:250px;border-radius:50%;background:var(--ocra);opacity:.85;z-index:-1}
+.bn-in{padding:clamp(18px,3.4vw,32px);display:flex;flex-direction:column;gap:6px;max-width:660px}
+.bn-in b{font-family:var(--font-t);font-weight:800;font-size:clamp(22px,3.6vw,38px);letter-spacing:-.04em;line-height:1.04}
+.bn-txt{opacity:.9;font-size:clamp(14px,1.8vw,17px);line-height:1.4}
+.bn-tag{align-self:flex-start;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:var(--ocra);color:#3A2205;padding:3px 8px;border-radius:6px}
+.bn-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.bn-dots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:#D8CCBA;cursor:pointer;transition:width .2s,background .2s}
+.bn-dots button.on{width:22px;background:var(--bordeaux)}
+@media(max-width:640px){.bn{aspect-ratio:2/1}.bn-scroll{border-radius:18px}}
+.sp-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin-bottom:10px}
+.sp-tabs::-webkit-scrollbar{display:none}
+.sp-tab{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;font-weight:700;font-size:15px;background:var(--card);border:1px solid var(--line);color:var(--ink-2)}
+.sp-tab i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--muted));flex:none}
+.sp-tab small{font-weight:600;opacity:.6;font-size:12.5px}
+.sp-tab:hover{border-color:var(--ink-2)}
+.sp-tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.sp-tab.on i{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.sp-cat .chip{font-size:13.5px;padding:6px 13px}
+.sp-gr-hd{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.sp-gr-hd span{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.sp-gr-hd i{flex:1;height:1px;background:var(--line)}
+.sq-cat{display:inline-block;vertical-align:middle;margin-left:10px;font-family:var(--font);font-size:12px;font-weight:700;letter-spacing:.03em;padding:3px 10px;border-radius:999px;background:var(--bordeaux-ch);color:var(--bordeaux)}
+.tab-cat{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:rgba(255,255,255,.14);padding:2px 7px;border-radius:5px;margin-bottom:5px}
+.sport-art{margin-top:18px}
+.art-sport{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.art-sport .vedi{font-size:13.5px}
+.sp-adm-gr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.sp-adm-gr .chips{margin:0;padding:0}
+.sp-adm-sp{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);min-width:96px}
+.riga-adm .bn-adm{width:120px;height:44px;object-fit:cover;flex:none;border-radius:8px;background:linear-gradient(135deg,#1F5130,#0F2418)}
 
 /* foto */
 .mosaico{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:150px;gap:10px}
@@ -850,26 +887,49 @@ const META_DEFAULT = {
       { id: 'b6', tipo: 'invito' }
     ]
   },
-  sport: { squadre: [], partite: [] },
+  sport: { squadre: [], partite: [], banner: [] },
   gallerie: { album: [] },
   numeri: { numeri: [] },
   agenda: { eventi: [] }
 };
 const TIPI_BLOCCO = {
   apertura: 'Articolo d\'apertura', riga: 'Riga di articoli scelti', ultimi: 'Ultimi articoli (automatico)',
-  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Risultati sportivi', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Invito a scrivere per La Piazza', avviso: 'Avviso / banner'
+  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Invito a scrivere per La Piazza', avviso: 'Avviso / banner'
 };
 function voceIndice(a) {
   return {
     id: a.id, titolo: a.titolo || '', occhiello: a.occhiello || '', sommario: a.sommario || riassunto(a.testo),
     categoria: a.categoria || '', autore: a.autore || '', data: a.data || a.creato || Date.now(),
     immagine: a.immagine || '', numero: a.numero || '',
-    minuti: Math.max(1, Math.round(testoPiano(a.testo).split(' ').length / 200))
+    minuti: Math.max(1, Math.round(testoPiano(a.testo).split(' ').length / 200)),
+    // sport: disciplina, squadra collegata e "solo nella sezione Sport"
+    ...(isArtSport(a) && a.sport ? { sport: String(a.sport).trim() } : {}),
+    ...(isArtSport(a) && a.squadraId ? { squadraId: a.squadraId } : {}),
+    ...(isArtSport(a) && a.soloSport ? { soloSport: true } : {})
   };
+}
+/* ---------- sport: utilità ---------- */
+const SPORT_SUGG = ['Calcio', 'Calcio a 5', 'Pallavolo', 'Pallacanestro', 'Tennis', 'Ciclismo', 'Podismo', 'Bocce', 'Ginnastica', 'Nuoto'];
+const CAT_SUGG = ['Maschile', 'Femminile', 'Misto', 'Prima squadra', 'Juniores', 'Allievi', 'Giovanissimi', 'Esordienti', 'Pulcini', 'Under 13', 'Under 15', 'Under 17', 'Under 19', 'Amatori', 'Veterani'];
+const isArtSport = a => !!a && (a.categoria === 'Sport' || !!a.sport);
+const inPrimaPagina = a => !(a.soloSport && isArtSport(a));
+const sportSq = s => String((s && s.sport) || '').trim() || 'Altri sport';
+const slugSport = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'sport';
+const descrSquadra = s => [s.sport, s.categoria, s.campionato].filter(Boolean).join(' · ');
+function sportDi(sq) { const l = []; (sq || []).forEach(s => { const k = sportSq(s); if (!l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
+function categorieDi(sq) { const l = []; (sq || []).forEach(s => { const k = String(s.categoria || '').trim(); if (k && !l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
+function sportArt(a, sq) { const t = a.squadraId && (sq || []).find(s => s.id === a.squadraId); return String(a.sport || (t ? sportSq(t) : '')).trim(); }
+/* l'articolo rientra nel filtro sport / categoria scelto? */
+function artNelFiltro(a, sq, sport, cat) {
+  if (!isArtSport(a)) return false;
+  const t = a.squadraId && (sq || []).find(s => s.id === a.squadraId);
+  if (sport && norm(sportArt(a, sq)) !== norm(sport)) return false;
+  if (cat && !(t && norm(t.categoria) === norm(cat))) return false;
+  return true;
 }
 
 /* ---------- modalità demo (localStorage) ---------- */
-const DEMO_KEY = 'lapiazza_demo_v4';
+const DEMO_KEY = 'lapiazza_demo_v5';
 let demoMem = null;
 function demoLoad() {
   if (demoMem) return demoMem;
@@ -890,8 +950,10 @@ function demoSeed() {
       testo: 'Le corti rurali sono state per secoli il centro della vita agricola: abitazione, stalla, fienile e aia raccolti attorno a uno spazio comune dove si lavorava e si viveva insieme.\n\nOgni corte custodisce nomi, soprannomi e mestieri che la memoria del paese conserva ancora. In questa rubrica proveremo a raccontarli, numero dopo numero, con l\'aiuto di chi li ha vissuti.' + es },
     { id: 'a3', categoria: 'Cultura', titolo: 'Un autunno di incontri in biblioteca', occhiello: 'Presentazioni di libri, letture per ragazzi e serate a tema', immagine: segnaposto('Cultura', '#2F4858', '#86A7B5'), data: ora - 6 * G,
       testo: 'La stagione autunnale porta con sé un calendario di appuntamenti dedicati alla lettura e al confronto.\n\nIl programma completo sarà pubblicato su queste pagine e nella sezione **Eventi**: chi vuole proporre un incontro può contattare la redazione.' + es },
-    { id: 'a4', categoria: 'Sport', titolo: 'Calcio a 5, la stagione è partita', occhiello: 'Primi punti in classifica e un calendario fitto di impegni', immagine: segnaposto('Sport', '#1F5130', '#7FB08A'), data: ora - 8 * G,
+    { id: 'a4', categoria: 'Sport', sport: 'Calcio a 5', squadraId: 's1', titolo: 'Calcio a 5, la stagione è partita', occhiello: 'Primi punti in classifica e un calendario fitto di impegni', immagine: segnaposto('Sport', '#1F5130', '#7FB08A'), data: ora - 8 * G,
       testo: 'Esordio positivo davanti al pubblico di casa: una partita combattuta, decisa nel secondo tempo.\n\nRisultati, prossimi impegni e classifica sono sempre aggiornati nella sezione **Sport** del sito.' + es },
+    { id: 'a9', categoria: 'Sport', sport: 'Calcio', squadraId: 's3', soloSport: true, titolo: 'Le ragazze del calcio femminile vincono il derby', occhiello: 'Tre gol nella ripresa e primo posto in classifica', immagine: segnaposto('Calcio', '#2C5E9A', '#86A7D6'), data: ora - 2 * G,
+      testo: 'Una partita a due facce: primo tempo bloccato, poi la squadra di casa ha preso il controllo del gioco.\n\nArticolo visibile solo nella sezione **Sport**.' + es },
     { id: 'a5', categoria: 'Eventi', titolo: 'Castagne e mercatino: la piazza si riempie', occhiello: 'Una domenica di festa con bancarelle, musica e prodotti del territorio', immagine: segnaposto('Eventi', '#7A3E12', '#E0A458'), data: ora - 15 * G,
       testo: 'La piazza torna a essere il cuore del paese con una giornata dedicata ai sapori dell\'autunno.\n\nLe fotografie della giornata sono nella sezione **Foto**.' + es },
     { id: 'a6', categoria: 'Lettere', titolo: 'Scrivere alla redazione', occhiello: 'Lettere, segnalazioni e proposte: come contribuire al giornale', immagine: '', data: ora - 40 * G,
@@ -914,7 +976,9 @@ function demoSeed() {
       layout: clone(META_DEFAULT.layout),
       sport: {
         squadre: [
-          { id: 's1', nome: 'Futsal Fabbrico', sport: 'Calcio a 5', campionato: 'Campionato (esempio)', classifica: 'Polisportiva Alfa; 12; 5\nFutsal Fabbrico; 10; 5\nSporting Beta; 9; 5\nReal Gamma; 6; 5\nAtletico Delta; 3; 5' },
+          { id: 's3', nome: 'Fabbrico', sport: 'Calcio', categoria: 'Femminile', campionato: 'Eccellenza (esempio)', classifica: 'Fabbrico; 13; 5\nSporting Alfa; 11; 5\nReal Beta; 7; 5' },
+          { id: 's4', nome: 'Fabbrico', sport: 'Calcio', categoria: 'Prima squadra', campionato: 'Prima categoria (esempio)', classifica: '' },
+          { id: 's1', nome: 'Futsal Fabbrico', sport: 'Calcio a 5', categoria: 'Maschile', campionato: 'Campionato (esempio)', classifica: 'Polisportiva Alfa; 12; 5\nFutsal Fabbrico; 10; 5\nSporting Beta; 9; 5\nReal Gamma; 6; 5\nAtletico Delta; 3; 5' },
           { id: 's2', nome: 'Volley Fabbrico', sport: 'Pallavolo', campionato: 'Campionato (esempio)', classifica: '' }
         ],
         partite: [
@@ -922,7 +986,14 @@ function demoSeed() {
           { id: 'p2', squadraId: 's1', data: d(-14), ora: '21:30', casa: 'Polisportiva Alfa', ospite: 'Futsal Fabbrico', gc: 2, go: 2, competizione: '4ª giornata' },
           { id: 'p3', squadraId: 's1', data: d(5), ora: '21:00', casa: 'Real Gamma', ospite: 'Futsal Fabbrico', gc: '', go: '', competizione: '6ª giornata' },
           { id: 'p4', squadraId: 's2', data: d(-3), ora: '18:00', casa: 'Volley Fabbrico', ospite: 'Pallavolo Epsilon', gc: 3, go: 1, competizione: '' },
-          { id: 'p5', squadraId: 's2', data: d(9), ora: '20:30', casa: 'Volley Zeta', ospite: 'Volley Fabbrico', gc: '', go: '', competizione: '' }
+          { id: 'p5', squadraId: 's2', data: d(9), ora: '20:30', casa: 'Volley Zeta', ospite: 'Volley Fabbrico', gc: '', go: '', competizione: '' },
+          { id: 'p6', squadraId: 's3', data: d(-2), ora: '15:00', casa: 'Fabbrico', ospite: 'Real Beta', gc: 3, go: 0, competizione: '5ª giornata' },
+          { id: 'p7', squadraId: 's3', data: d(6), ora: '15:00', casa: 'Sporting Alfa', ospite: 'Fabbrico', gc: '', go: '', competizione: '6ª giornata' },
+          { id: 'p8', squadraId: 's4', data: d(-1), ora: '14:30', casa: 'Atletico Gamma', ospite: 'Fabbrico', gc: 1, go: 1, competizione: '9ª giornata' }
+        ],
+        banner: [
+          { id: 'bn1', etichetta: 'Sponsor', titolo: 'Il tuo banner qui', testo: 'Spazio per gli sponsor delle squadre del paese (esempio)', immagine: '', link: '', sport: '', attivo: true },
+          { id: 'bn2', etichetta: 'In evidenza', titolo: 'Torneo di calcio femminile', testo: 'Banner di esempio visibile solo nella scheda Calcio', immagine: segnaposto('Torneo', '#2C5E9A', '#86A7D6'), link: '', sport: 'Calcio', attivo: true }
         ]
       },
       gallerie: {
@@ -1373,9 +1444,9 @@ function Tabellino({ s, partite }) {
   const pro = p.filter(x => !giocata(x) && x.data >= oggi).sort(perDataAsc)[0];
   const e = ult && esito(ult, s.nome);
   return (
-    <a className="tabellino" href="#/sport">
+    <a className="tabellino" href={'#/sport/' + slugSport(sportSq(s))}>
       <div className="tab-hd">
-        <div><b>{s.nome}</b><small>{[s.sport, s.campionato].filter(Boolean).join(' · ')}</small></div>
+        <div>{s.categoria && <span className="tab-cat">{s.categoria}</span>}<b>{s.nome}</b><small>{[s.sport, s.campionato].filter(Boolean).join(' · ')}</small></div>
         {e && <span className={'esito e-' + e.toLowerCase()}>{{ V: 'VITTORIA', P: 'PAREGGIO', S: 'SCONFITTA' }[e]}</span>}
       </div>
       {ult ? <>
@@ -1392,13 +1463,59 @@ function Tabellino({ s, partite }) {
   );
 }
 
-function BloccoSport({ sport }) {
-  const sq = sport.squadre || [];
-  if (!sq.length) return null;
+function bannerAttivi(sport, nomeSport) {
+  return (sport.banner || []).filter(b => b.attivo !== false && (b.immagine || b.titolo) && (!b.sport || norm(b.sport) === norm(nomeSport || '')));
+}
+/* banner a scorrimento in cima alla sezione Sport (sponsor, avvisi, eventi) */
+function BannerSport({ banner }) {
+  const ref = useRef(null);
+  const [i, setI] = useState(0);
+  const n = banner.length;
+  const vai = k => { const el = ref.current; if (el) el.scrollTo({ left: k * el.clientWidth, behavior: 'smooth' }); };
+  useEffect(() => {
+    if (n < 2 || MOTO_RIDOTTO) return;
+    const t = setInterval(() => {
+      const el = ref.current; if (!el || el.matches(':hover') || document.hidden) return;
+      vai((Math.round(el.scrollLeft / el.clientWidth) + 1) % n);
+    }, 6000);
+    return () => clearInterval(t);
+  }, [n]);
+  if (!n) return null;
+  return (
+    <div className="bn-wrap" role="region" aria-label="In evidenza">
+      <div className="bn-scroll" ref={ref} onScroll={e => { const el = e.currentTarget; setI(Math.round(el.scrollLeft / Math.max(1, el.clientWidth))); }}>
+        {banner.map(b => {
+          const esterno = /^https?:\/\//i.test(b.link || '');
+          const testo = b.titolo || b.testo;
+          const cls = 'bn' + (b.immagine ? '' : ' senza') + (testo ? ' con-testo' : '');
+          const dentro = <>
+            {b.immagine && <img src={imgUrl(b.immagine, 1600)} style={posFoto(b.immagine)} alt={testo ? '' : (b.etichetta || 'Banner')} />}
+            {(testo || b.etichetta) && <div className="bn-in">
+              {b.etichetta && <span className="bn-tag">{b.etichetta}</span>}
+              {b.titolo && <b>{b.titolo}</b>}
+              {b.testo && <span className="bn-txt">{b.testo}</span>}
+            </div>}
+          </>;
+          return b.link ? <a key={b.id} className={cls} href={b.link} target={esterno ? '_blank' : undefined} rel={esterno ? 'noopener' : undefined}>{dentro}</a>
+            : <div key={b.id} className={cls}>{dentro}</div>;
+        })}
+      </div>
+      {n > 1 && <div className="bn-dots">{banner.map((b, k) => <button key={b.id} className={k === i ? 'on' : ''} aria-label={'Banner ' + (k + 1) + ' di ' + n} onClick={() => vai(k)} />)}</div>}
+    </div>
+  );
+}
+
+function BloccoSport({ sport, b = {}, articoli = [] }) {
+  const sel = String(b.sport || '').trim();
+  const sq = (sport.squadre || []).filter(s => !sel || norm(sportSq(s)) === norm(sel));
+  const banner = b.banner ? bannerAttivi(sport, sel) : [];
+  if (!sq.length && !articoli.length && !banner.length) return null;
   return (
     <section className="sez">
-      <SezHd t="Sport" sub="Le squadre del paese" link="#/sport" label="Risultati e classifiche" />
-      <div className="sport-scroll">{sq.map(s => <Tabellino key={s.id} s={s} partite={sport.partite || []} />)}</div>
+      <SezHd t={b.titolo || sel || 'Sport'} sub={sel ? 'Risultati e notizie' : 'Le squadre del paese'} link={sel ? '#/sport/' + slugSport(sel) : '#/sport'} label="Risultati e classifiche" />
+      {banner.length > 0 && <BannerSport banner={banner} />}
+      {sq.length > 0 && <div className="sport-scroll">{sq.map(s => <Tabellino key={s.id} s={s} partite={sport.partite || []} />)}</div>}
+      {articoli.length > 0 && <div className="griglia sport-art">{articoli.map(a => <Card key={a.id} a={a} />)}</div>}
     </section>
   );
 }
@@ -1464,11 +1581,11 @@ function vociTicker(dati, pubblicati) {
   const oggi = oggiISO();
   if (T.risultati) sq.forEach(s => {
     const u = pt.filter(p => p.squadraId === s.id && giocata(p)).sort(perDataDesc)[0];
-    if (u) voci.push({ k: 'r' + s.id, tag: s.sport || 'Sport', testo: `${u.casa} ${u.gc}–${u.go} ${u.ospite}`, link: '#/sport', esito: esito(u, s.nome) });
+    if (u) voci.push({ k: 'r' + s.id, tag: [s.sport, s.categoria].filter(Boolean).join(' ') || 'Sport', testo: `${u.casa} ${u.gc}–${u.go} ${u.ospite}`, link: '#/sport/' + slugSport(sportSq(s)), esito: esito(u, s.nome) });
   });
   if (T.prossime) sq.forEach(s => {
     const n = pt.filter(p => p.squadraId === s.id && !giocata(p) && p.data >= oggi).sort(perDataAsc)[0];
-    if (n) voci.push({ k: 'p' + s.id, tag: 'Prossima', testo: `${n.casa} – ${n.ospite} · ${fmtGiorno(n.data)}${n.ora ? ' ' + n.ora : ''}`, link: '#/sport' });
+    if (n) voci.push({ k: 'p' + s.id, tag: 'Prossima' + (s.categoria ? ' ' + s.categoria : ''), testo: `${n.casa} – ${n.ospite} · ${fmtGiorno(n.data)}${n.ora ? ' ' + n.ora : ''}`, link: '#/sport/' + slugSport(sportSq(s)) });
   });
   if (T.eventi) { const lim = isoDa(new Date(Date.now() + 14 * 864e5)); evProssimi(dati.agenda).filter(e => e.data <= lim).slice(0, 3).forEach(e => voci.push({ k: 'e' + e.id, tag: 'Agenda', testo: `${e.titolo} · ${fmtGiorno(e.data)}${e.ora ? ' ' + e.ora : ''}`, link: '#/agenda' })); }
   if (T.articoli) pubblicati.slice(0, +T.nArticoli || 4).forEach(a => voci.push({ k: 'a' + a.id, tag: a.categoria || 'Articolo', testo: a.titolo, link: '#/articolo/' + a.id, col: coloreCat(a.categoria) }));
@@ -1506,15 +1623,25 @@ function Home({ dati, pubblicati, editor }) {
     if (b.tipo === 'apertura' && perId[b.articolo]) usati.add(b.articolo);
     if (b.tipo === 'riga') (b.articoli || []).forEach(id => { if (perId[id]) usati.add(id); });
   });
-  const prendi = (n, cat) => {
+  const prendi = (n, cat, filtro) => {
     const out = [];
     for (const a of pubblicati) {
       if (out.length >= n) break;
-      if (usati.has(a.id) || (cat && a.categoria !== cat)) continue;
+      // gli articoli "solo nella sezione Sport" non vanno in prima pagina in automatico
+      if (usati.has(a.id) || !inPrimaPagina(a) || (cat && a.categoria !== cat) || (filtro && !filtro(a))) continue;
       out.push(a); usati.add(a.id);
     }
     return out;
   };
+  // i blocchi Sport si prendono per primi i loro articoli, così non finiscono negli "Ultimi articoli"
+  const squadre = (dati.sport || {}).squadre || [];
+  const artSport = {};
+  blocchi.forEach(b => {
+    if (b.tipo !== 'sport') return;
+    const n = b.nArt == null ? 3 : +b.nArt || 0;
+    const sel = String(b.sport || '').trim();
+    artSport[b.id] = n > 0 ? prendi(n, '', a => isArtSport(a) && (!sel || norm(sportArt(a, squadre)) === norm(sel))) : [];
+  });
   const periodicita = (dati.layout.testata || {}).periodicita;
   const el = blocchi.map((b, i) => {
     const x = (() => { switch (b.tipo) {
@@ -1528,7 +1655,7 @@ function Home({ dati, pubblicati, editor }) {
             <div className="griglia">{l.map(a => <Card key={a.id} a={a} />)}</div>
           </section>) : null;
       }
-      case 'sport': return (dati.sport.squadre || []).length ? <BloccoSport key={b.id} sport={dati.sport} /> : null;
+      case 'sport': return <BloccoSport key={b.id} sport={dati.sport} b={b} articoli={artSport[b.id] || []} />;
       case 'galleria': return (dati.gallerie.album || []).some(a => (a.foto || []).length) ? <BloccoGalleria key={b.id} gallerie={dati.gallerie} albumId={b.album} /> : null;
       case 'numero': return (dati.numeri.numeri || []).length ? <BloccoNumero key={b.id} numeri={dati.numeri} periodicita={periodicita} /> : null;
       case 'invito': return <BloccoInvito key={b.id} />;
@@ -1643,7 +1770,7 @@ function VistaArticolo({ a, social }) {
   const gal = a.galleria || [];
   return (
     <article className="art">
-      <ChipCat c={a.categoria} />
+      <div className="art-sport"><ChipCat c={a.categoria} />{isArtSport(a) && a.sport && <a className="vedi" href={'#/sport/' + slugSport(a.sport)}>Risultati {a.sport} <IcoFreccia /></a>}</div>
       <h1>{a.titolo || 'Senza titolo'}</h1>
       {a.occhiello && <p className="occhiello">{a.occhiello}</p>}
       <div className="autore">
@@ -1763,48 +1890,86 @@ function righeClassifica(t) {
   return String(t || '').split('\n').map(l => l.split(/[;\t]/).map(x => x.trim())).filter(r => r[0]);
 }
 
-function PaginaSport({ sport }) {
-  const [sel, setSel] = useState('');
-  const [tutti, setTutti] = useState({});
-  const sq = sport.squadre || [];
-  if (!sq.length) return <><div className="pag-hd"><h1>Sport</h1></div><div className="vuoto">I risultati delle squadre del paese arriveranno presto.</div></>;
+function SquadraDettaglio({ s, partite, tutti, setTutti }) {
   const oggi = oggiISO();
-  const lista = sel ? sq.filter(s => s.id === sel) : sq;
+  const p = partite.filter(x => x.squadraId === s.id);
+  const prossime = p.filter(x => !giocata(x) && x.data >= oggi).sort(perDataAsc).slice(0, 3);
+  const ris = p.filter(giocata).sort(perDataDesc);
+  const risVis = tutti[s.id] ? ris : ris.slice(0, 6);
+  const cl = righeClassifica(s.classifica);
+  return (
+    <section>
+      <SezHd t={<>{s.nome}{s.categoria && <span className="sq-cat">{s.categoria}</span>}</>} sub={[s.sport, s.campionato].filter(Boolean).join(' · ')} />
+      <div className="sq-pag">
+        <div>
+          {prossime.length > 0 && <><h3>Prossime partite</h3>{prossime.map(x => <Partita key={x.id} p={x} noi={s.nome} />)}<div style={{ height: 18 }} /></>}
+          <h3>Risultati</h3>
+          {ris.length ? risVis.map(x => <Partita key={x.id} p={x} noi={s.nome} />) : <div className="nota">Nessun risultato ancora.</div>}
+          {ris.length > 6 && !tutti[s.id] && <button className="link-txt" style={{ marginTop: 8 }} onClick={() => setTutti({ ...tutti, [s.id]: true })}>Mostra tutti i {ris.length} risultati</button>}
+        </div>
+        <div>
+          <h3>Classifica</h3>
+          {cl.length ? (
+            <div className="tab-card"><table className="clas"><thead><tr><th>#</th><th>Squadra</th><th className="n">Pt</th><th className="n">G</th></tr></thead>
+              <tbody>{cl.map((r, i) => <tr key={i} className={norm(r[0]) === norm(s.nome) ? 'noi' : ''}><td className="pos">{i + 1}</td><td>{r[0]}</td><td className="n"><b>{r[1] || ''}</b></td><td className="n">{r[2] || ''}</td></tr>)}</tbody>
+            </table></div>) : <div className="nota">Classifica non disponibile.</div>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* Sezione Sport: banner in cima, schede per sport (#/sport/calcio) e per categoria, tabellini, articoli, risultati e classifiche */
+function PaginaSport({ sport, pubblicati, sportSel }) {
+  const [cat, setCat] = useState('');
+  const [tutti, setTutti] = useState({});
+  const [nArt, setNArt] = useState(6);
+  useEffect(() => { setCat(''); setNArt(6); }, [sportSel]);
+  const squadre = sport.squadre || [];
+  const partite = sport.partite || [];
+  const artSport = pubblicati.filter(isArtSport);
+  // gli sport: quelli delle squadre, più quelli che compaiono solo negli articoli
+  const sports = sportDi(squadre);
+  artSport.forEach(a => { const k = sportArt(a, squadre); if (k && !sports.some(x => norm(x) === norm(k))) sports.push(k); });
+  const nome = sportSel ? (sports.find(x => slugSport(x) === sportSel) || '') : '';
+  const sqSport = nome ? squadre.filter(s => norm(sportSq(s)) === norm(nome)) : squadre;
+  const cats = nome ? categorieDi(sqSport) : [];
+  const catOk = cat && cats.some(c => norm(c) === norm(cat)) ? cat : '';
+  const sq = catOk ? sqSport.filter(s => norm(s.categoria) === norm(catOk)) : sqSport;
+  const articoli = artSport.filter(a => artNelFiltro(a, squadre, nome, catOk));
+  const banner = bannerAttivi(sport, nome);
+  const sub = nome ? (catOk ? nome + ' · ' + catOk : nome) + ': risultati, classifiche e notizie' : 'Risultati, calendario, classifiche e notizie delle squadre di Fabbrico';
+  if (!squadre.length && !artSport.length && !banner.length) return <><div className="pag-hd"><h1>Sport</h1></div><div className="vuoto">I risultati delle squadre del paese arriveranno presto.</div></>;
+  // senza filtro le squadre si raggruppano per sport
+  const gruppi = nome || sports.length < 2 ? [[nome, sq]] : sports.map(x => [x, sq.filter(s => norm(sportSq(s)) === norm(x))]).filter(g => g[1].length);
   return (
     <div>
-      <div className="pag-hd"><h1>Sport</h1><p>Risultati, calendario e classifiche delle squadre di Fabbrico</p></div>
-      <div className="sport-scroll" style={{ marginBottom: 30 }}>{sq.map(s => <Tabellino key={s.id} s={s} partite={sport.partite || []} />)}</div>
-      {sq.length > 1 && <div className="chips">
-        <button className={'chip' + (!sel ? ' on' : '')} onClick={() => setSel('')}>Tutte le squadre</button>
-        {sq.map(s => <button key={s.id} className={'chip' + (sel === s.id ? ' on' : '')} onClick={() => setSel(s.id)}>{s.nome}</button>)}
+      <div className="pag-hd"><h1>{nome || 'Sport'}</h1><p>{sub}</p></div>
+      <BannerSport key={nome} banner={banner} />
+      {sports.length > 1 && <nav className="sp-tabs" aria-label="Sport">
+        <a className={'sp-tab' + (!nome ? ' on' : '')} href="#/sport">Tutti</a>
+        {sports.map(x => {
+          const n = squadre.filter(s => norm(sportSq(s)) === norm(x)).length;
+          return <a key={x} className={'sp-tab' + (nome === x ? ' on' : '')} href={'#/sport/' + slugSport(x)} style={{ '--c': coloreCat(x) }}><i />{x}{n > 0 && <small>{n}</small>}</a>;
+        })}
+      </nav>}
+      {cats.length > 1 && <div className="chips sp-cat">
+        <button className={'chip' + (!catOk ? ' on' : '')} onClick={() => setCat('')}>Tutte le categorie</button>
+        {cats.map(c => <button key={c} className={'chip' + (catOk === c ? ' on' : '')} onClick={() => setCat(c)}>{c}</button>)}
       </div>}
-      {lista.map(s => {
-        const p = (sport.partite || []).filter(x => x.squadraId === s.id);
-        const prossime = p.filter(x => !giocata(x) && x.data >= oggi).sort(perDataAsc).slice(0, 3);
-        const ris = p.filter(giocata).sort(perDataDesc);
-        const risVis = tutti[s.id] ? ris : ris.slice(0, 6);
-        const cl = righeClassifica(s.classifica);
-        return (
-          <section key={s.id}>
-            <SezHd t={s.nome} sub={[s.sport, s.campionato].filter(Boolean).join(' · ')} />
-            <div className="sq-pag">
-              <div>
-                {prossime.length > 0 && <><h3>Prossime partite</h3>{prossime.map(x => <Partita key={x.id} p={x} noi={s.nome} />)}<div style={{ height: 18 }} /></>}
-                <h3>Risultati</h3>
-                {ris.length ? risVis.map(x => <Partita key={x.id} p={x} noi={s.nome} />) : <div className="nota">Nessun risultato ancora.</div>}
-                {ris.length > 6 && !tutti[s.id] && <button className="link-txt" style={{ marginTop: 8 }} onClick={() => setTutti({ ...tutti, [s.id]: true })}>Mostra tutti i {ris.length} risultati</button>}
-              </div>
-              <div>
-                <h3>Classifica</h3>
-                {cl.length ? (
-                  <div className="tab-card"><table className="clas"><thead><tr><th>#</th><th>Squadra</th><th className="n">Pt</th><th className="n">G</th></tr></thead>
-                    <tbody>{cl.map((r, i) => <tr key={i} className={norm(r[0]) === norm(s.nome) ? 'noi' : ''}><td className="pos">{i + 1}</td><td>{r[0]}</td><td className="n"><b>{r[1] || ''}</b></td><td className="n">{r[2] || ''}</td></tr>)}</tbody>
-                  </table></div>) : <div className="nota">Classifica non disponibile.</div>}
-              </div>
-            </div>
-          </section>
-        );
-      })}
+      {sq.length > 0 && <div className="sport-scroll" style={{ marginBottom: 34 }}>{sq.map(s => <Tabellino key={s.id} s={s} partite={partite} />)}</div>}
+      {articoli.length > 0 && <section className="sez">
+        <SezHd t="Notizie" sub={nome ? 'Gli articoli su ' + (catOk ? nome.toLowerCase() + ' · ' + catOk.toLowerCase() : nome.toLowerCase()) : 'Gli articoli della sezione Sport'} />
+        <div className="griglia">{articoli.slice(0, nArt).map(a => <Card key={a.id} a={a} />)}</div>
+        {articoli.length > nArt && <div className="centro"><button className="btn" onClick={() => setNArt(nArt + 6)}>Mostra altri articoli</button></div>}
+      </section>}
+      {gruppi.map(([g, l]) => (
+        <React.Fragment key={g || 'tutti'}>
+          {g && !nome && <div className="sp-gr-hd" style={{ '--c': coloreCat(g) }}><span>{g}</span><i /><a className="vedi" href={'#/sport/' + slugSport(g)}>Solo {g.toLowerCase()} <IcoFreccia /></a></div>}
+          {l.map(s => <SquadraDettaglio key={s.id} s={s} partite={partite} tutti={tutti} setTutti={setTutti} />)}
+        </React.Fragment>
+      ))}
+      {nome && !sq.length && !articoli.length && <div className="vuoto">Ancora niente per {nome.toLowerCase()}.</div>}
     </div>
   );
 }
@@ -2184,7 +2349,7 @@ function GestioneArticoli({ utente, dati, ricarica, avvisa }) {
   }, [utente, avvisa]);
   useEffect(() => { carica(); }, [carica]);
 
-  if (ed) return <Editor iniziale={ed} utente={utente} categorie={categorie} avvisa={avvisa}
+  if (ed) return <Editor iniziale={ed} utente={utente} categorie={categorie} avvisa={avvisa} sport={dati.sport}
     chiudi={async salvato => { setEd(null); if (salvato) { await carica(); ricarica(); } }} />;
 
   const nuovo = () => setEd({
@@ -2623,7 +2788,7 @@ function CampoGalleria({ foto, onChange, avvisa }) {
   );
 }
 
-function Editor({ iniziale, utente, categorie, avvisa, chiudi }) {
+function Editor({ iniziale, utente, categorie, avvisa, chiudi, sport }) {
   const base = useMemo(() => ({ galleria: [], ...iniziale }), [iniziale]);
   const [a, setA] = useState(base);
   const [anteprima, setAnteprima] = useState(false);
@@ -2672,7 +2837,7 @@ function Editor({ iniziale, utente, categorie, avvisa, chiudi }) {
             <label className="campo largo"><span>Titolo *</span><input className="input titolo-input" value={a.titolo} onChange={e => set('titolo', e.target.value)} /></label>
             <label className="campo largo"><span>Occhiello (sottotitolo)</span><input className="input" value={a.occhiello} onChange={e => set('occhiello', e.target.value)} /></label>
             <label className="campo largo"><span>Sommario per la prima pagina (se vuoto si usa l'inizio del testo)</span><textarea className="input" style={{ minHeight: 70 }} value={a.sommario} onChange={e => set('sommario', e.target.value)} /></label>
-            <label className="campo"><span>Categoria</span><select className="sel" value={a.categoria} onChange={e => set('categoria', e.target.value)}>
+            <label className="campo"><span>Categoria</span><select className="sel" value={a.categoria} onChange={e => { const v = e.target.value; setA(x => ({ ...x, categoria: v, ...(v === 'Sport' && x.soloSport === undefined ? { soloSport: true } : {}) })); }}>
               {[...new Set([...categorie, a.categoria].filter(Boolean))].map(c => <option key={c}>{c}</option>)}</select></label>
             <label className="campo"><span>Firma</span><input className="input" value={a.autore} onChange={e => set('autore', e.target.value)} /></label>
             <label className="campo"><span>Data di pubblicazione</span><input className="input" type="datetime-local" value={aLocale(a.data)} onChange={e => set('data', daLocale(e.target.value))} /></label>
@@ -2680,6 +2845,22 @@ function Editor({ iniziale, utente, categorie, avvisa, chiudi }) {
             <label className="campo"><span>Stato</span><select className="sel" value={a.stato} onChange={e => set('stato', e.target.value)}>
               <option value="bozza">Bozza</option><option value="revisione">In revisione</option>{admin && <option value="pronto">Pronto per l'uscita</option>}{(admin || a.stato === 'pubblicato') && <option value="pubblicato">Online subito</option>}</select></label>
           </div></div>
+          {(a.categoria === 'Sport' || a.sport || a.squadraId) && (() => {
+            const sq = (sport && sport.squadre) || [];
+            const sp = sportDi(sq);
+            return <div className="pannello"><h3>Sport</h3><div className="campi">
+              <label className="campo"><span>Squadra (facoltativo)</span><select className="sel" value={a.squadraId || ''} onChange={e => { const id = e.target.value; const t = sq.find(x => x.id === id); setA(x => ({ ...x, squadraId: id, sport: t ? (t.sport || '') : x.sport })); }}>
+                <option value="">— nessuna squadra in particolare —</option>
+                {a.squadraId && !sq.find(x => x.id === a.squadraId) && <option value={a.squadraId}>(squadra eliminata)</option>}
+                {sp.map(g => <optgroup key={g} label={g}>{sq.filter(x => sportSq(x) === g).map(x => <option key={x.id} value={x.id}>{x.nome}{x.categoria ? ' · ' + x.categoria : ''}</option>)}</optgroup>)}
+              </select></label>
+              <label className="campo"><span>Sport</span><input className="input" list="lp-sport-ed" value={a.sport || ''} placeholder="Calcio, Pallavolo…" onChange={e => set('sport', e.target.value)} />
+                <datalist id="lp-sport-ed">{[...new Set([...sp.filter(x => x !== 'Altri sport'), ...SPORT_SUGG])].map(x => <option key={x} value={x} />)}</datalist></label>
+              <label className="spunta" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={!a.soloSport} onChange={e => set('soloSport', !e.target.checked)} /> Anche in prima pagina</label>
+            </div>
+            <p className="nota" style={{ margin: '8px 0 0' }}>L'articolo compare sempre nella sezione Sport, nella scheda del suo sport. Con <b>Anche in prima pagina</b> spuntato entra anche negli articoli automatici della prima pagina (blocco Sport e Ultimi articoli).</p>
+            </div>;
+          })()}
           <div className="pannello"><div className="campi">
             <CampoImmagine valore={a.immagine} onChange={v => set('immagine', v)} avvisa={avvisa} etichetta="Immagine principale" />
             <label className="campo largo"><span>Didascalia</span><input className="input" value={a.didascalia} onChange={e => set('didascalia', e.target.value)} /></label>
@@ -2717,7 +2898,7 @@ const DESCR_BLOCCO = {
   riga: 'Da 1 a 4 articoli scelti da te, affiancati.',
   ultimi: 'Gli articoli più recenti (anche di una sola categoria), esclusi quelli già messi a mano.',
   agenda: 'I prossimi eventi del paese. Si aggiorna da solo dalla sezione Agenda; se non ci sono eventi in programma il blocco non compare.',
-  sport: 'Tabellone con l\'ultimo risultato e la prossima partita di ogni squadra. Si aggiorna dalla sezione Sport.',
+  sport: 'Tabellone con l\'ultimo risultato e la prossima partita di ogni squadra, più gli ultimi articoli sport segnati "Anche in prima pagina". Puoi limitarlo a un solo sport. Si aggiorna dalla sezione Sport.',
   galleria: 'Mosaico di foto da un album.',
   numero: 'Copertina e PDF dell\'ultimo numero cartaceo. Si aggiorna dalla sezione Numeri.',
   invito: 'Riquadro che invita i lettori a contattare la redazione.',
@@ -2727,7 +2908,7 @@ const VUOTO_BLOCCO = {
   apertura: 'Apertura: comparirà qui l\'articolo principale',
   riga: 'Riga vuota: scegli gli articoli da affiancare',
   ultimi: 'Nessun altro articolo da mostrare qui',
-  sport: 'Nessuna squadra inserita (sezione Sport)',
+  sport: 'Niente da mostrare: nessuna squadra o articolo sport per questo blocco',
   galleria: 'Nessun album con foto (sezione Foto)',
   numero: 'Nessun numero cartaceo caricato (sezione Numeri)',
   invito: '',
@@ -2740,6 +2921,7 @@ function nuovoBlocco(tipo) {
   if (tipo === 'ultimi') Object.assign(b, { titolo: 'Ultimi articoli', n: 6, categoria: '' });
   if (tipo === 'galleria') b.album = '';
   if (tipo === 'agenda') b.n = 4;
+  if (tipo === 'sport') Object.assign(b, { titolo: '', sport: '', nArt: 3, banner: false });
   if (tipo === 'avviso') Object.assign(b, { testo: '', link: '' });
   return b;
 }
@@ -2754,7 +2936,16 @@ function SelArticolo({ v, on, vuoto, pubbl }) {
   );
 }
 
-function CampiBlocco({ b, set, pubbl, album, cats }) {
+function CampiBlocco({ b, set, pubbl, album, cats, sports = [] }) {
+  if (b.tipo === 'sport') return (
+    <div className="campi">
+      <label className="campo largo"><span>Titolo sezione (facoltativo)</span><input className="input" value={b.titolo || ''} placeholder={b.sport || 'Sport'} onChange={e => set({ titolo: e.target.value })} /></label>
+      <label className="campo"><span>Sport</span><select className="sel" value={b.sport || ''} onChange={e => set({ sport: e.target.value })}>
+        <option value="">Tutti gli sport</option>{[...new Set([...sports, b.sport].filter(Boolean))].map(x => <option key={x}>{x}</option>)}</select></label>
+      <label className="campo"><span>Articoli sport nel blocco</span><input className="input" type="number" min="0" max="6" value={b.nArt == null ? 3 : b.nArt} onChange={e => set({ nArt: Math.max(0, Math.min(6, parseInt(e.target.value, 10) || 0)) })} /></label>
+      <label className="spunta" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={!!b.banner} onChange={e => set({ banner: e.target.checked })} /> Mostra anche i banner della sezione Sport</label>
+    </div>
+  );
   if (b.tipo === 'apertura') return <SelArticolo v={b.articolo} on={v => set({ articolo: v })} vuoto="Automatico: l'articolo più recente" pubbl={pubbl} />;
   if (b.tipo === 'riga') return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -2942,7 +3133,7 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     lato = <>
       <div className="pp-pan-hd"><b>{TIPI_BLOCCO[selB.tipo]}</b><button className="ico-btn" onClick={() => setSel(null)} aria-label="Chiudi">✕</button></div>
       <p className="nota">{DESCR_BLOCCO[selB.tipo]}</p>
-      <CampiBlocco b={selB} set={p => setB(selB.id, p)} pubbl={visibili} album={album} cats={cats} />
+      <CampiBlocco b={selB} set={p => setB(selB.id, p)} pubbl={visibili} album={album} cats={cats} sports={sportDi((dati.sport || {}).squadre)} />
       <div className="azioni" style={{ marginTop: 14 }}>
         <button className="btn btn-s" disabled={i === 0} onClick={() => sposta(selB.id, -1)}>↑ Sposta su</button>
         <button className="btn btn-s" disabled={i === blocchi.length - 1} onClick={() => sposta(selB.id, 1)}>↓ Sposta giù</button>
@@ -3000,21 +3191,26 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
 /* ---------- sport ---------- */
 function GestioneSport({ ricarica, avvisa, dati }) {
   const [S, setS] = useState(() => clone(dati.sport));
+  const [vista, setVista] = useState('squadre');
   const [sel, setSel] = useState('');
   const [formSq, setFormSq] = useState(null);
   const [formP, setFormP] = useState(null);
+  const [formB, setFormB] = useState(null);
   useEffect(() => { Store.meta('sport').then(setS).catch(() => {}); }, []);
   const agg = async (fn, msg) => {
     try { const nx = await Store.aggiornaMeta('sport', fn); setS(nx); ricarica(); if (msg) avvisa(msg); return true; }
     catch (e) { avvisa(msgErrore(e), true); return false; }
   };
   const sq = S.squadre || [];
+  const sports = sportDi(sq);
   const cur = sq.find(s => s.id === sel) || sq[0];
   const partite = cur ? (S.partite || []).filter(p => p.squadraId === cur.id).sort(perDataDesc) : [];
+  const banner = S.banner || [];
+  const nomeSq = s => s.nome + (s.categoria ? ' · ' + s.categoria : '');
 
   const salvaSq = async () => {
     const f = formSq; if (!f.nome.trim()) { avvisa('Inserisci il nome della squadra', true); return; }
-    const v = { ...f, nome: f.nome.trim() };
+    const v = { ...f, nome: f.nome.trim(), sport: (f.sport || '').trim(), categoria: (f.categoria || '').trim(), campionato: (f.campionato || '').trim() };
     const ok = await agg(s => {
       const l = [...(s.squadre || [])]; const i = l.findIndex(x => x.id === v.id);
       const vecchio = i >= 0 ? l[i].nome : null;
@@ -3026,7 +3222,7 @@ function GestioneSport({ ricarica, avvisa, dati }) {
     if (ok) { setFormSq(null); setSel(v.id); }
   };
   const eliminaSq = async s => {
-    if (!confirm(`Eliminare "${s.nome}" e tutte le sue partite?`)) return;
+    if (!confirm(`Eliminare "${nomeSq(s)}" e tutte le sue partite?`)) return;
     await agg(x => ({ ...x, squadre: (x.squadre || []).filter(y => y.id !== s.id), partite: (x.partite || []).filter(p => p.squadraId !== s.id) }), 'Squadra eliminata');
     setSel('');
   };
@@ -3043,59 +3239,129 @@ function GestioneSport({ ricarica, avvisa, dati }) {
   };
   const eliminaP = async p => { if (confirm('Eliminare la partita?')) await agg(s => ({ ...s, partite: (s.partite || []).filter(x => x.id !== p.id) }), 'Partita eliminata'); };
 
+  /* banner */
+  const salvaB = async () => {
+    const f = formB;
+    if (!f.immagine && !(f.titolo || '').trim()) { avvisa('Serve almeno un\'immagine o un titolo', true); return; }
+    const v = { ...f, titolo: (f.titolo || '').trim(), testo: (f.testo || '').trim(), etichetta: (f.etichetta || '').trim(), link: (f.link || '').trim() };
+    const ok = await agg(s => {
+      const l = [...(s.banner || [])]; const i = l.findIndex(x => x.id === v.id);
+      if (i >= 0) l[i] = v; else l.push(v); return { ...s, banner: l };
+    }, 'Banner salvato');
+    if (ok) setFormB(null);
+  };
+  const modB = (id, fn, msg) => agg(s => ({ ...s, banner: (s.banner || []).map(b => b.id === id ? fn(b) : b) }), msg);
+  const spostaB = (id, d) => agg(s => {
+    const l = [...(s.banner || [])]; const i = l.findIndex(x => x.id === id); const j = i + d;
+    if (i < 0 || j < 0 || j >= l.length) return s; [l[i], l[j]] = [l[j], l[i]]; return { ...s, banner: l };
+  });
+  const eliminaB = async b => { if (confirm('Eliminare il banner?')) await agg(s => ({ ...s, banner: (s.banner || []).filter(x => x.id !== b.id) }), 'Banner eliminato'); };
+
+  const listaSport = <datalist id="lp-sport-l">{[...new Set([...sports.filter(x => x !== 'Altri sport'), ...SPORT_SUGG])].map(x => <option key={x} value={x} />)}</datalist>;
+
   return <>
     <div className="testa-adm"><h2 className="h-adm">Sport</h2>
-      <button className="btn btn-p" onClick={() => setFormSq({ id: uid(), nome: '', sport: '', campionato: '', classifica: '' })}>+ Nuova squadra</button></div>
+      {vista === 'squadre' ? <button className="btn btn-p" onClick={() => { setFormSq({ id: uid(), nome: '', sport: cur ? cur.sport || '' : '', categoria: '', campionato: '', classifica: '' }); setFormP(null); }}>+ Nuova squadra</button>
+        : <button className="btn btn-p" onClick={() => setFormB({ id: uid(), etichetta: '', titolo: '', testo: '', immagine: '', link: '', sport: '', attivo: true })}>+ Nuovo banner</button>}
+    </div>
+    <div className="chips">
+      <button className={'chip' + (vista === 'squadre' ? ' on' : '')} onClick={() => setVista('squadre')}>Squadre e risultati</button>
+      <button className={'chip' + (vista === 'banner' ? ' on' : '')} onClick={() => setVista('banner')}>Banner in alto{banner.length ? ` (${banner.length})` : ''}</button>
+    </div>
+    {listaSport}
 
-    {formSq && <div className="pannello"><h3>{sq.find(s => s.id === formSq.id) ? 'Modifica squadra' : 'Nuova squadra'}</h3>
-      <div className="campi">
-        <label className="campo"><span>Nome *</span><input className="input" value={formSq.nome} onChange={e => setFormSq({ ...formSq, nome: e.target.value })} /></label>
-        <label className="campo"><span>Sport</span><input className="input" value={formSq.sport} placeholder="Calcio a 5" onChange={e => setFormSq({ ...formSq, sport: e.target.value })} /></label>
-        <label className="campo"><span>Campionato</span><input className="input" value={formSq.campionato} onChange={e => setFormSq({ ...formSq, campionato: e.target.value })} /></label>
-        <label className="campo largo"><span>Classifica: una squadra per riga, nel formato  Squadra ; Punti ; Giocate</span>
-          <textarea className="input" style={{ minHeight: 150, fontFamily: 'monospace', fontSize: 14 }} value={formSq.classifica} placeholder={'Squadra A; 12; 5\nSquadra B; 10; 5'} onChange={e => setFormSq({ ...formSq, classifica: e.target.value })} /></label>
-      </div>
-      <div className="azioni" style={{ marginTop: 12 }}><button className="btn btn-p" onClick={salvaSq}>Salva</button><button className="btn" onClick={() => setFormSq(null)}>Annulla</button></div>
-    </div>}
-
-    {!sq.length ? <div className="vuoto">Nessuna squadra. Aggiungi la prima.</div> : <>
-      <div className="chips">{sq.map(s => <button key={s.id} className={'chip' + (cur && cur.id === s.id ? ' on' : '')} onClick={() => { setSel(s.id); setFormP(null); }}>{s.nome}</button>)}</div>
-      {cur && <div className="pannello">
-        <div className="testa-adm" style={{ marginBottom: 6 }}>
-          <div><h3 style={{ margin: 0 }}>{cur.nome}</h3><span className="nota">{[cur.sport, cur.campionato].filter(Boolean).join(' · ')}</span></div>
-          <div className="azioni">
-            <button className="btn btn-s" onClick={() => setFormSq({ classifica: '', sport: '', campionato: '', ...clone(cur) })}>Modifica squadra e classifica</button>
-            <button className="btn btn-s btn-d" onClick={() => eliminaSq(cur)}>Elimina</button>
-          </div>
+    {vista === 'banner' && <>
+      <p className="nota" style={{ marginTop: -6 }}>I banner scorrono in cima alla pagina Sport: sponsor, tornei, avvisi. Puoi mostrarli in tutte le schede o solo in quella di uno sport. Si possono mostrare anche nel blocco Sport della prima pagina (opzione del blocco).</p>
+      {formB && <div className="pannello"><h3>{banner.find(b => b.id === formB.id) ? 'Modifica banner' : 'Nuovo banner'}</h3>
+        <div className="campi">
+          <CampoImmagine valore={formB.immagine} onChange={v => setFormB(x => ({ ...x, immagine: v }))} avvisa={avvisa} etichetta="Immagine (meglio larga e bassa, circa 3 volte più larga che alta)" />
+          <label className="campo"><span>Etichetta (facoltativa)</span><input className="input" value={formB.etichetta} placeholder="Sponsor, In evidenza…" onChange={e => setFormB({ ...formB, etichetta: e.target.value })} /></label>
+          <label className="campo"><span>Titolo</span><input className="input" value={formB.titolo} onChange={e => setFormB({ ...formB, titolo: e.target.value })} /></label>
+          <label className="campo largo"><span>Testo (facoltativo)</span><input className="input" value={formB.testo} onChange={e => setFormB({ ...formB, testo: e.target.value })} /></label>
+          <label className="campo"><span>Link (facoltativo)</span><input className="input" value={formB.link} placeholder="https://… oppure #/articolo/…" onChange={e => setFormB({ ...formB, link: e.target.value })} /></label>
+          <label className="campo"><span>Dove mostrarlo</span><select className="sel" value={formB.sport || ''} onChange={e => setFormB({ ...formB, sport: e.target.value })}>
+            <option value="">In tutte le schede</option>
+            {[...new Set([...sports, formB.sport].filter(Boolean))].map(x => <option key={x} value={x}>Solo nella scheda {x}</option>)}</select></label>
+          <label className="spunta" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={formB.attivo !== false} onChange={e => setFormB({ ...formB, attivo: e.target.checked })} /> Visibile sul sito</label>
         </div>
-        <button className="btn btn-p" style={{ margin: '8px 0 12px' }} onClick={() => setFormP({ id: uid(), squadraId: cur.id, data: oggiISO(), ora: '', casa: cur.nome, ospite: '', gc: '', go: '', competizione: '' })}>+ Aggiungi partita</button>
-        {formP && <div className="blocco-ed">
-          <div className="campi">
-            <label className="campo"><span>Data *</span><input className="input" type="date" value={formP.data} onChange={e => setFormP({ ...formP, data: e.target.value })} /></label>
-            <label className="campo"><span>Ora</span><input className="input" type="time" value={formP.ora} onChange={e => setFormP({ ...formP, ora: e.target.value })} /></label>
-            <label className="campo"><span>Giornata / competizione</span><input className="input" value={formP.competizione} onChange={e => setFormP({ ...formP, competizione: e.target.value })} /></label>
-            <label className="campo"><span>Casa *</span><input className="input" value={formP.casa} onChange={e => setFormP({ ...formP, casa: e.target.value })} /></label>
-            <label className="campo"><span>Ospite *</span><input className="input" value={formP.ospite} onChange={e => setFormP({ ...formP, ospite: e.target.value })} /></label>
-            <div className="campo"><span>Risultato (vuoto se non ancora giocata)</span>
-              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                <input className="input" style={{ width: 70 }} inputMode="numeric" value={formP.gc} onChange={e => setFormP({ ...formP, gc: e.target.value })} />–
-                <input className="input" style={{ width: 70 }} inputMode="numeric" value={formP.go} onChange={e => setFormP({ ...formP, go: e.target.value })} />
-              </div></div>
-          </div>
-          <div className="azioni" style={{ marginTop: 10 }}>
-            <button className="btn btn-p" onClick={salvaP}>Salva partita</button>
-            <button className="btn" onClick={() => setFormP({ ...formP, casa: formP.ospite, ospite: formP.casa, gc: formP.go, go: formP.gc })}>⇄ Inverti casa/ospite</button>
-            <button className="btn" onClick={() => setFormP(null)}>Annulla</button>
-          </div>
-        </div>}
-        {!partite.length ? <div className="nota">Nessuna partita inserita.</div> : partite.map(p => (
-          <div className="riga-adm" key={p.id}>
-            <div className="t"><b>{p.casa} {giocata(p) ? `${p.gc} – ${p.go}` : 'vs'} {p.ospite}</b>
-              <span className="nota">{fmtGiorno(p.data)}{p.ora ? ' · ' + p.ora : ''}{p.competizione ? ' · ' + p.competizione : ''}{!giocata(p) ? ' · da giocare' : ''}</span></div>
-            <div className="azioni"><button className="btn btn-s" onClick={() => setFormP(clone(p))}>{giocata(p) ? 'Modifica' : 'Inserisci risultato'}</button>
-              <button className="btn btn-s btn-d" onClick={() => eliminaP(p)}>Elimina</button></div>
+        <p className="nota">Se metti un titolo, compare scritto sopra l'immagine. Per un banner fatto solo di immagine (ad esempio il logo di uno sponsor) lascia titolo e testo vuoti.</p>
+        <div className="azioni" style={{ marginTop: 12 }}><button className="btn btn-p" onClick={salvaB}>Salva banner</button><button className="btn" onClick={() => setFormB(null)}>Annulla</button></div>
+      </div>}
+      {!banner.length ? <div className="vuoto">Nessun banner. Aggiungi il primo.</div> : <div className="pannello" style={{ padding: '0 16px' }}>
+        {banner.map((b, i) => (
+          <div className="riga-adm" key={b.id} style={b.attivo === false ? { opacity: .55 } : undefined}>
+            {b.immagine ? <img className="bn-adm" src={imgUrl(b.immagine, 300)} style={posFoto(b.immagine)} alt="" /> : <span className="bn-adm" />}
+            <div className="t"><b>{b.titolo || b.etichetta || '(banner solo immagine)'}</b>
+              <span className="nota">{b.sport ? 'Solo scheda ' + b.sport : 'Tutte le schede'}{b.attivo === false ? ' · nascosto' : ''}{b.link ? ' · con link' : ''}</span></div>
+            <div className="azioni">
+              <button className="btn btn-s" disabled={i === 0} onClick={() => spostaB(b.id, -1)} aria-label="Sposta su">↑</button>
+              <button className="btn btn-s" disabled={i === banner.length - 1} onClick={() => spostaB(b.id, 1)} aria-label="Sposta giù">↓</button>
+              <button className="btn btn-s" onClick={() => modB(b.id, x => ({ ...x, attivo: x.attivo === false }), b.attivo === false ? 'Banner visibile' : 'Banner nascosto')}>{b.attivo === false ? 'Mostra' : 'Nascondi'}</button>
+              <button className="btn btn-s" onClick={() => setFormB({ sport: '', etichetta: '', testo: '', link: '', ...clone(b) })}>Modifica</button>
+              <button className="btn btn-s btn-d" onClick={() => eliminaB(b)}>Elimina</button>
+            </div>
           </div>))}
       </div>}
+    </>}
+
+    {vista === 'squadre' && <>
+      {formSq && <div className="pannello"><h3>{sq.find(s => s.id === formSq.id) ? 'Modifica squadra' : 'Nuova squadra'}</h3>
+        <div className="campi">
+          <label className="campo"><span>Nome *</span><input className="input" value={formSq.nome} placeholder="es. US Fabbrico" onChange={e => setFormSq({ ...formSq, nome: e.target.value })} /></label>
+          <label className="campo"><span>Sport</span><input className="input" list="lp-sport-l" value={formSq.sport} placeholder="Calcio" onChange={e => setFormSq({ ...formSq, sport: e.target.value })} /></label>
+          <label className="campo"><span>Categoria</span><input className="input" list="lp-cat-l" value={formSq.categoria || ''} placeholder="Maschile, Femminile, Under 15…" onChange={e => setFormSq({ ...formSq, categoria: e.target.value })} />
+            <datalist id="lp-cat-l">{[...new Set([...categorieDi(sq), ...CAT_SUGG])].map(x => <option key={x} value={x} />)}</datalist></label>
+          <label className="campo"><span>Campionato</span><input className="input" value={formSq.campionato} placeholder="Prima categoria girone B" onChange={e => setFormSq({ ...formSq, campionato: e.target.value })} /></label>
+          <label className="campo largo"><span>Classifica: una squadra per riga, nel formato  Squadra ; Punti ; Giocate</span>
+            <textarea className="input" style={{ minHeight: 150, fontFamily: 'monospace', fontSize: 14 }} value={formSq.classifica} placeholder={'Squadra A; 12; 5\nSquadra B; 10; 5'} onChange={e => setFormSq({ ...formSq, classifica: e.target.value })} /></label>
+        </div>
+        <p className="nota">Le squadre con lo stesso sport finiscono nella stessa scheda (Calcio, Pallavolo…); la categoria serve a distinguere, ad esempio, il calcio maschile da quello femminile o dalle giovanili.</p>
+        <div className="azioni" style={{ marginTop: 12 }}><button className="btn btn-p" onClick={salvaSq}>Salva</button><button className="btn" onClick={() => setFormSq(null)}>Annulla</button></div>
+      </div>}
+
+      {!sq.length ? <div className="vuoto">Nessuna squadra. Aggiungi la prima.</div> : <>
+        <div style={{ margin: '4px 0 14px' }}>{sports.map(x => (
+          <div key={x} className="sp-adm-gr"><span className="sp-adm-sp">{x}</span>
+            <div className="chips">{sq.filter(s => sportSq(s) === x).map(s => <button key={s.id} className={'chip' + (cur && cur.id === s.id ? ' on' : '')} onClick={() => { setSel(s.id); setFormP(null); }}>{nomeSq(s)}</button>)}</div>
+          </div>))}
+        </div>
+        {cur && <div className="pannello">
+          <div className="testa-adm" style={{ marginBottom: 6 }}>
+            <div><h3 style={{ margin: 0 }}>{cur.nome}{cur.categoria && <span className="sq-cat">{cur.categoria}</span>}</h3><span className="nota">{[cur.sport, cur.campionato].filter(Boolean).join(' · ')}</span></div>
+            <div className="azioni">
+              <button className="btn btn-s" onClick={() => setFormSq({ classifica: '', sport: '', categoria: '', campionato: '', ...clone(cur) })}>Modifica squadra e classifica</button>
+              <button className="btn btn-s btn-d" onClick={() => eliminaSq(cur)}>Elimina</button>
+            </div>
+          </div>
+          <button className="btn btn-p" style={{ margin: '8px 0 12px' }} onClick={() => setFormP({ id: uid(), squadraId: cur.id, data: oggiISO(), ora: '', casa: cur.nome, ospite: '', gc: '', go: '', competizione: '' })}>+ Aggiungi partita</button>
+          {formP && <div className="blocco-ed">
+            <div className="campi">
+              <label className="campo"><span>Data *</span><input className="input" type="date" value={formP.data} onChange={e => setFormP({ ...formP, data: e.target.value })} /></label>
+              <label className="campo"><span>Ora</span><input className="input" type="time" value={formP.ora} onChange={e => setFormP({ ...formP, ora: e.target.value })} /></label>
+              <label className="campo"><span>Giornata / competizione</span><input className="input" value={formP.competizione} onChange={e => setFormP({ ...formP, competizione: e.target.value })} /></label>
+              <label className="campo"><span>Casa *</span><input className="input" value={formP.casa} onChange={e => setFormP({ ...formP, casa: e.target.value })} /></label>
+              <label className="campo"><span>Ospite *</span><input className="input" value={formP.ospite} onChange={e => setFormP({ ...formP, ospite: e.target.value })} /></label>
+              <div className="campo"><span>Risultato (vuoto se non ancora giocata)</span>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <input className="input" style={{ width: 70 }} inputMode="numeric" value={formP.gc} onChange={e => setFormP({ ...formP, gc: e.target.value })} />–
+                  <input className="input" style={{ width: 70 }} inputMode="numeric" value={formP.go} onChange={e => setFormP({ ...formP, go: e.target.value })} />
+                </div></div>
+            </div>
+            <div className="azioni" style={{ marginTop: 10 }}>
+              <button className="btn btn-p" onClick={salvaP}>Salva partita</button>
+              <button className="btn" onClick={() => setFormP({ ...formP, casa: formP.ospite, ospite: formP.casa, gc: formP.go, go: formP.gc })}>⇄ Inverti casa/ospite</button>
+              <button className="btn" onClick={() => setFormP(null)}>Annulla</button>
+            </div>
+          </div>}
+          {!partite.length ? <div className="nota">Nessuna partita inserita.</div> : partite.map(p => (
+            <div className="riga-adm" key={p.id}>
+              <div className="t"><b>{p.casa} {giocata(p) ? `${p.gc} – ${p.go}` : 'vs'} {p.ospite}</b>
+                <span className="nota">{fmtGiorno(p.data)}{p.ora ? ' · ' + p.ora : ''}{p.competizione ? ' · ' + p.competizione : ''}{!giocata(p) ? ' · da giocare' : ''}</span></div>
+              <div className="azioni"><button className="btn btn-s" onClick={() => setFormP(clone(p))}>{giocata(p) ? 'Modifica' : 'Inserisci risultato'}</button>
+                <button className="btn btn-s btn-d" onClick={() => eliminaP(p)}>Elimina</button></div>
+            </div>))}
+        </div>}
+      </>}
     </>}
   </>;
 }
@@ -3389,7 +3655,7 @@ function App() {
     case 'articolo': pagina = <PaginaArticolo id={r[1]} pubblicati={pubblicati} social={layout.social} />; break;
     case 'archivio': pagina = <Archivio pubblicati={pubblicati} categorie={categorie} cat0="" />; break;
     case 'categoria': pagina = <Archivio pubblicati={pubblicati} categorie={categorie} cat0={r[1] || ''} />; break;
-    case 'sport': pagina = <PaginaSport sport={dati.sport} />; break;
+    case 'sport': pagina = <PaginaSport sport={dati.sport} pubblicati={pubblicati} sportSel={r[1] || ''} />; break;
     case 'foto': pagina = <PaginaFoto gallerie={dati.gallerie} albumId={r[1]} />; break;
     case 'numeri': pagina = <PaginaNumeri numeri={dati.numeri} />; break;
     case 'sfoglia': pagina = <Sfoglia numeri={dati.numeri} id={r[1]} />; break;
