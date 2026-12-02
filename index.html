@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-02.1">
+<meta name="lp-versione" content="2026-12-02.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -214,6 +214,9 @@ table.clas tr.noi td{background:var(--bordeaux-ch);color:var(--bordeaux);font-we
 .sq-cat{display:inline-block;vertical-align:middle;margin-left:10px;font-family:var(--font);font-size:12px;font-weight:700;letter-spacing:.03em;padding:3px 10px;border-radius:999px;background:var(--bordeaux-ch);color:var(--bordeaux)}
 .tab-cat{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:rgba(255,255,255,.14);padding:2px 7px;border-radius:5px;margin-bottom:5px}
 .sport-art{margin-top:18px}
+.tc-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:0 0 46px;align-items:start}
+.tc-w{display:block;width:100%;max-width:500px;border:0;border-radius:14px;background:#fff;box-shadow:var(--ombra)}
+.tc-nota{font-size:12.5px;color:var(--muted);margin:-34px 0 46px}
 .art-sport{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .art-sport .vedi{font-size:13.5px}
 .sp-adm-gr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
@@ -916,6 +919,17 @@ const inPrimaPagina = a => !(a.soloSport && isArtSport(a));
 const sportSq = s => String((s && s.sport) || '').trim() || 'Altri sport';
 const slugSport = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'sport';
 const descrSquadra = s => [s.sport, s.categoria, s.campionato].filter(Boolean).join(' · ');
+/* widget ufficiali di Tuttocampo: dal codice incollato teniamo solo gli indirizzi tuttocampo.it */
+const TC_ORDINE = ['Classifica', 'Risultati', 'ProssimaPartita', 'Partita', 'Marcatori'];
+const TC_ALTEZZA = { Classifica: 650, Risultati: 600, Marcatori: 600, Partita: 350, ProssimaPartita: 350 };
+const TC_NOME = { Classifica: 'Classifica', Risultati: 'Risultati', Marcatori: 'Marcatori', Partita: 'Ultima partita', ProssimaPartita: 'Prossima partita' };
+function widgetTuttocampo(t) {
+  const out = [], re = /https?:\/\/(?:www\.)?tuttocampo\.it\/(Widget(?:V\d)?)\/([A-Za-z]+)\/([0-9a-fA-F-]{8,40})/g;
+  let m; while ((m = re.exec(String(t || '')))) { const u = `https://www.tuttocampo.it/${m[1]}/${m[2]}/${m[3]}`; if (!out.includes(u)) out.push(u); }
+  const tipo = u => u.split('/')[4];
+  return out.sort((a, b) => { const x = TC_ORDINE.indexOf(tipo(a)), y = TC_ORDINE.indexOf(tipo(b)); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
+}
+const tipoTC = u => String(u).split('/')[4] || '';
 function sportDi(sq) { const l = []; (sq || []).forEach(s => { const k = sportSq(s); if (!l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
 function categorieDi(sq) { const l = []; (sq || []).forEach(s => { const k = String(s.categoria || '').trim(); if (k && !l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
 function sportArt(a, sq) { const t = a.squadraId && (sq || []).find(s => s.id === a.squadraId); return String(a.sport || (t ? sportSq(t) : '')).trim(); }
@@ -1897,10 +1911,12 @@ function SquadraDettaglio({ s, partite, tutti, setTutti }) {
   const ris = p.filter(giocata).sort(perDataDesc);
   const risVis = tutti[s.id] ? ris : ris.slice(0, 6);
   const cl = righeClassifica(s.classifica);
+  const tc = s.tuttocampo || [];
+  const manuale = p.length > 0 || cl.length > 0;
   return (
     <section>
       <SezHd t={<>{s.nome}{s.categoria && <span className="sq-cat">{s.categoria}</span>}</>} sub={[s.sport, s.campionato].filter(Boolean).join(' · ')} />
-      <div className="sq-pag">
+      {(manuale || !tc.length) && <div className="sq-pag">
         <div>
           {prossime.length > 0 && <><h3>Prossime partite</h3>{prossime.map(x => <Partita key={x.id} p={x} noi={s.nome} />)}<div style={{ height: 18 }} /></>}
           <h3>Risultati</h3>
@@ -1912,9 +1928,13 @@ function SquadraDettaglio({ s, partite, tutti, setTutti }) {
           {cl.length ? (
             <div className="tab-card"><table className="clas"><thead><tr><th>#</th><th>Squadra</th><th className="n">Pt</th><th className="n">G</th></tr></thead>
               <tbody>{cl.map((r, i) => <tr key={i} className={norm(r[0]) === norm(s.nome) ? 'noi' : ''}><td className="pos">{i + 1}</td><td>{r[0]}</td><td className="n"><b>{r[1] || ''}</b></td><td className="n">{r[2] || ''}</td></tr>)}</tbody>
-            </table></div>) : <div className="nota">Classifica non disponibile.</div>}
+            </table></div>) : <div className="nota">{tc.length ? 'Classifica qui sotto, da Tuttocampo.' : 'Classifica non disponibile.'}</div>}
         </div>
-      </div>
+      </div>}
+      {tc.length > 0 && <>
+        <div className="tc-gr">{tc.map(u => <iframe key={u} className="tc-w" src={u} height={TC_ALTEZZA[tipoTC(u)] || 500} loading="lazy" scrolling="no" title={(TC_NOME[tipoTC(u)] || 'Dati') + ' ' + s.nome + ' su Tuttocampo'} />)}</div>
+        <p className="tc-nota">Dati forniti da Tuttocampo.it</p>
+      </>}
     </section>
   );
 }
@@ -3211,6 +3231,8 @@ function GestioneSport({ ricarica, avvisa, dati }) {
   const salvaSq = async () => {
     const f = formSq; if (!f.nome.trim()) { avvisa('Inserisci il nome della squadra', true); return; }
     const v = { ...f, nome: f.nome.trim(), sport: (f.sport || '').trim(), categoria: (f.categoria || '').trim(), campionato: (f.campionato || '').trim() };
+    if (f.tcTesto != null) v.tuttocampo = widgetTuttocampo(f.tcTesto);
+    delete v.tcTesto;
     const ok = await agg(s => {
       const l = [...(s.squadre || [])]; const i = l.findIndex(x => x.id === v.id);
       const vecchio = i >= 0 ? l[i].nome : null;
@@ -3314,6 +3336,11 @@ function GestioneSport({ ricarica, avvisa, dati }) {
           <label className="campo"><span>Campionato</span><input className="input" value={formSq.campionato} placeholder="Prima categoria girone B" onChange={e => setFormSq({ ...formSq, campionato: e.target.value })} /></label>
           <label className="campo largo"><span>Classifica: una squadra per riga, nel formato  Squadra ; Punti ; Giocate</span>
             <textarea className="input" style={{ minHeight: 150, fontFamily: 'monospace', fontSize: 14 }} value={formSq.classifica} placeholder={'Squadra A; 12; 5\nSquadra B; 10; 5'} onChange={e => setFormSq({ ...formSq, classifica: e.target.value })} /></label>
+        </div>
+        <div className="campi" style={{ marginTop: 12 }}>
+          <label className="campo largo"><span>Widget Tuttocampo (facoltativo): incolla qui il codice dei widget, anche più di uno</span>
+            <textarea className="input" style={{ minHeight: 80, fontFamily: 'monospace', fontSize: 13 }} value={formSq.tcTesto != null ? formSq.tcTesto : (formSq.tuttocampo || []).join('\n')} placeholder={"<iframe src='https://www.tuttocampo.it/WidgetV2/Classifica/…'></iframe>"} onChange={e => setFormSq({ ...formSq, tcTesto: e.target.value })} />
+            <span className="nota">{(() => { const l = widgetTuttocampo(formSq.tcTesto != null ? formSq.tcTesto : (formSq.tuttocampo || []).join('\n')); return l.length ? 'Riconosciuti: ' + l.map(u => TC_NOME[tipoTC(u)] || tipoTC(u)).join(', ') : <>Crea i widget gratis su <a className="link-txt" href="https://www.tuttocampo.it/WidgetApi" target="_blank" rel="noopener">tuttocampo.it/WidgetApi</a> (serve un account), scegli il girone e copia il codice qui.</>; })()}</span></label>
         </div>
         <p className="nota">Le squadre con lo stesso sport finiscono nella stessa scheda (Calcio, Pallavolo…); la categoria serve a distinguere, ad esempio, il calcio maschile da quello femminile o dalle giovanili.</p>
         <div className="azioni" style={{ marginTop: 12 }}><button className="btn btn-p" onClick={salvaSq}>Salva</button><button className="btn" onClick={() => setFormSq(null)}>Annulla</button></div>
