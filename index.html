@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-02.2">
+<meta name="lp-versione" content="2026-12-11.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -688,6 +688,51 @@ a.tk-voce:hover .tk-txt{text-decoration:underline;text-underline-offset:3px}
   .ed-head{top:0}
   .input,.sel,textarea.input,.thumb .input{font-size:16px!important}
 }
+.st-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.st-k{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.st-k b{font-family:var(--font-t);font-size:30px;font-weight:800;letter-spacing:-.04em;color:var(--bordeaux);line-height:1.1}
+.st-k span{font-size:13.5px;color:var(--ink-2)}
+.st-graf{width:100%;height:auto;display:block;margin-top:6px}
+.st-graf .gl{stroke:var(--line);stroke-width:1}
+.st-graf .ax{font-size:12px;fill:var(--muted);font-family:var(--font)}
+.st-graf .b1{fill:#E6C3C8}.st-graf .b2{fill:var(--bordeaux)}
+.st-graf .hit{fill:transparent}.st-graf g:hover .hit{fill:rgba(142,27,44,.05)}
+.st-leg{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.st-leg span{font-size:13.5px;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
+.st-leg i{width:12px;height:12px;border-radius:3px;display:inline-block}.st-leg .l1{background:#E6C3C8}.st-leg .l2{background:var(--bordeaux)}
+.st-gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 16px}
+.st-gr2{grid-template-columns:minmax(0,2fr) minmax(280px,1fr)}
+@media(max-width:820px){.st-gr2{grid-template-columns:1fr}}
+.hb{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.hb-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-t{height:9px;background:var(--bg-2);border-radius:99px;overflow:hidden}
+.hb-f{display:block;height:100%;background:var(--bordeaux);border-radius:99px}
+.hb-v{font-weight:700;font-variant-numeric:tabular-nums;min-width:62px;text-align:right}
+.hb-v small{font-weight:500;color:var(--muted);margin-left:2px}
+.st-ar{display:grid;grid-template-columns:minmax(0,1fr) 74px 74px 96px 82px 150px;gap:10px;align-items:center;padding:10px 6px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:8px}
+.st-ar:hover,.st-ar.on{background:var(--bg)}
+.st-ar-h{cursor:default;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:0}
+.st-ar-h:hover{background:none}
+.st-ar .t{min-width:0}.st-ar .t b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-ar .t small{color:var(--muted);font-size:12.5px}
+.st-ar .n{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.st-ar-h span:not(:first-child){text-align:right}
+.st-fonte{font-size:13.5px;color:var(--ink-2);text-align:right}
+.st-det{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);gap:16px;padding:14px 6px 18px;border-bottom:1px solid var(--line)}
+.st-det .pannello{margin:0}.st-det-t{font-size:14px}.st-det .azioni{grid-column:1/-1}
+@media(max-width:900px){.st-ar{grid-template-columns:minmax(0,1fr) 64px 64px 80px 70px 120px}}
+@media(max-width:640px){.st-ar{grid-template-columns:minmax(0,1fr) 64px 64px}}
+@media(max-width:820px){.st-det{grid-template-columns:1fr}}
+.testa-adm .chips{margin:0;padding:0;flex-wrap:wrap}
+.st-det .pannello{border:0;padding:0;background:none}
+@media(max-width:640px){.st-ar .t b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.st-k b{font-size:26px}}
+.st-link{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.st-link code{flex:1;min-width:220px;background:var(--bg-2);border-radius:10px;padding:10px 12px;font-size:13.5px;word-break:break-all}
+.st-check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;cursor:pointer}
+.st-check input{margin-top:4px;width:17px;height:17px;accent-color:var(--bordeaux)}
+.st-piede{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.st-piede .nota{max-width:720px;margin:0}
+.art-fine{height:1px}
+.piede-stat{display:block;margin-top:4px;opacity:.75;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -1145,6 +1190,107 @@ const Store = {
 };
 
 const DEMO_USER_KEY = 'lapiazza_demo_user';
+/* ---------- statistiche anonime ----------
+   Un documento al giorno (statistiche/AAAA-MM-GG) con soli contatori: niente cookie, nessun dato personale,
+   nessun indirizzo IP. Ogni scrittura può solo aggiungere 1 ai contatori (lo garantiscono le regole di Firebase). */
+const STAT_FONTI = ['diretto', 'google', 'instagram', 'facebook', 'whatsapp', 'proloco', 'cartaceo', 'altro'];
+const STAT_SEZ = ['home', 'articolo', 'archivio', 'sport', 'foto', 'numeri', 'sfoglia', 'agenda', 'altro'];
+const chiaveStat = v => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+const idStat = v => String(v || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+function fonteDa(h) {
+  h = String(h || '').toLowerCase();
+  if (!h) return 'diretto';
+  if (/cartace|giornal|carta|qr|volantin|locandin|manifest/.test(h)) return 'cartaceo';
+  if (/google|bing|duckduckgo|ecosia|yahoo|qwant|startpage/.test(h)) return 'google';
+  if (/instagram|^ig\b|^ig$/.test(h)) return 'instagram';
+  if (/facebook|^fb\b|fb\.|^fb$|messenger/.test(h)) return 'facebook';
+  if (/whatsapp|wa\.me/.test(h)) return 'whatsapp';
+  if (/prolocofabbrico|pro-?loco/.test(h)) return 'proloco';
+  return 'altro';
+}
+/* da dove arriva chi apre il sito: si calcola una volta per sessione (link marcato ?utm_source=…, oppure sito di provenienza) */
+const INGRESSO = (() => {
+  try {
+    const s = sessionStorage.getItem('lp_ingresso');
+    if (s) return { ...JSON.parse(s), nuovo: false };
+  } catch (e) {}
+  let fonte = 'diretto', camp = '';
+  try {
+    const qs = new URLSearchParams(location.search);
+    const us = chiaveStat(qs.get('utm_source')), uc = chiaveStat(qs.get('utm_campaign'));
+    if (us) { fonte = fonteDa(us); camp = (us + (uc ? '-' + uc : '')).slice(0, 40); }
+    else if (document.referrer) {
+      const r = new URL(document.referrer);
+      const interno = r.host === location.host && r.pathname.split('/')[1] === location.pathname.split('/')[1];
+      if (!interno) fonte = fonteDa(r.hostname + r.pathname);
+    }
+  } catch (e) {}
+  const x = { fonte, camp };
+  try { sessionStorage.setItem('lp_ingresso', JSON.stringify(x)); } catch (e) {}
+  return { ...x, nuovo: true };
+})();
+const Stat = {
+  attive() {
+    if (!DEMO && navigator.webdriver) return false;
+    try { return !localStorage.getItem('lp_no_stats'); } catch (e) { return true; }
+  },
+  giorno(d) { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(d || new Date()); },
+  ora() { return String(+new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', hourCycle: 'h23' }).format(new Date()) % 24); },
+  /* campi: { pv: 1, s_home: 1, ore: { '21': 1 }, art: { id: 1 } } — ogni valore vale +1 */
+  invia(campi) {
+    if (!Stat.attive()) return Promise.resolve();
+    const g = Stat.giorno();
+    if (DEMO) {
+      const d = demoLoad(); d.stat = d.stat || {}; const x = d.stat[g] = d.stat[g] || {};
+      Object.entries(campi).forEach(([k, v]) => {
+        if (v && typeof v === 'object') { x[k] = x[k] || {}; Object.keys(v).forEach(j => { x[k][j] = (x[k][j] || 0) + 1; }); }
+        else x[k] = (x[k] || 0) + 1;
+      });
+      try { demoSave(); } catch (e) {}
+      return Promise.resolve();
+    }
+    // per ogni contatore "a mappa" si scrive anche la chiave toccata (_art: 'id…'): serve alle regole per controllare il +1
+    const inc = firebase.firestore.FieldValue.increment(1), o = {};
+    Object.entries(campi).forEach(([k, v]) => {
+      if (v && typeof v === 'object') { const j = Object.keys(v)[0]; if (j) { o[k] = { [j]: inc }; o['_' + k] = j; } }
+      else o[k] = inc;
+    });
+    return FB.db.collection('statistiche').doc(g).set(o, { merge: true }).catch(() => {});
+  },
+  /* una volta per sessione per la stessa cosa (aperture del cartaceo, condivisioni) */
+  unaVolta(chiave, campi) {
+    try { const k = 'lp_st_' + chiave; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+    Stat.invia(campi);
+  },
+  pagine: 0,
+  pagina(r) {
+    const sez = { '': 'home', articolo: 'articolo', archivio: 'archivio', categoria: 'archivio', sport: 'sport', foto: 'foto', numeri: 'numeri', sfoglia: 'sfoglia', agenda: 'agenda' }[r[0] || ''] || 'altro';
+    const c = { pv: 1, ['s_' + sez]: 1, ore: { [Stat.ora()]: 1 } };
+    if (sez === 'sport') c.sp = { [chiaveStat(r[1]) || 'tutti']: 1 };
+    if (!Stat.pagine++ && INGRESSO.nuovo) {
+      c.in = 1; c['f_' + INGRESSO.fonte] = 1;
+      c[(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 820) ? 'd_mobile' : 'd_desktop'] = 1;
+      if (INGRESSO.camp) c.camp = { [INGRESSO.camp]: 1 };
+    }
+    Stat.invia(c);
+  },
+  /* da dove è arrivato il lettore di un articolo: se l'articolo è la prima pagina aperta, la fonte della visita; altrimenti dall'interno del sito */
+  fonteArticolo() { return Stat.pagine <= 1 && INGRESSO.nuovo ? INGRESSO.fonte : 'interno'; },
+  async leggi(n) {
+    const giorni = []; const ora = Date.now();
+    for (let i = n - 1; i >= 0; i--) giorni.push(Stat.giorno(new Date(ora - i * 864e5)));
+    let mappa = {};
+    if (DEMO) mappa = clone(demoLoad().stat || {});
+    else {
+      const s = await FB.db.collection('statistiche').where(firebase.firestore.FieldPath.documentId(), '>=', giorni[0]).get();
+      s.forEach(d => { mappa[d.id] = d.data(); });
+    }
+    return giorni.map(g => ({ giorno: g, ...(mappa[g] || {}) }));
+  }
+};
+/* link da condividere: senza i parametri di provenienza di chi condivide */
+function linkPulito(extra) { return location.origin + location.pathname + (extra ? '?' + extra : '') + location.hash; }
+
 const Auth = {
   osserva(cb) {
     if (DEMO) { let u = null; try { u = JSON.parse(sessionStorage.getItem(DEMO_USER_KEY) || 'null'); } catch (e) {} cb(u); return () => {}; }
@@ -1241,6 +1387,13 @@ function segnaLetto(id) {
   const k = Object.keys(l); if (k.length > 400) k.sort((a, b) => l[a] - l[b]).slice(0, k.length - 400).forEach(x => delete l[x]);
   try { localStorage.setItem('lapiazza_letti', JSON.stringify(l)); } catch (e) {}
   window.dispatchEvent(new Event('lp-letto')); return true;
+}
+function segnaFinito(id) {
+  try {
+    const l = JSON.parse(localStorage.getItem('lapiazza_finiti') || '{}'); if (l[id]) return false;
+    l[id] = Date.now(); const k = Object.keys(l); if (k.length > 400) k.sort((a, b) => l[a] - l[b]).slice(0, k.length - 400).forEach(x => delete l[x]);
+    localStorage.setItem('lapiazza_finiti', JSON.stringify(l)); return true;
+  } catch (e) { return false; }
 }
 const isNuovo = a => a && a.data > VISITA_PREC && !letti()[a.id];
 function Nuovo({ a }) { return isNuovo(a) ? <span className="tag-nuovo">Nuovo</span> : null; }
@@ -1390,7 +1543,7 @@ function Piede({ layout }) {
         <div className="piede-col"><b>Redazione</b>
           <a href="#/redazione">Accedi</a></div>
       </div>
-      <div className="piede-fondo">© {new Date().getFullYear()} La Piazza di Fabbrico</div>
+      <div className="piede-fondo">© {new Date().getFullYear()} La Piazza di Fabbrico<span className="piede-stat">Contiamo le visite solo come numeri complessivi: niente cookie, nessun dato personale né indirizzo IP.</span></div>
     </footer>
   );
 }
@@ -1510,7 +1663,7 @@ function BannerSport({ banner }) {
               {b.testo && <span className="bn-txt">{b.testo}</span>}
             </div>}
           </>;
-          return b.link ? <a key={b.id} className={cls} href={b.link} target={esterno ? '_blank' : undefined} rel={esterno ? 'noopener' : undefined}>{dentro}</a>
+          return b.link ? <a key={b.id} className={cls} href={b.link} target={esterno ? '_blank' : undefined} rel={esterno ? 'noopener' : undefined} onClick={() => Stat.unaVolta('bn_' + b.id, { bn: { [idStat(b.id)]: 1 } })}>{dentro}</a>
             : <div key={b.id} className={cls}>{dentro}</div>;
         })}
       </div>
@@ -1767,15 +1920,16 @@ function useTaglia() {
   return [t, cambia];
 }
 
-function linkWhatsApp(a) { return 'https://wa.me/?text=' + encodeURIComponent((a.titolo || 'La Piazza di Fabbrico') + '\n' + location.href); }
+function linkWhatsApp(a) { return 'https://wa.me/?text=' + encodeURIComponent((a.titolo || 'La Piazza di Fabbrico') + '\n' + linkPulito('utm_source=whatsapp')); }
 function IcoWhatsApp({ s = 18 }) { return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z" /><path d="M9 9.5c.3 2 2.3 4.1 4.5 4.6l1-1.1 1.8.8c-.2 1-1 1.7-2 1.7-3 0-6.6-3.6-6.6-6.6 0-1 .7-1.8 1.7-2l.8 1.8z" /></svg>; }
 
-function VistaArticolo({ a, social }) {
+function VistaArticolo({ a, social, fineRef, onCondividi = () => {} }) {
   const [taglia, cambiaTaglia] = useTaglia();
   const [lb, setLb] = useState(null);
   const [copiato, setCopiato] = useState(false);
   const condividi = async () => {
-    const url = location.href;
+    const url = linkPulito();
+    onCondividi();
     try {
       if (navigator.share) { await navigator.share({ title: a.titolo, url }); return; }
       await navigator.clipboard.writeText(url); setCopiato(true); setTimeout(() => setCopiato(false), 2000);
@@ -1795,18 +1949,19 @@ function VistaArticolo({ a, social }) {
         </div>
         <div className="art-azioni">
           <button className="btn btn-s btn-aa" onClick={cambiaTaglia} aria-label="Cambia la grandezza del testo" title="Grandezza del testo">A<span>A</span></button>
-          <a className="btn btn-s btn-wa" href={linkWhatsApp(a)} target="_blank" rel="noopener" aria-label="Condividi su WhatsApp"><IcoWhatsApp /></a>
+          <a className="btn btn-s btn-wa" href={linkWhatsApp(a)} target="_blank" rel="noopener" aria-label="Condividi su WhatsApp" onClick={onCondividi}><IcoWhatsApp /></a>
           <button className="btn btn-s" onClick={condividi}>{copiato ? 'Link copiato' : 'Condividi'}</button>
         </div>
       </div>
       {a.immagine && <figure><img src={imgUrl(a.immagine, 1400)} style={posFoto(a.immagine)} alt={a.didascalia || ''} />{a.didascalia && <figcaption>{a.didascalia}</figcaption>}</figure>}
       <div className={'corpo ' + TAGLIE[taglia]} dangerouslySetInnerHTML={{ __html: md(a.testo) }} />
+      {fineRef && <div ref={fineRef} className="art-fine" aria-hidden="true" />}
       {gal.length > 0 && <div style={{ marginTop: 34 }}>
         <SezHd t="Fotografie" sub={gal.length + ' foto'} />
         <div className="strip">{gal.map((x, i) => <img key={i} src={imgUrl(x.url, 400)} style={posFoto(x.url)} alt={x.didascalia || ''} loading="lazy" onClick={() => setLb(i)} />)}</div>
       </div>}
       {lb != null && <Lightbox foto={gal} i={lb} chiudi={() => setLb(null)} />}
-      <a className="btn-wa-grande" href={linkWhatsApp(a)} target="_blank" rel="noopener"><IcoWhatsApp s={22} />Condividi su WhatsApp</a>
+      <a className="btn-wa-grande" href={linkWhatsApp(a)} target="_blank" rel="noopener" onClick={onCondividi}><IcoWhatsApp s={22} />Condividi su WhatsApp</a>
       {social && SOCIAL.some(([k]) => String(social[k] || '').trim()) && <div className="art-segui"><span>Segui La Piazza</span><Social social={social} /></div>}
     </article>
   );
@@ -1818,8 +1973,31 @@ function PaginaArticolo({ id, pubblicati, social }) {
   useEffect(() => { let ok = true; setA(undefined); Store.articolo(id).then(x => { if (ok) setA(x); }); return () => { ok = false; }; }, [id]);
   useEffect(() => {
     if (!a || a.stato !== 'pubblicato' || a.data > Date.now()) return;
-    if (segnaLetto(a.id)) Store.contaLettura(a.id).catch(() => {});
+    if (segnaLetto(a.id)) {
+      Store.contaLettura(a.id).catch(() => {});
+      const k = idStat(a.id);
+      Stat.invia({ art: { [k]: 1 }, af: { [k + '~' + Stat.fonteArticolo()]: 1 } });
+    }
   }, [a]);
+  /* lettura completa: chi arriva in fondo al testo dopo un tempo ragionevole (una volta per dispositivo) */
+  const fine = useRef(null);
+  useEffect(() => {
+    if (!a || a.stato !== 'pubblicato' || a.data > Date.now()) return;
+    const t0 = Date.now(), serve = Math.min(60, Math.max(10, minutiLettura(a.testo) * 60 * 0.3)) * 1000;
+    let arrivato = false, timer = null, fatto = false;
+    const conta = () => { if (fatto) return; fatto = true; if (segnaFinito(a.id)) Stat.invia({ fine: { [idStat(a.id)]: 1 } }); togli(); };
+    const guarda = () => {
+      if (arrivato || !fine.current) return;
+      if (fine.current.getBoundingClientRect().top > window.innerHeight) return;
+      arrivato = true; const resta = serve - (Date.now() - t0);
+      if (resta <= 0) conta(); else timer = setTimeout(conta, resta);
+    };
+    const primo = setTimeout(guarda, 400); // articolo corto: la fine è già sullo schermo
+    const togli = () => { window.removeEventListener('scroll', guarda); clearTimeout(timer); clearTimeout(primo); };
+    window.addEventListener('scroll', guarda, { passive: true });
+    return togli;
+  }, [a]);
+  const condiviso = () => { if (a && a.stato === 'pubblicato') Stat.unaVolta('cond_' + a.id, { cond: { [idStat(a.id)]: 1 } }); };
   useEffect(() => {
     if (a) document.title = a.titolo + ' — La Piazza di Fabbrico';
     return () => { document.title = 'La Piazza di Fabbrico'; };
@@ -1842,7 +2020,7 @@ function PaginaArticolo({ id, pubblicati, social }) {
     <div className="progresso" ref={barra} />
     <div className="art-top"><button className="btn-indietro" onClick={() => tornaIndietro('#/archivio')}><IcoIndietro />Indietro</button></div>
     {nonPubbl && <div className="anteprima-tag">Anteprima: questo articolo non è ancora visibile ai lettori.</div>}
-    <VistaArticolo a={a} social={social} />
+    <VistaArticolo a={a} social={social} fineRef={nonPubbl ? null : fine} onCondividi={condiviso} />
     <div className="art-fondo"><button className="btn-indietro grande" onClick={() => tornaIndietro('#/archivio')}><IcoIndietro />Torna indietro</button></div>
     {correlati.length > 0 && <section className="sez" style={{ marginTop: 56 }}>
       <SezHd t="Leggi anche" link="#/archivio" label="Tutti gli articoli" />
@@ -2071,6 +2249,7 @@ function PaginaPdf({ doc, n, zoom, larg, vista }) {
 }
 function Sfoglia({ numeri, id }) {
   const n = (numeri.numeri || []).find(x => x.id === id);
+  useEffect(() => { if (n) Stat.unaVolta('num_' + n.id, { num: { [idStat(n.id)]: 1 } }); }, [n && n.id]);
   const [doc, setDoc] = useState(null);
   const [err, setErr] = useState('');
   const [zoom, setZoom] = useState(1);
@@ -2319,7 +2498,7 @@ function Redazione({ dati, ricarica }) {
   else if (cambioPw) corpo = <CambiaPassword chiudi={() => setCambioPw(false)} avvisa={avvisa} />;
   else {
     const admin = utente.ruolo === 'admin';
-    const tabs = [['home', 'Prima pagina'], ['articoli', 'Articoli'], ['agenda', 'Agenda'], ['sport', 'Sport'], ['foto', 'Foto'], ...(admin ? [['numeri', 'Numeri'], ['utenti', 'Utenti']] : [])];
+    const tabs = [['home', 'Prima pagina'], ['articoli', 'Articoli'], ['agenda', 'Agenda'], ['sport', 'Sport'], ['foto', 'Foto'], ['stat', 'Statistiche'], ...(admin ? [['numeri', 'Numeri'], ['utenti', 'Utenti']] : [])];
     const p = { utente, dati, ricarica, avvisa };
     corpo = <>
       <div className="adm-tabs"><div className="in">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div></div>
@@ -2329,6 +2508,7 @@ function Redazione({ dati, ricarica }) {
         {tab === 'sport' && <GestioneSport {...p} />}
         {tab === 'agenda' && <GestioneAgenda {...p} />}
         {tab === 'foto' && <GestioneFoto {...p} />}
+        {tab === 'stat' && <GestioneStatistiche {...p} />}
         {tab === 'numeri' && admin && <GestioneNumeri {...p} />}
         {tab === 'utenti' && admin && <GestioneUtenti {...p} />}
       </div>
@@ -2350,6 +2530,216 @@ function Redazione({ dati, ricarica }) {
       {toast && <div className={'toast' + (toast.err ? ' err' : '')}>{toast.msg}</div>}
     </div>
   );
+}
+
+/* ---------- statistiche ---------- */
+const NOMI_FONTI = { diretto: 'Diretto o app di messaggi', google: 'Motori di ricerca', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', proloco: 'Sito della Pro Loco', cartaceo: 'Cartaceo e QR code', altro: 'Altri siti', interno: 'Dall\'interno del sito' };
+const NOMI_SEZ = { home: 'Prima pagina', articolo: 'Articoli', archivio: 'Archivio e sezioni', sport: 'Sport', foto: 'Foto', numeri: 'Il cartaceo (elenco)', sfoglia: 'Sfoglia il cartaceo', agenda: 'Agenda', altro: 'Altre pagine' };
+const sommaStat = (gg, k) => gg.reduce((t, g) => t + (+g[k] || 0), 0);
+function sommaMappa(gg, k) {
+  const m = {};
+  gg.forEach(g => Object.entries(g[k] || {}).forEach(([j, v]) => { m[j] = (m[j] || 0) + (+v || 0); }));
+  return m;
+}
+const numIt = v => Number(v || 0).toLocaleString('it-IT');
+const perc = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+function Barre({ titolo, righe, nota, max: maxRighe = 12 }) {
+  const [tutte, setTutte] = useState(false);
+  const r = righe.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const tot = r.reduce((t, x) => t + x[1], 0), max = Math.max(1, ...r.map(x => x[1]));
+  const vis = tutte ? r : r.slice(0, maxRighe);
+  return (
+    <div className="pannello st-barre">
+      <h3>{titolo}</h3>
+      {!r.length ? <div className="nota">Ancora nessun dato in questo periodo.</div> : vis.map(([l, v]) => (
+        <div className="hb" key={l} title={l + ': ' + v}>
+          <span className="hb-l">{l}</span>
+          <span className="hb-t"><span className="hb-f" style={{ width: (v / max * 100).toFixed(1) + '%' }} /></span>
+          <span className="hb-v">{numIt(v)} <small>{perc(v, tot)}</small></span>
+        </div>))}
+      {r.length > maxRighe && <button className="link-txt" onClick={() => setTutte(!tutte)}>{tutte ? 'Mostra meno' : 'Mostra tutte (' + r.length + ')'}</button>}
+      {nota && <p className="nota" style={{ margin: '10px 0 0' }}>{nota}</p>}
+    </div>
+  );
+}
+function scalaY(max) {
+  let passo = Math.pow(10, Math.floor(Math.log10(Math.max(4, max)))), top = Math.ceil(Math.max(4, max) / passo) * passo;
+  if (top / passo < 3) { passo /= 2; top = Math.ceil(Math.max(4, max) / passo) * passo; }
+  return { passo, top };
+}
+/* colonne per giorno: pagine viste (chiaro) e visite (pieno) */
+function GraficoGiorni({ righe, alto = 230, etichetta = 'pagine viste', etichetta2 = 'visite' }) {
+  const stretto = window.innerWidth < 640, W = stretto ? 420 : 900, H = stretto ? Math.round(alto * .75) : alto, pad = { l: stretto ? 34 : 40, r: 6, t: 10, b: 24 };
+  const { passo, top } = scalaY(Math.max(...righe.map(d => d.a)));
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b, bw = iw / righe.length, gap = Math.min(5, bw * .28);
+  const y = v => pad.t + ih - v / top * ih;
+  const ogni = Math.ceil(righe.length / (stretto ? 5 : 8));
+  const col = (x, v, cls) => { const h = Math.max(v ? 2 : 0, ih - (y(v) - pad.t)); return h ? <rect className={cls} x={x} y={pad.t + ih - h} width={Math.max(1, bw - gap)} height={h} rx={Math.min(4, (bw - gap) / 2)} /> : null; };
+  const grid = []; for (let v = 0; v <= top; v += passo) grid.push(<g key={v}><line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} className="gl" /><text x={pad.l - 8} y={y(v) + 4} className="ax" textAnchor="end">{numIt(v)}</text></g>);
+  return (
+    <svg className="st-graf" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={'Grafico per giorno: ' + etichetta}>
+      {grid}
+      {righe.map((d, i) => {
+        const x = pad.l + i * bw + gap / 2;
+        return <g key={d.k}>
+          <title>{d.l + ': ' + numIt(d.a) + ' ' + etichetta + (d.b != null ? ' · ' + numIt(d.b) + ' ' + etichetta2 : '')}</title>
+          <rect className="hit" x={pad.l + i * bw} y={pad.t} width={bw} height={ih} />
+          {col(x, d.a, 'b1')}{d.b != null && col(x, d.b, 'b2')}
+          {i % ogni === 0 && <text x={pad.l + i * bw + bw / 2} y={H - 8} className="ax" textAnchor="middle">{d.c}</text>}
+        </g>;
+      })}
+    </svg>
+  );
+}
+function GestioneStatistiche({ dati, avvisa }) {
+  const [n, setN] = useState(30);
+  const [gg, setGg] = useState(null);
+  const [err, setErr] = useState('');
+  const [sempre, setSempre] = useState({});
+  const [aperto, setAperto] = useState('');
+  const [tuttiArt, setTuttiArt] = useState(false);
+  const [noStat, setNoStat] = useState(() => { try { return !!localStorage.getItem('lp_no_stats'); } catch (e) { return false; } });
+  const [lk, setLk] = useState({ fonte: 'cartaceo', camp: '', dest: '' });
+  useEffect(() => {
+    let ok = true; setGg(null); setErr('');
+    Stat.leggi(n).then(x => { if (ok) setGg(x); }).catch(e => { if (ok) setErr(e && e.code === 'permission-denied' ? 'permessi' : msgErrore(e)); });
+    return () => { ok = false; };
+  }, [n]);
+  useEffect(() => { Store.letture().then(setSempre).catch(() => {}); }, []);
+  const cambiaNoStat = v => {
+    try { if (v) localStorage.setItem('lp_no_stats', '1'); else localStorage.removeItem('lp_no_stats'); } catch (e) {}
+    setNoStat(v); avvisa(v ? 'Le visite da questo dispositivo non verranno contate.' : 'Le visite da questo dispositivo verranno contate.');
+  };
+  const link = linkPulito().split('?')[0].split('#')[0] + '?utm_source=' + encodeURIComponent(chiaveStat(lk.fonte) || 'cartaceo') + (chiaveStat(lk.camp) ? '&utm_campaign=' + chiaveStat(lk.camp) : '') + '#/' + lk.dest;
+  const copia = async () => { try { await navigator.clipboard.writeText(link); avvisa('Link copiato'); } catch (e) { avvisa('Copia non riuscita: seleziona il link e copialo a mano', true); } };
+
+  const testa = <>
+    <div className="testa-adm"><h2 className="h-adm">Statistiche</h2>
+      <div className="chips">{[7, 30, 90].map(x => <button key={x} className={'chip' + (n === x ? ' on' : '')} onClick={() => setN(x)}>{x} giorni</button>)}</div>
+    </div>
+  </>;
+  if (err) return <>{testa}<div className="pannello">{err === 'permessi'
+    ? <>Le statistiche non sono ancora leggibili: vanno aggiunte le regole di Firebase per la raccolta <b>statistiche</b> (vedi le istruzioni ricevute).</>
+    : 'Statistiche non disponibili: ' + err}</div></>;
+  if (!gg) return <>{testa}<div className="vuoto">Caricamento…</div></>;
+
+  const pv = sommaStat(gg, 'pv'), vis = sommaStat(gg, 'in');
+  const art = sommaMappa(gg, 'art'), fine = sommaMappa(gg, 'fine'), cond = sommaMappa(gg, 'cond'), af = sommaMappa(gg, 'af');
+  const totArt = Object.values(art).reduce((a, b) => a + b, 0), totFine = Object.values(fine).reduce((a, b) => a + b, 0);
+  const indice = {}; (dati.indice.articoli || []).forEach(a => { indice[idStat(a.id)] = a; });
+  const migliore = gg.reduce((b, d) => (+d.pv || 0) > (b ? +b.pv || 0 : 0) ? d : b, null);
+  const etGiorno = g => fmtGiorno(g);
+  const righeGiorni = gg.map(d => ({ k: d.giorno, l: fmtGiornoLungo(d.giorno), c: fmtGiorno(d.giorno).replace(/^\S+ /, ''), a: +d.pv || 0, b: +d.in || 0 }));
+  const ore = sommaMappa(gg, 'ore');
+  const settimana = [0, 0, 0, 0, 0, 0, 0]; gg.forEach(d => { const x = dataISO(d.giorno); if (x) settimana[x.getDay()] += +d.pv || 0; });
+  const squadre = (dati.sport && dati.sport.squadre) || [];
+  const sports = sportDi(squadre);
+  const nomeSp = k => k === 'tutti' ? 'Sport (tutte le squadre)' : (sports.find(x => chiaveStat(slugSport(x)) === k) || k);
+  const bn = (dati.sport && dati.sport.banner) || [];
+  const nomeBn = k => { const b = bn.find(x => idStat(x.id) === k); return b ? (b.titolo || b.etichetta || 'Banner senza titolo') + (b.attivo === false ? ' (spento)' : '') : 'Banner eliminato'; };
+  const nums = (dati.numeri && dati.numeri.numeri) || [];
+  const nomeNum = k => { const x = nums.find(y => idStat(y.id) === k); return x ? 'Nr. ' + x.nr + (x.mese ? ' · ' + x.mese : '') : 'Numero eliminato'; };
+  const camp = sommaMappa(gg, 'camp');
+  // articoli: letture nel periodo, complete, condivisioni, da dove
+  const idsArt = [...new Set([...Object.keys(art), ...Object.keys(fine), ...Object.keys(cond)])];
+  const fontiDi = id => { const m = {}; Object.entries(af).forEach(([k, v]) => { const [a, f] = k.split('~'); if (a === id) m[f] = (m[f] || 0) + v; }); return m; };
+  const righeArt = idsArt.map(id => {
+    const f = fontiDi(id); const top = Object.entries(f).sort((a, b) => b[1] - a[1])[0];
+    return { id, a: indice[id], l: art[id] || 0, c: fine[id] || 0, s: cond[id] || 0, f, top: top ? top[0] : '' };
+  }).sort((x, y) => y.l - x.l || y.c - x.c);
+  const artVis = tuttiArt ? righeArt : righeArt.slice(0, 12);
+  const scaricaCsv = () => {
+    const col = [['giorno', 'giorno'], ['pv', 'pagine viste'], ['in', 'visite'], ...STAT_SEZ.map(k => ['s_' + k, NOMI_SEZ[k]]), ...STAT_FONTI.map(k => ['f_' + k, NOMI_FONTI[k]]), ['d_mobile', 'telefono o tablet'], ['d_desktop', 'computer']];
+    const q = v => /[";\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+    const righe = [col.map(c => c[1]).concat(['letture di articoli', 'letture complete', 'condivisioni'])].concat(gg.map(d => col.map(c => c[0] === 'giorno' ? d.giorno : (+d[c[0]] || 0))
+      .concat([Object.values(d.art || {}).reduce((a, b) => a + b, 0), Object.values(d.fine || {}).reduce((a, b) => a + b, 0), Object.values(d.cond || {}).reduce((a, b) => a + b, 0)])));
+    const b = new Blob(['﻿' + righe.map(r => r.map(q).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'statistiche-la-piazza-' + gg[0].giorno + '.csv';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+
+  return <>
+    {testa}
+    <div className="st-kpi">
+      <div className="st-k"><b>{numIt(pv)}</b><span>pagine viste</span></div>
+      <div className="st-k"><b>{numIt(vis)}</b><span>visite (ingressi nel sito)</span></div>
+      <div className="st-k"><b>{vis ? (pv / vis).toFixed(1).replace('.', ',') : '–'}</b><span>pagine per visita</span></div>
+      <div className="st-k"><b>{numIt(totArt)}</b><span>letture di articoli</span></div>
+      <div className="st-k"><b>{perc(totFine, totArt)}</b><span>letture arrivate in fondo</span></div>
+      <div className="st-k"><b>{migliore && migliore.pv ? etGiorno(migliore.giorno) : '–'}</b><span>giorno con più pagine viste</span></div>
+    </div>
+    <div className="pannello">
+      <div className="st-leg"><h3 style={{ margin: 0 }}>Giorno per giorno</h3><span><i className="l1" />pagine viste</span><span><i className="l2" />visite</span></div>
+      <GraficoGiorni righe={righeGiorni} />
+    </div>
+    <div className="st-gr">
+      <Barre titolo="Da dove arrivano" righe={STAT_FONTI.map(k => [NOMI_FONTI[k], sommaStat(gg, 'f_' + k)])}
+        nota="WhatsApp e le app di messaggi spesso non dicono da dove arriva il link: i link condivisi dal tasto WhatsApp del sito vengono comunque riconosciuti." />
+      <Barre titolo="Sezioni più viste" righe={STAT_SEZ.map(k => [NOMI_SEZ[k], sommaStat(gg, 's_' + k)])} />
+      <Barre titolo="Con che cosa" righe={[['Telefono o tablet', sommaStat(gg, 'd_mobile')], ['Computer', sommaStat(gg, 'd_desktop')]]} />
+      <Barre titolo="Link marcati (QR code, bio, post)" righe={Object.entries(camp)} nota="Si contano solo le visite arrivate da un link creato qui sotto." />
+    </div>
+    <div className="st-gr st-gr2">
+      <div className="pannello">
+        <h3>A che ora si legge</h3>
+        <GraficoGiorni alto={180} etichetta="pagine viste" righe={Array.from({ length: 24 }, (_, h) => ({ k: 'h' + h, l: 'dalle ' + h + ' alle ' + (h + 1), c: h % (window.innerWidth < 640 ? 6 : 3) === 0 ? h + ':00' : '', a: ore[h] || 0 }))} />
+        <p className="nota" style={{ margin: '8px 0 0' }}>Pagine viste per fascia oraria, ora italiana: utile per scegliere quando pubblicare articoli e post.</p>
+      </div>
+      <Barre titolo="Giorni della settimana" righe={[1, 2, 3, 4, 5, 6, 0].map(d => [GIORNI[d][0].toUpperCase() + GIORNI[d].slice(1), settimana[d]])} max={7} />
+    </div>
+    <div className="pannello st-art">
+      <h3>Articoli</h3>
+      <p className="nota" style={{ marginTop: -6 }}>Una lettura per persona. “In fondo” è la quota di chi è arrivato alla fine del testo; “da sempre” conta tutte le letture dall'uscita.</p>
+      {!righeArt.length ? <div className="nota">Nessuna lettura in questo periodo.</div> : <>
+        <div className="st-ar st-ar-h"><span>Articolo</span><span>Letture</span><span>In fondo</span><span className="solo-pc">Condivisioni</span><span className="solo-pc">Da sempre</span><span className="solo-pc">Arrivano da</span></div>
+        {artVis.map(r => <React.Fragment key={r.id}>
+          <button className={'st-ar' + (aperto === r.id ? ' on' : '')} onClick={() => setAperto(aperto === r.id ? '' : r.id)}>
+            <span className="t"><b>{r.a ? r.a.titolo : 'Articolo non più online'}</b>{r.a && <small>{[r.a.categoria, fmtData(r.a.data)].filter(Boolean).join(' · ')}</small>}</span>
+            <span className="n">{numIt(r.l)}</span><span className="n">{r.l ? perc(Math.min(r.c, r.l), r.l) : (r.c ? numIt(r.c) : '–')}</span>
+            <span className="n solo-pc">{numIt(r.s)}</span><span className="n solo-pc">{numIt(sempre[r.id] || 0)}</span><span className="solo-pc st-fonte">{NOMI_FONTI[r.top] || '–'}</span>
+          </button>
+          {aperto === r.id && <div className="st-det">
+            <div>
+              <b className="st-det-t">Letture giorno per giorno</b>
+              <GraficoGiorni alto={150} etichetta="letture" etichetta2="arrivati in fondo" righe={gg.map(d => ({ k: d.giorno, l: fmtGiornoLungo(d.giorno), c: fmtGiorno(d.giorno).replace(/^\S+ /, ''), a: +((d.art || {})[r.id]) || 0, b: +((d.fine || {})[r.id]) || 0 }))} />
+            </div>
+            <Barre titolo="Da dove arrivano i lettori" righe={Object.entries(r.f).map(([k, v]) => [NOMI_FONTI[k] || k, v])} />
+            {r.a && <div className="azioni"><a className="btn btn-s" href={'#/articolo/' + r.a.id} target="_blank" rel="noopener">Apri l'articolo</a></div>}
+          </div>}
+        </React.Fragment>)}
+        {righeArt.length > 12 && <div className="centro"><button className="btn btn-s" onClick={() => setTuttiArt(!tuttiArt)}>{tuttiArt ? 'Mostra meno' : 'Mostra tutti (' + righeArt.length + ')'}</button></div>}
+      </>}
+    </div>
+    <div className="st-gr">
+      <Barre titolo="Sport più seguiti" righe={Object.entries(sommaMappa(gg, 'sp')).map(([k, v]) => [nomeSp(k), v])} nota="Pagine viste della sezione Sport, per scheda." />
+      <Barre titolo="Clic sui banner" righe={Object.entries(sommaMappa(gg, 'bn')).map(([k, v]) => [nomeBn(k), v])} nota="Un clic per persona e per visita: è il dato da mostrare agli sponsor." />
+      <Barre titolo="Cartaceo sfogliato online" righe={Object.entries(sommaMappa(gg, 'num')).map(([k, v]) => [nomeNum(k), v])} />
+    </div>
+    <div className="pannello">
+      <h3>Crea un link marcato</h3>
+      <p className="nota" style={{ marginTop: -6 }}>Usalo nel QR code del cartaceo, nella bio di Instagram o in un post: qui sopra vedrai quante visite arrivano da ognuno.</p>
+      <div className="campi">
+        <label className="campo"><span>Dove lo metti</span>
+          <select className="sel" value={lk.fonte} onChange={e => setLk({ ...lk, fonte: e.target.value })}>
+            <option value="cartaceo">Cartaceo (QR code)</option><option value="volantino">Volantino o locandina</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="whatsapp">WhatsApp</option>
+          </select></label>
+        <label className="campo"><span>Nome (es. numero-70, bio, lancio)</span><input className="input" value={lk.camp} onChange={e => setLk({ ...lk, camp: e.target.value })} placeholder="facoltativo" /></label>
+        <label className="campo"><span>Porta a</span>
+          <select className="sel" value={lk.dest} onChange={e => setLk({ ...lk, dest: e.target.value })}>
+            <option value="">Prima pagina</option><option value="sport">Sport</option><option value="numeri">Il cartaceo</option><option value="agenda">Agenda</option><option value="archivio">Tutti gli articoli</option>
+          </select></label>
+      </div>
+      <div className="st-link"><code>{link}</code><button className="btn btn-s btn-p" onClick={copia}>Copia</button></div>
+    </div>
+    <div className="pannello">
+      <h3>Questo dispositivo</h3>
+      <label className="st-check"><input type="checkbox" checked={noStat} onChange={e => cambiaNoStat(e.target.checked)} /><span>Non contare le visite fatte da questo dispositivo (per non falsare i numeri mentre controlli il sito)</span></label>
+    </div>
+    <div className="st-piede">
+      <p className="nota">Conteggi anonimi: niente cookie, nessun dato personale né indirizzo IP. Una visita è un ingresso nel sito da fuori (Google, social, un link, l'indirizzo scritto a mano); le pagine viste contano anche gli spostamenti interni.</p>
+      <button className="btn btn-s" onClick={scaricaCsv}>Scarica i dati (CSV)</button>
+    </div>
+  </>;
 }
 
 /* ---------- articoli ---------- */
@@ -3663,6 +4053,8 @@ function App() {
   }, []);
   const chiudiCerca = useCallback(() => setCerca(false), []);
   const inRedazione = r[0] === 'redazione';
+  const rottaStat = r.slice(0, 2).join('/');
+  useEffect(() => { if (!inRedazione) Stat.pagina(r); }, [rottaStat]);
   useEffect(() => Auth.osserva(u => setLoggato(!!u)), [inRedazione]);
   const pubblicati = useMemo(() => {
     if (!dati) return [];
