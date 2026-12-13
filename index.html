@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-11.1">
+<meta name="lp-versione" content="2026-12-13.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -618,8 +618,8 @@ a.tk-voce:hover .tk-txt{text-decoration:underline;text-underline-offset:3px}
   .hd .nav{display:none}
   .hd-top{padding:10px 16px}
   .accedi{height:38px;padding:0 13px 0 11px;font-size:14px}
-  .tabbar{display:grid;grid-template-columns:repeat(6,1fr);position:-webkit-sticky;position:sticky;bottom:0;z-index:45;background:rgba(251,248,243,.95);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;letter-spacing:-.01em;font-weight:600;color:var(--muted);padding:5px 0 3px;border-radius:12px;-webkit-tap-highlight-color:transparent}
+  .tabbar{display:grid;grid-template-columns:repeat(7,1fr);position:-webkit-sticky;position:sticky;bottom:0;z-index:45;background:rgba(251,248,243,.95);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;letter-spacing:-.01em;font-weight:600;color:var(--muted);padding:5px 0 3px;border-radius:12px;-webkit-tap-highlight-color:transparent;min-width:0}
   .tabbar a.on{color:var(--bordeaux)}
   .tabbar a.on svg{stroke-width:2.4}
   .tabbar a:active{background:var(--bg-2)}
@@ -733,6 +733,62 @@ a.tk-voce:hover .tk-txt{text-decoration:underline;text-underline-offset:3px}
 .st-piede .nota{max-width:720px;margin:0}
 .art-fine{height:1px}
 .piede-stat{display:block;margin-top:4px;opacity:.75;font-size:12.5px}
+/* ---------- cinema ---------- */
+.cin-kicker{display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;opacity:.75;margin-bottom:4px}
+.btn-chiaro{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
+.btn-chiaro:hover{background:rgba(255,255,255,.1);border-color:#fff}
+.cin-marchio{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid currentColor;outline:1px solid currentColor;outline-offset:3px;padding:8px 14px 9px;font-family:var(--font-t);font-weight:800;font-size:21px;letter-spacing:.06em;text-transform:uppercase;line-height:1;flex:0 0 auto}
+.cin-marchio small{font-size:11px;letter-spacing:.32em;font-weight:700;margin-bottom:3px;padding-left:.32em}
+.cin-marchio.piccolo{font-size:15px;padding:6px 10px 7px}
+.cin-partner{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center;justify-content:space-between;background:var(--scuro);color:#fff;border-radius:26px;padding:clamp(22px,4vw,34px);margin-bottom:40px;position:relative;overflow:hidden;isolation:isolate}
+.cin-partner::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(163,25,91,.35) 0 18px,rgba(120,14,60,.18) 18px 36px);-webkit-mask:linear-gradient(90deg,transparent 40%,#000);mask:linear-gradient(90deg,transparent 40%,#000);z-index:-1}
+.cin-partner-l{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.cin-partner h3{font-family:var(--font-t);font-weight:800;font-size:clamp(22px,3.2vw,28px);letter-spacing:-.035em;margin:0 0 6px;line-height:1.1}
+.cin-partner p{margin:2px 0;opacity:.8;font-size:15px}.cin-partner p a{text-decoration:underline;text-underline-offset:3px}
+.cin-partner .azioni{margin:0}
+.cin-film-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:20px}
+.cin-film{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;background:var(--card);border-radius:var(--r);box-shadow:var(--ombra);padding:14px}
+.cin-poster{position:relative;display:block;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#A3195B,var(--scuro))}
+.cin-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.cin-poster>span:not(.cin-voto){display:grid;place-items:center;height:100%;color:#fff;font-family:var(--font-t);font-size:46px;font-weight:800}
+.cin-voto{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(28,18,20,.82);border-radius:8px;text-align:center;padding:3px 0}
+.cin-film-c{min-width:0;display:flex;flex-direction:column}
+.cin-film h3{font-family:var(--font-t);font-weight:800;font-size:20px;letter-spacing:-.02em;margin:2px 0 2px;line-height:1.15}
+.cin-sotto{font-size:13.5px;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.02em}
+.cin-orari{list-style:none;margin:10px 0 6px;padding:0;display:flex;flex-direction:column;gap:6px}
+.cin-orari li{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:14px}
+.cin-orari li b{min-width:92px;font-weight:700}
+.cin-orari li span{background:var(--bg-2);border-radius:999px;padding:2px 9px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.cin-orari li.altre{color:var(--muted);font-size:13px}
+.cin-trama{margin:2px 0 8px}.cin-trama p{font-size:14.5px;line-height:1.55;color:var(--ink-2);margin:6px 0 0;white-space:pre-line}
+.cin-film .azioni{margin-top:auto;padding-top:6px;gap:8px}
+@media(max-width:560px){.cin-film{grid-template-columns:104px minmax(0,1fr);gap:13px;padding:11px}.cin-film h3{font-size:17.5px}.cin-orari li b{min-width:66px}.cin-orari li span{padding:2px 7px;font-size:12.5px}}
+.stelle{position:relative;display:inline-block;color:rgba(160,150,150,.45);letter-spacing:1px;font-size:15px;line-height:1;white-space:nowrap}
+.stelle::before{content:'★★★★★';position:absolute;left:0;top:0;width:var(--v);overflow:hidden;color:var(--ocra)}
+.stelle.grandi{font-size:21px}
+.cin-blocco{background:var(--scuro);color:#fff;border-radius:26px;padding:clamp(22px,4vw,36px);margin-bottom:46px;position:relative;overflow:hidden;isolation:isolate}
+.cin-blocco::before{content:'';position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,#fff 0 14px,transparent 14px 28px);opacity:.12}
+.cin-b-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}
+.cin-b-hd h2{font-family:var(--font-t);font-weight:800;font-size:clamp(28px,4.6vw,40px);letter-spacing:-.045em;margin:0;line-height:1}
+.cin-b-hd p{margin:6px 0 0;opacity:.75}
+.cin-b-film{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.cin-mini{display:flex;flex-direction:column;gap:6px;color:#fff;min-width:0}
+.cin-mini b{font-size:14.5px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cin-mini small{font-size:12.5px;opacity:.75}
+.cin-mini:hover .cin-poster img{transform:scale(1.03)}.cin-mini .cin-poster img{transition:transform .3s ease}
+.cin-b-rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:18px}
+.cin-b-rec a{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+.cin-b-rec a:hover{background:rgba(255,255,255,.12)}
+.cin-b-rec b{font-family:var(--font-t);font-size:17px;letter-spacing:-.02em;line-height:1.2}
+.cin-blocco .azioni{margin:0}
+@media(max-width:700px){.cin-b-film{grid-template-columns:repeat(4,minmax(118px,1fr));overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*clamp(22px,4vw,36px)) 18px;padding:0 clamp(22px,4vw,36px)}.cin-b-hd .cin-marchio{display:none}}
+.cin-scheda{display:flex;gap:20px;align-items:flex-start;max-width:740px;margin:34px auto 0;background:var(--card);border-radius:var(--r);box-shadow:var(--ombra);padding:18px;border-top:4px solid #A3195B}
+.cin-scheda img{width:120px;border-radius:10px;flex:0 0 auto;aspect-ratio:2/3;object-fit:cover}
+.cin-scheda h3{font-family:var(--font-t);font-weight:800;font-size:22px;letter-spacing:-.025em;margin:0 0 6px;line-height:1.15}
+.cin-scheda .cin-kicker{color:#A3195B;opacity:1}
+.cin-scheda p{margin:4px 0 8px;color:var(--ink-2)}
+.cin-voto-art{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink-2);margin:2px 0 6px}
+@media(max-width:560px){.cin-scheda{gap:14px;padding:14px}.cin-scheda img{width:86px}}
 </style>
 </head>
 <body>
@@ -918,7 +974,7 @@ const ordinaNumeri = l => [...(l || [])].sort((a, b) => (parseFloat(b.nr) || 0) 
 const ordinaAlbum = l => [...(l || [])].sort((a, b) => (b.data || '').localeCompare(a.data || ''));
 
 /* ---------- dati predefiniti ---------- */
-const CATEGORIE_DEFAULT = ['Attualità', 'Cultura', 'Storia', 'Varia Umanità', 'Sport', 'Eventi', 'Pro Loco', 'Lettere'];
+const CATEGORIE_DEFAULT = ['Attualità', 'Cultura', 'Storia', 'Varia Umanità', 'Sport', 'Cinema', 'Eventi', 'Pro Loco', 'Lettere'];
 const META_DEFAULT = {
   indice: { articoli: [] },
   layout: {
@@ -930,6 +986,7 @@ const META_DEFAULT = {
       { id: 'b1', tipo: 'apertura', articolo: '' },
       { id: 'b2', tipo: 'ultimi', titolo: 'Ultimi articoli', n: 6, categoria: '' },
       { id: 'b3', tipo: 'sport' },
+      { id: 'bcinema', tipo: 'cinema' },
       { id: 'b4', tipo: 'galleria', album: '' },
       { id: 'b5', tipo: 'numero' },
       { id: 'b6', tipo: 'invito' }
@@ -942,7 +999,7 @@ const META_DEFAULT = {
 };
 const TIPI_BLOCCO = {
   apertura: 'Articolo d\'apertura', riga: 'Riga di articoli scelti', ultimi: 'Ultimi articoli (automatico)',
-  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Invito a scrivere per La Piazza', avviso: 'Avviso / banner'
+  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Invito a scrivere per La Piazza', avviso: 'Avviso / banner'
 };
 function voceIndice(a) {
   return {
@@ -953,14 +1010,19 @@ function voceIndice(a) {
     // sport: disciplina, squadra collegata e "solo nella sezione Sport"
     ...(isArtSport(a) && a.sport ? { sport: String(a.sport).trim() } : {}),
     ...(isArtSport(a) && a.squadraId ? { squadraId: a.squadraId } : {}),
-    ...(isArtSport(a) && a.soloSport ? { soloSport: true } : {})
+    ...(isArtSport(a) && a.soloSport ? { soloSport: true } : {}),
+    // cinema: film recensito, voto e "solo nella sezione Cinema"
+    ...(isArtCinema(a) && a.film ? { film: String(a.film).trim() } : {}),
+    ...(isArtCinema(a) && a.voto ? { voto: +a.voto } : {}),
+    ...(isArtCinema(a) && a.soloCinema ? { soloCinema: true } : {})
   };
 }
 /* ---------- sport: utilità ---------- */
 const SPORT_SUGG = ['Calcio', 'Calcio a 5', 'Pallavolo', 'Pallacanestro', 'Tennis', 'Ciclismo', 'Podismo', 'Bocce', 'Ginnastica', 'Nuoto'];
 const CAT_SUGG = ['Maschile', 'Femminile', 'Misto', 'Prima squadra', 'Juniores', 'Allievi', 'Giovanissimi', 'Esordienti', 'Pulcini', 'Under 13', 'Under 15', 'Under 17', 'Under 19', 'Amatori', 'Veterani'];
 const isArtSport = a => !!a && (a.categoria === 'Sport' || !!a.sport);
-const inPrimaPagina = a => !(a.soloSport && isArtSport(a));
+const isArtCinema = a => !!a && a.categoria === 'Cinema';
+const inPrimaPagina = a => !(a.soloSport && isArtSport(a)) && !(a.soloCinema && isArtCinema(a));
 const sportSq = s => String((s && s.sport) || '').trim() || 'Altri sport';
 const slugSport = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'sport';
 const descrSquadra = s => [s.sport, s.categoria, s.campionato].filter(Boolean).join(' · ');
@@ -985,6 +1047,266 @@ function artNelFiltro(a, sq, sport, cat) {
   if (sport && norm(sportArt(a, sq)) !== norm(sport)) return false;
   if (cat && !(t && norm(t.categoria) === norm(cat))) return false;
   return true;
+}
+
+/* ---------- cinema: in collaborazione con il Cinema Castello di Fabbrico ----------
+   La programmazione si legge direttamente dal sito del cinema (pagina "Programmazione", via WordPress),
+   così è sempre aggiornata senza doverla ricopiare. Se il sito del cinema non risponde si usa l'ultima copia salvata. */
+const CINEMA = {
+  nome: 'Cinema Castello', citta: 'Fabbrico', indirizzo: 'Piazza Vittorio Veneto, 11 · Fabbrico (RE)',
+  tel: '366 481 7352', telLink: 'tel:+393664817352', email: 'info@cinemafabbrico.it',
+  sito: 'https://www.cinemafabbrico.it/', programma: 'https://www.cinemafabbrico.it/programmazione/', prezzi: 'https://www.cinemafabbrico.it/prezzi/',
+  mappa: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Cinema Castello, Piazza Vittorio Veneto 11, 42042 Fabbrico RE'),
+  api: 'https://www.cinemafabbrico.it/wp-json/wp/v2/pages?slug=programmazione&_fields=modified,content'
+};
+/* i link verso il cinema dicono da dove arriva la visita (utile anche al cinema) e si contano nelle statistiche */
+const linkCinema = (u, dove) => u + (u.includes('?') ? '&' : '?') + 'utm_source=lapiazza&utm_medium=sito&utm_campaign=' + dove;
+const clicCinema = dove => () => Stat.unaVolta('bn_cinema-' + dove, { bn: { ['cinema-' + dove]: 1 } });
+const MESI_CIN = { gen: 0, feb: 1, mar: 2, apr: 3, mag: 4, giu: 5, lug: 6, ago: 7, set: 8, ott: 9, nov: 10, dic: 11 };
+function giornoCinema(g, m, oggi) {
+  const d = new Date(oggi.getFullYear(), m, g);
+  if (d - oggi > 200 * 864e5) d.setFullYear(d.getFullYear() - 1);
+  else if (oggi - d > 160 * 864e5) d.setFullYear(d.getFullYear() + 1);
+  return isoDa(d);
+}
+const decodificaHtml = x => { const t = document.createElement('textarea'); t.innerHTML = x; return t.value; };
+const pulisciCin = x => decodificaHtml(String(x || '').replace(/\[\/?vc_[^\]]*\]/g, ' ')).replace(/\s+/g, ' ').trim();
+const chiaveFilm = x => norm(x).replace(/[^a-z0-9]+/g, ' ').trim();
+function leggiProgramma(html, oggi = new Date()) {
+  const film = [];
+  String(html || '').split(/\[vc_row[\s\]]/).forEach(pezzo => {
+    if (!/<h2[\s>]/i.test(pezzo)) return;
+    const doc = new DOMParser().parseFromString(pezzo.replace(/\[\/?vc_[^\]]*\]/g, ''), 'text/html');
+    const testoDi = el => { el.querySelectorAll('br').forEach(b => b.replaceWith(' – ')); return pulisciCin(el.textContent); };
+    const titolo = [...doc.querySelectorAll('h2')].map(testoDi).filter(Boolean).join(' – ');
+    if (!titolo) return;
+    const conData = t => /\d{1,2}\s*(gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic)/i.test(t);
+    const sottotitolo = [...doc.querySelectorAll('h3, h4')].map(testoDi).filter(t => t && !conData(t) && !/^trama/i.test(t)).join(' – ');
+    const img = doc.querySelector('img');
+    let poster = '';
+    if (img) {
+      const cand = String(img.getAttribute('srcset') || '').split(',').map(x => x.trim().split(/\s+/)).filter(x => x[0]).map(x => ({ u: x[0], w: parseInt(x[1], 10) || 0 }));
+      const ok = cand.filter(c => c.w && c.w <= 900).sort((a, b) => b.w - a.w)[0];
+      poster = (ok && ok.u) || img.getAttribute('src') || '';
+      if (!/^https:\/\//.test(poster)) poster = '';
+    }
+    const spettacoli = [];
+    const righeOrari = sel => doc.querySelectorAll(sel).forEach(el => {
+      el.innerHTML.split(/<br\s*\/?>/i).forEach(riga => {
+        const t = pulisciCin(riga.replace(/<[^>]+>/g, ' '));
+        const m = t.match(/(\d{1,2})\s*([A-Za-zÀ-ú]{3})[A-Za-zÀ-ú]*\.?\s*(?:\/|ore|-|–)/i);
+        if (!m || MESI_CIN[m[2].toLowerCase()] == null) return;
+        const ore = (t.match(/\b\d{1,2}[.:]\d{2}\b/g) || []).map(o => o.replace('.', ':').padStart(5, '0'));
+        spettacoli.push({ g: giornoCinema(+m[1], MESI_CIN[m[2].toLowerCase()], oggi), ore });
+      });
+    });
+    righeOrari('h5'); if (!spettacoli.length) righeOrari('h6, p');
+    let trama = '';
+    const el = [...doc.body.children];
+    const iT = el.findIndex(e => /^trama\b/i.test(pulisciCin(e.textContent)));
+    if (iT >= 0) trama = el.slice(iT + 1).filter(e => /^(H6|P|DIV)$/.test(e.tagName) && !e.querySelector('a')).map(e => pulisciCin(e.textContent)).filter(Boolean).join('\n').trim();
+    const a = [...doc.querySelectorAll('a[href]')].find(x => /trailer/i.test(x.textContent) || /youtu/.test(x.getAttribute('href')));
+    const trailer = a && /^https:\/\//.test(a.getAttribute('href')) ? a.getAttribute('href') : '';
+    spettacoli.sort((x, y) => (x.g < y.g ? -1 : x.g > y.g ? 1 : 0));
+    film.push({ titolo, sottotitolo, poster, spettacoli, trama: trama.slice(0, 1400), trailer });
+  });
+  return film;
+}
+let cinemaMem = null;
+function useCinema() {
+  const [st, setSt] = useState(() => {
+    if (cinemaMem) return cinemaMem;
+    try { const c = JSON.parse(localStorage.getItem('lp_cinema') || 'null'); if (c && c.film) return { ...c, vecchio: true }; } catch (e) {}
+    return null;
+  });
+  const [errore, setErrore] = useState(false);
+  useEffect(() => {
+    if (cinemaMem && Date.now() - cinemaMem.t < 15 * 60e3) return;
+    let ok = true;
+    fetch(CINEMA.api).then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(j => {
+      const p = j && j[0]; if (!p || !p.content) throw new Error('vuoto');
+      const x = { t: Date.now(), agg: p.modified || '', film: leggiProgramma(p.content.rendered) };
+      if (!x.film.length) throw new Error('nessun film');
+      cinemaMem = x;
+      try { localStorage.setItem('lp_cinema', JSON.stringify(x)); } catch (e) {}
+      if (ok) setSt(x);
+    }).catch(() => { if (ok) setErrore(true); });
+    return () => { ok = false; };
+  }, []);
+  return { prog: st, errore };
+}
+const titoloFilm = f => f.titolo + (f.sottotitolo ? ' – ' + f.sottotitolo : '');
+/* film con almeno una proiezione da oggi in avanti, dal più vicino */
+function filmInSala(prog) {
+  const oggi = isoDa(new Date());
+  return ((prog && prog.film) || []).map(f => ({ ...f, prossimi: f.spettacoli.filter(x => x.g >= oggi) }))
+    .filter(f => f.prossimi.length || !f.spettacoli.length)
+    .sort((a, b) => ((a.prossimi[0] || {}).g || '9') < ((b.prossimi[0] || {}).g || '9') ? -1 : 1);
+}
+function filmDi(nome, film) {
+  const k = chiaveFilm(nome); if (!k) return null;
+  return (film || []).find(f => { const t = chiaveFilm(f.titolo), tt = chiaveFilm(titoloFilm(f)); return k === t || k === tt || (k.length > 3 && (tt.includes(k) || k.includes(t))); }) || null;
+}
+const recensioneDi = (f, rec) => rec.find(a => a.film && filmDi(a.film, [f]));
+const giornoCin = g => { const x = fmtGiorno(g); return x.charAt(0).toUpperCase() + x.slice(1); };
+function Stelle({ v, grande }) {
+  const n = Math.max(0, Math.min(5, +v || 0));
+  if (!n) return null;
+  return <span className={'stelle' + (grande ? ' grandi' : '')} style={{ '--v': (n / 5 * 100) + '%' }} role="img" aria-label={'Voto: ' + String(n).replace('.', ',') + ' su 5'}>★★★★★</span>;
+}
+function Orari({ f, max = 4 }) {
+  const l = f.prossimi || f.spettacoli || [];
+  if (!l.length) return null;
+  return (
+    <ul className="cin-orari">
+      {l.slice(0, max).map(x => <li key={x.g}><b>{giornoCin(x.g)}</b>{x.ore.map(o => <span key={o}>{o}</span>)}</li>)}
+      {l.length > max && <li className="altre">{l.length - max === 1 ? '+ un\'altra data' : '+ altre ' + (l.length - max) + ' date'}</li>}
+    </ul>
+  );
+}
+function MarchioCinema({ piccolo }) {
+  return <span className={'cin-marchio' + (piccolo ? ' piccolo' : '')}><small>Cinema</small>Castello</span>;
+}
+/* riquadro pubblicitario del Cinema Castello */
+function PartnerCinema({ dove = 'pagina' }) {
+  return (
+    <aside className="cin-partner">
+      <div className="cin-partner-l">
+        <MarchioCinema />
+        <div>
+          <span className="cin-kicker">In collaborazione con</span>
+          <h3>Cinema Castello di Fabbrico</h3>
+          <p>{CINEMA.indirizzo}</p>
+          <p><a href={CINEMA.telLink} onClick={clicCinema(dove + '-tel')}>Tel. {CINEMA.tel}</a> · <a href={'mailto:' + CINEMA.email} onClick={clicCinema(dove + '-mail')}>{CINEMA.email}</a></p>
+        </div>
+      </div>
+      <div className="azioni">
+        <a className="btn btn-ocra" href={linkCinema(CINEMA.programma, dove)} target="_blank" rel="noopener" onClick={clicCinema(dove)}>Programmazione e orari</a>
+        <a className="btn btn-chiaro" href={linkCinema(CINEMA.prezzi, dove)} target="_blank" rel="noopener" onClick={clicCinema(dove + '-prezzi')}>Prezzi</a>
+        <a className="btn btn-chiaro" href={CINEMA.mappa} target="_blank" rel="noopener" onClick={clicCinema(dove + '-mappa')}>Come arrivare</a>
+      </div>
+    </aside>
+  );
+}
+function CardFilm({ f, rec }) {
+  const [trama, setTrama] = useState(false);
+  return (
+    <article className="cin-film">
+      <div className="cin-poster">{f.poster ? <img src={f.poster} alt={'Locandina di ' + titoloFilm(f)} loading="lazy" referrerPolicy="no-referrer" /> : <span>{f.titolo.slice(0, 1)}</span>}
+        {rec && rec.voto ? <span className="cin-voto"><Stelle v={rec.voto} /></span> : null}</div>
+      <div className="cin-film-c">
+        <h3>{f.titolo}</h3>
+        {f.sottotitolo && <div className="cin-sotto">{f.sottotitolo}</div>}
+        <Orari f={f} />
+        {f.trama && <div className="cin-trama"><button className="link-txt" onClick={() => setTrama(!trama)}>{trama ? 'Nascondi la trama' : 'Trama'}</button>{trama && <p>{f.trama}</p>}</div>}
+        <div className="azioni">
+          {rec && <a className="btn btn-s btn-p" href={'#/articolo/' + rec.id}>Leggi la recensione</a>}
+          {f.trailer && <a className="btn btn-s" href={f.trailer} target="_blank" rel="noopener">Trailer</a>}
+          <a className="btn btn-s" href={linkCinema(CINEMA.programma, 'scheda-film')} target="_blank" rel="noopener" onClick={clicCinema('scheda-film')}>Orari e biglietti</a>
+        </div>
+      </div>
+    </article>
+  );
+}
+function PaginaCinema({ pubblicati }) {
+  const { prog, errore } = useCinema();
+  const [nRec, setNRec] = useState(9);
+  const rec = pubblicati.filter(isArtCinema);
+  const film = filmInSala(prog);
+  const agg = prog && prog.agg ? fmtGiornoLungo(prog.agg.slice(0, 10)) : '';
+  return (
+    <div>
+      <div className="pag-hd"><h1>Cinema</h1><p>Le recensioni de La Piazza e i film in sala al Cinema Castello di Fabbrico</p></div>
+      <PartnerCinema dove="pagina" />
+      <section className="sez">
+        <SezHd t="In sala al Cinema Castello" sub={'La programmazione del cinema' + (agg ? ', aggiornata il ' + agg : '')} link={linkCinema(CINEMA.programma, 'pagina-in-sala')} label="Sul sito del cinema" />
+        {!prog && !errore && <div className="vuoto">Carico la programmazione…</div>}
+        {!prog && errore && <div className="vuoto">Non riusciamo a leggere la programmazione in questo momento.<div className="centro"><a className="btn" href={linkCinema(CINEMA.programma, 'pagina-errore')} target="_blank" rel="noopener" onClick={clicCinema('pagina')}>Vedi i film sul sito del cinema</a></div></div>}
+        {prog && !film.length && <div className="vuoto">Nessuna proiezione annunciata per i prossimi giorni.<div className="centro"><a className="btn" href={linkCinema(CINEMA.programma, 'pagina-vuota')} target="_blank" rel="noopener">Controlla sul sito del cinema</a></div></div>}
+        {film.length > 0 && <div className="cin-film-gr">{film.map(f => <CardFilm key={f.titolo} f={f} rec={recensioneDi(f, rec)} />)}</div>}
+      </section>
+      <section className="sez">
+        <SezHd t="Le recensioni" sub="I film in rassegna visti dalla redazione de La Piazza" link={rec.length ? '#/categoria/Cinema' : ''} label="Archivio" />
+        {!rec.length ? <div className="vuoto">Le prime recensioni arrivano presto.</div> : <>
+          <div className="griglia">{rec.slice(0, nRec).map(a => <Card key={a.id} a={a} />)}</div>
+          {rec.length > nRec && <div className="centro"><button className="btn" onClick={() => setNRec(nRec + 9)}>Altre recensioni</button></div>}
+        </>}
+      </section>
+    </div>
+  );
+}
+/* blocco della prima pagina */
+function BloccoCinema({ b = {}, recensioni = [] }) {
+  const { prog } = useCinema();
+  const film = filmInSala(prog).filter(f => f.prossimi.length).slice(0, 4);
+  return (
+    <section className="cin-blocco">
+      <div className="cin-b-hd">
+        <div>
+          <span className="cin-kicker">In collaborazione con il Cinema Castello</span>
+          <h2>{b.titolo || 'Cinema'}</h2>
+          <p>Cosa c'è in sala a Fabbrico e le nostre recensioni</p>
+        </div>
+        <MarchioCinema />
+      </div>
+      {film.length > 0 && <div className="cin-b-film">{film.map(f => (
+        <a key={f.titolo} className="cin-mini" href="#/cinema">
+          <span className="cin-poster">{f.poster ? <img src={f.poster} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span>{f.titolo.slice(0, 1)}</span>}</span>
+          <b>{f.titolo}</b><small>{giornoCin(f.prossimi[0].g)}{f.prossimi[0].ore.length ? ' · ' + f.prossimi[0].ore.join(' – ') : ''}</small>
+        </a>))}</div>}
+      {recensioni.length > 0 && <div className="cin-b-rec">{recensioni.map(a => (
+        <a key={a.id} href={'#/articolo/' + a.id}><span className="cin-kicker">Recensione</span><b>{a.titolo}</b>{a.voto ? <Stelle v={a.voto} /> : null}</a>))}</div>}
+      <div className="azioni">
+        <a className="btn btn-ocra" href="#/cinema">Film in sala e recensioni</a>
+        <a className="btn btn-chiaro" href={linkCinema(CINEMA.programma, 'prima-pagina')} target="_blank" rel="noopener" onClick={clicCinema('prima-pagina')}>Orari al Cinema Castello</a>
+      </div>
+    </section>
+  );
+}
+/* sotto una recensione: il film al Cinema Castello */
+function SchedaFilm({ a }) {
+  const { prog } = useCinema();
+  const f = filmDi(a.film, filmInSala(prog));
+  return (
+    <aside className="cin-scheda">
+      {f && f.poster && <img src={f.poster} alt="" loading="lazy" referrerPolicy="no-referrer" />}
+      <div>
+        <span className="cin-kicker">{f ? 'In sala al Cinema Castello' : 'Al cinema a Fabbrico'}</span>
+        <h3>{a.film || 'Cinema Castello'}</h3>
+        {a.voto ? <div className="cin-voto-art">Il voto della redazione <Stelle v={a.voto} grande /></div> : null}
+        {f ? <Orari f={f} max={5} /> : <p>Scopri cosa c'è in sala al Cinema Castello, in piazza Vittorio Veneto.</p>}
+        <div className="azioni">
+          <a className="btn btn-s btn-p" href={linkCinema(CINEMA.programma, 'recensione')} target="_blank" rel="noopener" onClick={clicCinema('recensione')}>Orari e biglietti</a>
+          {f && f.trailer && <a className="btn btn-s" href={f.trailer} target="_blank" rel="noopener">Trailer</a>}
+          <a className="btn btn-s" href="#/cinema">Tutte le recensioni</a>
+        </div>
+      </div>
+    </aside>
+  );
+}
+function PannelloCinema({ a, set }) {
+  const { prog } = useCinema();
+  const titoli = filmInSala(prog).map(titoloFilm);
+  return <div className="pannello"><h3>Cinema</h3><div className="campi">
+    <label className="campo"><span>Film recensito</span><input className="input" list="lp-film-ed" value={a.film || ''} placeholder="Titolo del film" onChange={e => set('film', e.target.value)} />
+      <datalist id="lp-film-ed">{titoli.map(x => <option key={x} value={x} />)}</datalist></label>
+    <label className="campo"><span>Voto della redazione (facoltativo)</span><select className="sel" value={a.voto || ''} onChange={e => set('voto', e.target.value ? +e.target.value : '')}>
+      <option value="">Nessun voto</option>{[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(v => <option key={v} value={v}>{String(v).replace('.', ',')} su 5</option>)}</select></label>
+    <label className="spunta" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={!a.soloCinema} onChange={e => set('soloCinema', !e.target.checked)} /> Anche in prima pagina</label>
+  </div>
+  <p className="nota" style={{ margin: '8px 0 0' }}>La recensione compare sempre nella sezione Cinema. Se il film è in programmazione al Cinema Castello, sotto l'articolo e nella sezione Cinema compaiono gli orari e il link per i biglietti{titoli.length ? '; scegli il titolo dall\'elenco dei film in sala per collegarli' : ''}.</p>
+  </div>;
+}
+/* le prime pagine salvate prima della sezione Cinema ricevono il blocco una sola volta (poi si può spostare o togliere) */
+function conCinema(l) {
+  if (!l || l.cinemaV1) return l;
+  const bl = [...(l.blocchi || [])];
+  if (bl.length && !bl.some(b => b.tipo === 'cinema')) {
+    let i = bl.findIndex(b => b.tipo === 'sport'); i = i >= 0 ? i + 1 : Math.min(bl.length, 3);
+    bl.splice(i, 0, { id: 'bcinema', tipo: 'cinema' });
+  }
+  const cats = l.categorie && l.categorie.length ? l.categorie : CATEGORIE_DEFAULT;
+  return { ...l, blocchi: bl, categorie: cats.includes('Cinema') ? cats : [...cats, 'Cinema'], cinemaV1: true };
 }
 
 /* ---------- modalità demo (localStorage) ---------- */
@@ -1194,7 +1516,7 @@ const DEMO_USER_KEY = 'lapiazza_demo_user';
    Un documento al giorno (statistiche/AAAA-MM-GG) con soli contatori: niente cookie, nessun dato personale,
    nessun indirizzo IP. Ogni scrittura può solo aggiungere 1 ai contatori (lo garantiscono le regole di Firebase). */
 const STAT_FONTI = ['diretto', 'google', 'instagram', 'facebook', 'whatsapp', 'proloco', 'cartaceo', 'altro'];
-const STAT_SEZ = ['home', 'articolo', 'archivio', 'sport', 'foto', 'numeri', 'sfoglia', 'agenda', 'altro'];
+const STAT_SEZ = ['home', 'articolo', 'archivio', 'sport', 'cinema', 'foto', 'numeri', 'sfoglia', 'agenda', 'altro'];
 const chiaveStat = v => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 const idStat = v => String(v || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
 function fonteDa(h) {
@@ -1264,7 +1586,7 @@ const Stat = {
   },
   pagine: 0,
   pagina(r) {
-    const sez = { '': 'home', articolo: 'articolo', archivio: 'archivio', categoria: 'archivio', sport: 'sport', foto: 'foto', numeri: 'numeri', sfoglia: 'sfoglia', agenda: 'agenda' }[r[0] || ''] || 'altro';
+    const sez = { '': 'home', articolo: 'articolo', archivio: 'archivio', categoria: 'archivio', sport: 'sport', cinema: 'cinema', foto: 'foto', numeri: 'numeri', sfoglia: 'sfoglia', agenda: 'agenda' }[r[0] || ''] || 'altro';
     const c = { pv: 1, ['s_' + sez]: 1, ore: { [Stat.ora()]: 1 } };
     if (sez === 'sport') c.sp = { [chiaveStat(r[1]) || 'tutti']: 1 };
     if (!Stat.pagine++ && INGRESSO.nuovo) {
@@ -1361,7 +1683,7 @@ function useRotta() {
    ===================================================================== */
 const COLORI_CAT = {
   'Attualità': '#E0532B', 'Cultura': '#7650B0', 'Storia': '#A25428', 'Varia Umanità': '#1F9488',
-  'Sport': '#2C9A45', 'Eventi': '#D9860B', 'Pro Loco': '#8E1B2C', 'Lettere': '#356FD6',
+  'Sport': '#2C9A45', 'Cinema': '#A3195B', 'Eventi': '#D9860B', 'Pro Loco': '#8E1B2C', 'Lettere': '#356FD6',
   'Teatro': '#B0263F', 'Sociale': '#C2477A', 'Contemporaneo': '#2F7F9E', 'Fantasie': '#8A6A12', 'Scienza': '#2B5EA8'
 };
 /* ricerca: tutte le parole devono comparire in titolo, occhiello, sommario, autore o sezione */
@@ -1468,10 +1790,11 @@ const ICONE_TAB = {
   sport: <><circle cx="12" cy="12" r="9" /><path d="m12 7 4 3-1.5 5h-5L8 10z" /><path d="M12 3v4M21 10l-5 0M3 10h5M7 20l2.5-5M17 20l-2.5-5" /></>,
   foto: <><rect x="3" y="6" width="18" height="14" rx="3" /><circle cx="12" cy="13" r="3.5" /><path d="M8 6l1.5-2h5L16 6" /></>,
   numeri: <><path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5-3-1.5-6-1.5-8-.5z" /><path d="M12 6v13.5" /></>,
+  cinema: <><rect x="3" y="9.5" width="18" height="11" rx="2" /><path d="m3.4 9.3 16.3-4.2-.9-3.4L2.5 5.9z" /><path d="m7.6 4.9 2.2 3.1M12.4 3.7l2.2 3.1M3 13.5h18" /></>,
   agenda: <><rect x="3" y="5" width="18" height="16" rx="2.5" /><path d="M3 10h18M8 3v4M16 3v4" /><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2" /></>
 };
 function TabBar({ r, nuovi }) {
-  const voci = [['', 'Home'], ['archivio', 'Articoli'], ['agenda', 'Agenda'], ['sport', 'Sport'], ['foto', 'Foto'], ['numeri', 'Cartaceo']];
+  const voci = [['', 'Home'], ['archivio', 'Articoli'], ['agenda', 'Agenda'], ['sport', 'Sport'], ['cinema', 'Cinema'], ['foto', 'Foto'], ['numeri', 'Cartaceo']];
   const att = ['categoria', 'articolo'].includes(r[0]) ? 'archivio' : r[0] === 'sfoglia' ? 'numeri' : r[0];
   return (
     <nav className="tabbar" aria-label="Sezioni">
@@ -1487,7 +1810,7 @@ function TabBar({ r, nuovi }) {
 }
 
 function Header({ r, loggato, onCerca, nuovi }) {
-  const voci = [['', 'Home'], ['archivio', 'Articoli'], ['agenda', 'Agenda'], ['sport', 'Sport'], ['foto', 'Foto'], ['numeri', 'Il cartaceo']];
+  const voci = [['', 'Home'], ['archivio', 'Articoli'], ['agenda', 'Agenda'], ['sport', 'Sport'], ['cinema', 'Cinema'], ['foto', 'Foto'], ['numeri', 'Il cartaceo']];
   const att = r[0] === 'categoria' ? 'archivio' : r[0];
   return (
     <header className="hd">
@@ -1538,7 +1861,10 @@ function Piede({ layout }) {
       <div className="piede-in">
         <div><Marchio chiaro /><p>{layout.footer || 'Cultura · Storia · Varia Umanità'}</p><InstallaApp /></div>
         <div className="piede-col"><b>Sezioni</b>
-          <a href="#/archivio">Articoli</a><a href="#/agenda">Agenda</a><a href="#/sport">Sport</a><a href="#/foto">Foto</a><a href="#/numeri">Il cartaceo</a></div>
+          <a href="#/archivio">Articoli</a><a href="#/agenda">Agenda</a><a href="#/sport">Sport</a><a href="#/cinema">Cinema</a><a href="#/foto">Foto</a><a href="#/numeri">Il cartaceo</a></div>
+        <div className="piede-col"><b>In collaborazione con</b>
+          <a href={linkCinema(CINEMA.programma, 'piede')} target="_blank" rel="noopener" onClick={clicCinema('piede')}>Cinema Castello Fabbrico</a>
+          <a href="#/cinema">Film in sala e recensioni</a></div>
         {haSocial && <div className="piede-col"><b>Seguici</b><Social social={layout.social} chiaro /></div>}
         <div className="piede-col"><b>Redazione</b>
           <a href="#/redazione">Accedi</a></div>
@@ -1809,6 +2135,9 @@ function Home({ dati, pubblicati, editor }) {
     const sel = String(b.sport || '').trim();
     artSport[b.id] = n > 0 ? prendi(n, '', a => isArtSport(a) && (!sel || norm(sportArt(a, squadre)) === norm(sel))) : [];
   });
+  // il blocco Cinema si prende le recensioni più recenti
+  const artCinema = {};
+  blocchi.forEach(b => { if (b.tipo === 'cinema') artCinema[b.id] = prendi(b.nRec == null ? 2 : +b.nRec || 0, '', isArtCinema); });
   const periodicita = (dati.layout.testata || {}).periodicita;
   const el = blocchi.map((b, i) => {
     const x = (() => { switch (b.tipo) {
@@ -1823,6 +2152,7 @@ function Home({ dati, pubblicati, editor }) {
           </section>) : null;
       }
       case 'sport': return <BloccoSport key={b.id} sport={dati.sport} b={b} articoli={artSport[b.id] || []} />;
+      case 'cinema': return <BloccoCinema key={b.id} b={b} recensioni={artCinema[b.id] || []} />;
       case 'galleria': return (dati.gallerie.album || []).some(a => (a.foto || []).length) ? <BloccoGalleria key={b.id} gallerie={dati.gallerie} albumId={b.album} /> : null;
       case 'numero': return (dati.numeri.numeri || []).length ? <BloccoNumero key={b.id} numeri={dati.numeri} periodicita={periodicita} /> : null;
       case 'invito': return <BloccoInvito key={b.id} />;
@@ -1938,7 +2268,7 @@ function VistaArticolo({ a, social, fineRef, onCondividi = () => {} }) {
   const gal = a.galleria || [];
   return (
     <article className="art">
-      <div className="art-sport"><ChipCat c={a.categoria} />{isArtSport(a) && a.sport && <a className="vedi" href={'#/sport/' + slugSport(a.sport)}>Risultati {a.sport} <IcoFreccia /></a>}</div>
+      <div className="art-sport"><ChipCat c={a.categoria} />{isArtSport(a) && a.sport && <a className="vedi" href={'#/sport/' + slugSport(a.sport)}>Risultati {a.sport} <IcoFreccia /></a>}{isArtCinema(a) && <a className="vedi" href="#/cinema">Film in sala <IcoFreccia /></a>}</div>
       <h1>{a.titolo || 'Senza titolo'}</h1>
       {a.occhiello && <p className="occhiello">{a.occhiello}</p>}
       <div className="autore">
@@ -2021,6 +2351,7 @@ function PaginaArticolo({ id, pubblicati, social }) {
     <div className="art-top"><button className="btn-indietro" onClick={() => tornaIndietro('#/archivio')}><IcoIndietro />Indietro</button></div>
     {nonPubbl && <div className="anteprima-tag">Anteprima: questo articolo non è ancora visibile ai lettori.</div>}
     <VistaArticolo a={a} social={social} fineRef={nonPubbl ? null : fine} onCondividi={condiviso} />
+    {isArtCinema(a) && <SchedaFilm a={a} />}
     <div className="art-fondo"><button className="btn-indietro grande" onClick={() => tornaIndietro('#/archivio')}><IcoIndietro />Torna indietro</button></div>
     {correlati.length > 0 && <section className="sez" style={{ marginTop: 56 }}>
       <SezHd t="Leggi anche" link="#/archivio" label="Tutti gli articoli" />
@@ -2534,7 +2865,7 @@ function Redazione({ dati, ricarica }) {
 
 /* ---------- statistiche ---------- */
 const NOMI_FONTI = { diretto: 'Diretto o app di messaggi', google: 'Motori di ricerca', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', proloco: 'Sito della Pro Loco', cartaceo: 'Cartaceo e QR code', altro: 'Altri siti', interno: 'Dall\'interno del sito' };
-const NOMI_SEZ = { home: 'Prima pagina', articolo: 'Articoli', archivio: 'Archivio e sezioni', sport: 'Sport', foto: 'Foto', numeri: 'Il cartaceo (elenco)', sfoglia: 'Sfoglia il cartaceo', agenda: 'Agenda', altro: 'Altre pagine' };
+const NOMI_SEZ = { home: 'Prima pagina', articolo: 'Articoli', archivio: 'Archivio e sezioni', sport: 'Sport', cinema: 'Cinema', foto: 'Foto', numeri: 'Il cartaceo (elenco)', sfoglia: 'Sfoglia il cartaceo', agenda: 'Agenda', altro: 'Altre pagine' };
 const sommaStat = (gg, k) => gg.reduce((t, g) => t + (+g[k] || 0), 0);
 function sommaMappa(gg, k) {
   const m = {};
@@ -2636,7 +2967,8 @@ function GestioneStatistiche({ dati, avvisa }) {
   const sports = sportDi(squadre);
   const nomeSp = k => k === 'tutti' ? 'Sport (tutte le squadre)' : (sports.find(x => chiaveStat(slugSport(x)) === k) || k);
   const bn = (dati.sport && dati.sport.banner) || [];
-  const nomeBn = k => { const b = bn.find(x => idStat(x.id) === k); return b ? (b.titolo || b.etichetta || 'Banner senza titolo') + (b.attivo === false ? ' (spento)' : '') : 'Banner eliminato'; };
+  const DOVE_CIN = { 'prima-pagina': 'prima pagina', pagina: 'pagina Cinema', 'pagina-in-sala': 'pagina Cinema', 'pagina-errore': 'pagina Cinema', 'scheda-film': 'scheda di un film', recensione: 'sotto una recensione', piede: 'piè di pagina' };
+  const nomeBn = k => { if (k.indexOf('cinema-') === 0) { const d = k.slice(7), x = d.replace(/-(tel|mail|prezzi|mappa)$/, ''), t = d.slice(x.length + 1); return 'Cinema Castello · ' + ({ tel: 'telefono', mail: 'e-mail', prezzi: 'prezzi', mappa: 'come arrivare' }[t] || 'programmazione') + ' (' + (DOVE_CIN[x] || x) + ')'; } const b = bn.find(x => idStat(x.id) === k); return b ? (b.titolo || b.etichetta || 'Banner senza titolo') + (b.attivo === false ? ' (spento)' : '') : 'Banner eliminato'; };
   const nums = (dati.numeri && dati.numeri.numeri) || [];
   const nomeNum = k => { const x = nums.find(y => idStat(y.id) === k); return x ? 'Nr. ' + x.nr + (x.mese ? ' · ' + x.mese : '') : 'Numero eliminato'; };
   const camp = sommaMappa(gg, 'camp');
@@ -2712,7 +3044,7 @@ function GestioneStatistiche({ dati, avvisa }) {
     </div>
     <div className="st-gr">
       <Barre titolo="Sport più seguiti" righe={Object.entries(sommaMappa(gg, 'sp')).map(([k, v]) => [nomeSp(k), v])} nota="Pagine viste della sezione Sport, per scheda." />
-      <Barre titolo="Clic sui banner" righe={Object.entries(sommaMappa(gg, 'bn')).map(([k, v]) => [nomeBn(k), v])} nota="Un clic per persona e per visita: è il dato da mostrare agli sponsor." />
+      <Barre titolo="Clic sui banner e sul Cinema Castello" righe={Object.entries(sommaMappa(gg, 'bn')).map(([k, v]) => [nomeBn(k), v])} nota="Un clic per persona e per visita: è il dato da mostrare agli sponsor." />
       <Barre titolo="Cartaceo sfogliato online" righe={Object.entries(sommaMappa(gg, 'num')).map(([k, v]) => [nomeNum(k), v])} />
     </div>
     <div className="pannello">
@@ -3248,13 +3580,14 @@ function Editor({ iniziale, utente, categorie, avvisa, chiudi, sport }) {
             <label className="campo largo"><span>Occhiello (sottotitolo)</span><input className="input" value={a.occhiello} onChange={e => set('occhiello', e.target.value)} /></label>
             <label className="campo largo"><span>Sommario per la prima pagina (se vuoto si usa l'inizio del testo)</span><textarea className="input" style={{ minHeight: 70 }} value={a.sommario} onChange={e => set('sommario', e.target.value)} /></label>
             <label className="campo"><span>Categoria</span><select className="sel" value={a.categoria} onChange={e => { const v = e.target.value; setA(x => ({ ...x, categoria: v, ...(v === 'Sport' && x.soloSport === undefined ? { soloSport: true } : {}) })); }}>
-              {[...new Set([...categorie, a.categoria].filter(Boolean))].map(c => <option key={c}>{c}</option>)}</select></label>
+              {[...new Set([...categorie, 'Cinema', a.categoria].filter(Boolean))].map(c => <option key={c}>{c}</option>)}</select></label>
             <label className="campo"><span>Firma</span><input className="input" value={a.autore} onChange={e => set('autore', e.target.value)} /></label>
             <label className="campo"><span>Data di pubblicazione</span><input className="input" type="datetime-local" value={aLocale(a.data)} onChange={e => set('data', daLocale(e.target.value))} /></label>
             <label className="campo"><span>Uscito sul cartaceo nr. (facoltativo)</span><input className="input" value={a.numero} onChange={e => set('numero', e.target.value)} /></label>
             <label className="campo"><span>Stato</span><select className="sel" value={a.stato} onChange={e => set('stato', e.target.value)}>
               <option value="bozza">Bozza</option><option value="revisione">In revisione</option>{admin && <option value="pronto">Pronto per l'uscita</option>}{(admin || a.stato === 'pubblicato') && <option value="pubblicato">Online subito</option>}</select></label>
           </div></div>
+          {a.categoria === 'Cinema' && <PannelloCinema a={a} set={set} />}
           {(a.categoria === 'Sport' || a.sport || a.squadraId) && (() => {
             const sq = (sport && sport.squadre) || [];
             const sp = sportDi(sq);
@@ -3333,6 +3666,7 @@ function nuovoBlocco(tipo) {
   if (tipo === 'agenda') b.n = 4;
   if (tipo === 'sport') Object.assign(b, { titolo: '', sport: '', nArt: 3, banner: false });
   if (tipo === 'avviso') Object.assign(b, { testo: '', link: '' });
+  if (tipo === 'cinema') Object.assign(b, { titolo: '', nRec: 2 });
   return b;
 }
 
@@ -3380,6 +3714,13 @@ function CampiBlocco({ b, set, pubbl, album, cats, sports = [] }) {
     <select className="sel" value={b.album || ''} onChange={e => set({ album: e.target.value })} style={{ width: '100%' }}>
       <option value="">Automatico: l'album più recente</option>{album.map(x => <option key={x.id} value={x.id}>{x.titolo}</option>)}</select>
   );
+  if (b.tipo === 'cinema') return (
+    <div className="campi">
+      <label className="campo largo"><span>Titolo (se vuoto: Cinema)</span><input className="input" value={b.titolo || ''} onChange={e => set({ titolo: e.target.value })} /></label>
+      <label className="campo"><span>Recensioni nel blocco</span><input className="input" type="number" min="0" max="4" value={b.nRec == null ? 2 : b.nRec} onChange={e => set({ nRec: Math.max(0, Math.min(4, parseInt(e.target.value, 10) || 0)) })} /></label>
+      <p className="nota" style={{ gridColumn: '1/-1', margin: 0 }}>I film in sala arrivano da soli dal sito del Cinema Castello.</p>
+    </div>
+  );
   if (b.tipo === 'avviso') return (
     <div className="campi">
       <label className="campo largo"><span>Testo</span><input className="input" value={b.testo || ''} onChange={e => set({ testo: e.target.value })} /></label>
@@ -3418,7 +3759,7 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     Promise.all([Store.bozzaLayout().catch(() => null), Store.articoliRedazione(utente).catch(() => [])]).then(([b, arts]) => {
       if (!ok) return;
       setPronti(arts.filter(a => a.stato === 'pronto'));
-      if (b) { setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
+      if (b) { b = conCinema(b); setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
       else setSalvato(normLayout(dati.layout));
       setPronto(true);
     });
@@ -4038,7 +4379,7 @@ function App() {
     try {
       const nomi = ['indice', 'layout', 'sport', 'gallerie', 'numeri', 'agenda'];
       const v = await Promise.all(nomi.map(n => Store.meta(n)));
-      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); setDati(d); setErrore('');
+      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conCinema(d.layout); setDati(d); setErrore('');
     } catch (e) { console.error(e); setErrore('Impossibile caricare i contenuti. Riprova più tardi.'); }
   }, []);
   useEffect(() => { carica(); }, [carica]);
@@ -4075,6 +4416,7 @@ function App() {
     case 'archivio': pagina = <Archivio pubblicati={pubblicati} categorie={categorie} cat0="" />; break;
     case 'categoria': pagina = <Archivio pubblicati={pubblicati} categorie={categorie} cat0={r[1] || ''} />; break;
     case 'sport': pagina = <PaginaSport sport={dati.sport} pubblicati={pubblicati} sportSel={r[1] || ''} />; break;
+    case 'cinema': pagina = <PaginaCinema pubblicati={pubblicati} />; break;
     case 'foto': pagina = <PaginaFoto gallerie={dati.gallerie} albumId={r[1]} />; break;
     case 'numeri': pagina = <PaginaNumeri numeri={dati.numeri} />; break;
     case 'sfoglia': pagina = <Sfoglia numeri={dati.numeri} id={r[1]} />; break;
