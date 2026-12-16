@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-16.3">
+<meta name="lp-versione" content="2026-12-17.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1008,6 +1008,13 @@ a.t-orecchio:hover b{color:var(--bordeaux)}
 .sez-hd>div{flex:1;min-width:0}
 .art-top{margin-bottom:10px}
 .pezzo.grande .pz-img{aspect-ratio:16/10}
+.num-ultimo{display:flex;gap:clamp(22px,4vw,48px);align-items:center;background:linear-gradient(135deg,var(--ocra-ch),#F7D7A6);border-radius:26px;padding:clamp(24px,4.4vw,44px);margin-bottom:56px}
+.num-ultimo .cop{width:clamp(130px,18vw,210px);flex:none;transform:rotate(-3deg);box-shadow:0 18px 40px rgba(70,35,10,.28)}
+.num-ultimo h2{font-family:var(--serif);font-weight:700;font-size:clamp(30px,4.2vw,48px);line-height:1.06;margin:4px 0 10px}
+.num-ultimo p{margin:0 0 18px;color:var(--ink-2);font-size:17px}
+.num-intro{max-width:720px;color:var(--ink-2);margin:-6px 0 28px}
+.numero-v .nota{font-size:13px}
+@media(max-width:560px){.num-ultimo{flex-direction:column;text-align:center}.num-ultimo .occhiello-sez{justify-content:center}.num-ultimo .azioni{justify-content:center}}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -2138,7 +2145,7 @@ function Header({ r, loggato, onCerca = () => {}, nuovi = 0, layout = {}, numeri
         <span className="t-motto">Cultura · Storia · Varia Umanità</span>
       </div>
       {n ? <a className="t-orecchio dx" href={n.pdf ? '#/sfoglia/' + n.id : '#/numeri'}>
-        <span><small>Il cartaceo</small><b>Nr. {n.nr}{n.mese ? ' · ' + n.mese : ''}</b>{n.pdf ? 'Sfoglia il giornale →' : 'Tutti i numeri →'}</span>
+        <span><small>Il cartaceo</small><b>Nr. {n.nr}{n.mese ? ' · ' + n.mese : ''}</b>{n.pdf ? 'Sfoglia il giornale →' : 'Archivio dei numeri →'}</span>
         <Copertina n={n} />
       </a> : <span className="t-orecchio dx"><span><small>Il cartaceo</small><b>{periodicita}</b>su carta e online</span></span>}
       <button className="t-cerca-tel" onClick={onCerca} aria-label="Cerca negli articoli"><IcoCerca /></button>
@@ -2384,6 +2391,64 @@ function BloccoGalleria({ gallerie, albumId }) {
   );
 }
 
+/* ---------- numeri cartacei dal sito della Pro Loco ----------
+   l'ultimo numero (copertina e prossima uscita) lo aggiorna la Pro Loco dalla sua area riservata;
+   i numeri arretrati dal 2014 stanno nel suo archivio storico. Il giornale li legge da lì. */
+const PROLOCO = {
+  sito: 'https://www.prolocofabbrico.it/',
+  piazza: 'https://www.prolocofabbrico.it/content/piazza.json',
+  archivio: 'https://torneodelpretefavreg.github.io/archivio-storico/dati/la-piazza.json',
+  file: 'https://torneodelpretefavreg.github.io/archivio-storico/',
+  pdf: 'https://github.com/torneodelpretefavreg/archivio-storico/releases/download/la-piazza-arretrati/',
+  arretrati: 'https://www.prolocofabbrico.it/la-piazza-arretrati.html',
+};
+function leggiUltimoPL(pz) {
+  const m = /(\d+)\s*[–—\-·,]?\s*(.*)$/.exec(String((pz && pz.ultimo_numero) || '').trim());
+  if (!m) return null;
+  let cop = '';
+  try { cop = pz.copertina ? new URL(pz.copertina, PROLOCO.sito).href : ''; } catch (e) { }
+  return { nr: m[1], mese: cap(m[2].trim()), copertina: cop, prossima: String(pz.prossima_uscita || '').trim(), fonte: 'proloco' };
+}
+function useNumeriProLoco() {
+  const [pl, setPl] = useState(() => { try { return JSON.parse(localStorage.getItem('lp_numeri_pl')) || {}; } catch (e) { return {}; } });
+  useEffect(() => {
+    if (pl.t && Date.now() - pl.t < 30 * 60 * 1000) return;
+    const json = u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    Promise.allSettled([json(PROLOCO.piazza), json(PROLOCO.archivio)]).then(([a, b]) => {
+      if (a.status !== 'fulfilled' && b.status !== 'fulfilled') return;
+      const nx = {
+        t: Date.now(),
+        ultimo: a.status === 'fulfilled' ? leggiUltimoPL(a.value) : pl.ultimo || null,
+        arretrati: b.status === 'fulfilled' && Array.isArray(b.value) ? b.value.filter(x => x && x.n && x.file).map(x => ({ n: x.n, file: x.file, mb: x.mb, copertina: x.copertina })) : pl.arretrati || [],
+      };
+      setPl(nx); try { localStorage.setItem('lp_numeri_pl', JSON.stringify(nx)); } catch (e) { }
+    });
+  }, []);
+  return pl;
+}
+/* i numeri caricati in redazione hanno la precedenza; quelli della Pro Loco completano l'elenco */
+function unisciNumeri(propri, pl) {
+  const per = new Map();
+  for (const x of (pl && pl.arretrati) || []) per.set(String(x.n), {
+    id: 'pl-' + x.n, nr: String(x.n), mese: '', copertina: x.copertina ? PROLOCO.file + x.copertina : '',
+    pdfEsterno: PROLOCO.pdf + encodeURIComponent(x.file), mb: x.mb, fonte: 'archivio',
+  });
+  if (pl && pl.ultimo) per.set(pl.ultimo.nr, { ...(per.get(pl.ultimo.nr) || { id: 'pl-' + pl.ultimo.nr }), ...pl.ultimo });
+  for (const n of propri || []) {
+    const k = String(n.nr || '').trim(); if (!k) continue;
+    const pieno = Object.fromEntries(Object.entries(n).filter(([, v]) => v !== '' && v != null));
+    per.set(k, { ...(per.get(k) || {}), ...pieno });
+  }
+  return ordinaNumeri([...per.values()]);
+}
+const mbTesto = mb => { mb = +mb || 0; return mb ? (mb < 0.1 ? 'meno di 0,1 MB' : String(mb).replace('.', ',') + ' MB') : ''; };
+/* dove porta un numero: sfogliatore interno, PDF dell'archivio o pagina dei numeri */
+function linkNumero(n) {
+  if (n.pdf) return { href: '#/sfoglia/' + n.id };
+  if (n.pdfEsterno) return { href: n.pdfEsterno, target: '_blank', rel: 'noopener', onClick: () => Stat.unaVolta('num_' + n.id, { num: { [idStat(n.id)]: 1 } }) };
+  return { href: '#/numeri' };
+}
+
 function Copertina({ n }) {
   return n.copertina ? <img className="cop" src={imgUrl(n.copertina, 400)} style={posFoto(n.copertina)} alt={'Copertina nr. ' + n.nr} loading="lazy" />
     : <div className="cop cop-vuota">La<br />Piazza<small>nr. {n.nr}</small></div>;
@@ -2398,10 +2463,10 @@ function BloccoNumero({ numeri, periodicita }) {
       <div>
         <span className="chip-cat" style={{ background: '#fff', color: 'var(--bordeaux)' }}>{periodicita || 'Bimestrale'} · nr. {n.nr}</span>
         <h3>{n.mese ? 'Il numero di ' + n.mese.toLowerCase() : 'L\'ultimo numero'}</h3>
-        <p>La Piazza esce anche su carta. Qui trovi tutti i numeri da sfogliare.</p>
+        <p>La Piazza esce anche su carta.{n.prossima ? <> Prossima uscita: <b>{n.prossima}</b>.</> : ''} Nell'archivio trovi i numeri arretrati dal 2014.</p>
         <div className="azioni">
           {n.pdf && <a className="btn btn-p" href={'#/sfoglia/' + n.id}>Sfoglia il giornale</a>}
-          <a className="btn" href="#/numeri">Tutti i numeri</a>
+          <a className="btn" href="#/numeri">Archivio dei numeri</a>
         </div>
       </div>
     </section>
@@ -3057,14 +3122,36 @@ function PaginaAgenda({ agenda }) {
 
 function PaginaNumeri({ numeri }) {
   const l = ordinaNumeri(numeri.numeri);
+  const [primo, ...resto] = l;
+  const voce = n => {
+    const lk = linkNumero(n), giu = !n.pdf && n.pdfEsterno;
+    const sotto = [n.mese, n.pdf ? 'Sfoglia online' : giu ? 'PDF' + (n.mb ? ' · ' + mbTesto(n.mb) : '') : 'PDF in arrivo'].filter(Boolean).join(' · ');
+    const dentro = <><Copertina n={n} /><b>Nr. {n.nr}</b><span className="nota">{sotto}</span></>;
+    return lk.href === '#/numeri' ? <div key={n.id} className="numero-v">{dentro}</div> : <a key={n.id} className="numero-v" {...lk}>{dentro}</a>;
+  };
   return (
     <div>
-      <div className="pag-hd"><h1>Il cartaceo</h1><p>Tutti i numeri de La Piazza, da sfogliare online</p></div>
-      {!l.length ? <div className="vuoto">L'archivio dei numeri cartacei sarà disponibile presto.</div> :
-        <div className="numeri-gr">{l.map(n => {
-          const contenuto = <><Copertina n={n} /><b>Nr. {n.nr}</b><span className="nota">{n.mese}{n.pdf ? '' : ' · PDF in arrivo'}</span></>;
-          return n.pdf ? <a key={n.id} href={'#/sfoglia/' + n.id} className="numero-v">{contenuto}</a> : <div key={n.id} className="numero-v">{contenuto}</div>;
-        })}</div>}
+      <div className="pag-hd"><h1>Il cartaceo</h1><p>L'ultimo numero de La Piazza e l'archivio dei numeri dal 2014</p></div>
+      {!l.length ? <div className="vuoto">Carico l'archivio dei numeri…</div> : <>
+        <section className="num-ultimo">
+          <Copertina n={primo} />
+          <div>
+            <span className="occhiello-sez">L'ultimo numero</span>
+            <h2>Nr. {primo.nr}{primo.mese ? ' · ' + primo.mese : ''}</h2>
+            <p>{primo.prossima ? <>Prossima uscita: <b>{primo.prossima}</b>.</> : 'Il bimestrale della Pro Loco di Fabbrico.'}</p>
+            <div className="azioni">
+              {primo.pdf ? <a className="btn btn-p" href={'#/sfoglia/' + primo.id}>Sfoglia il giornale</a>
+                : primo.pdfEsterno ? <a className="btn btn-p" {...linkNumero(primo)}>Apri il PDF</a> : null}
+              <a className="btn" href={PROLOCO.sito + 'la-piazza.html'} target="_blank" rel="noopener">La Piazza sul sito della Pro Loco</a>
+            </div>
+          </div>
+        </section>
+        {resto.length > 0 && <section className="sez">
+          <SezHd t="I numeri arretrati" sub="Dall'archivio storico della Pro Loco" link={PROLOCO.arretrati} label="Sul sito Pro Loco" />
+          <p className="num-intro">Dal 2014 La Piazza è stata pubblicata dall'Istituto Marani; i numeri raccolti nell'archivio storico della Pro Loco si possono leggere e scaricare in PDF.</p>
+          <div className="numeri-gr">{resto.map(voce)}</div>
+        </section>}
+      </>}
     </div>
   );
 }
@@ -4755,6 +4842,8 @@ function App() {
   const rottaStat = r.slice(0, 2).join('/');
   useEffect(() => { if (!inRedazione) Stat.pagina(r); }, [rottaStat]);
   useEffect(() => Auth.osserva(u => setLoggato(!!u)), [inRedazione]);
+  const numeriPL = useNumeriProLoco();
+  const datiV = useMemo(() => dati && { ...dati, numeri: { ...(dati.numeri || {}), numeri: unisciNumeri((dati.numeri || {}).numeri, numeriPL) } }, [dati, numeriPL]);
   const pubblicati = useMemo(() => {
     if (!dati) return [];
     const ora = Date.now();
@@ -4776,14 +4865,14 @@ function App() {
     case 'sport': pagina = <PaginaSport sport={dati.sport} pubblicati={pubblicati} sportSel={r[1] || ''} />; break;
     case 'cinema': pagina = <PaginaCinema pubblicati={pubblicati} />; break;
     case 'foto': pagina = <PaginaFoto gallerie={dati.gallerie} albumId={r[1]} />; break;
-    case 'numeri': pagina = <PaginaNumeri numeri={dati.numeri} />; break;
-    case 'sfoglia': pagina = <Sfoglia numeri={dati.numeri} id={r[1]} />; break;
+    case 'numeri': pagina = <PaginaNumeri numeri={datiV.numeri} />; break;
+    case 'sfoglia': pagina = <Sfoglia numeri={datiV.numeri} id={r[1]} />; break;
     case 'agenda': pagina = <PaginaAgenda agenda={dati.agenda} />; break;
-    default: pagina = <Home dati={dati} pubblicati={pubblicati} />;
+    default: pagina = <Home dati={datiV} pubblicati={pubblicati} />;
   }
   return (
     <div className="pubblico">
-      <Header r={r} loggato={loggato} onCerca={() => setCerca(true)} nuovi={nuovi} layout={layout} numeri={dati && dati.numeri} />
+      <Header r={r} loggato={loggato} onCerca={() => setCerca(true)} nuovi={nuovi} layout={layout} numeri={datiV && datiV.numeri} />
       {dati && <Ticker dati={dati} pubblicati={pubblicati} />}
       <main><div className="wrap">{pagina}</div></main>
       <Piede layout={layout} />
