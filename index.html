@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-16.2">
+<meta name="lp-versione" content="2026-12-16.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2140,7 +2140,7 @@ function Header({ r, loggato, onCerca = () => {}, nuovi = 0, layout = {}, numeri
       {n ? <a className="t-orecchio dx" href={n.pdf ? '#/sfoglia/' + n.id : '#/numeri'}>
         <span><small>Il cartaceo</small><b>Nr. {n.nr}{n.mese ? ' · ' + n.mese : ''}</b>{n.pdf ? 'Sfoglia il giornale →' : 'Tutti i numeri →'}</span>
         <Copertina n={n} />
-      </a> : <span className="t-orecchio dx"><span><small>Il cartaceo</small><b>{periodicita}</b>in edicola e online</span></span>}
+      </a> : <span className="t-orecchio dx"><span><small>Il cartaceo</small><b>{periodicita}</b>su carta e online</span></span>}
       <button className="t-cerca-tel" onClick={onCerca} aria-label="Cerca negli articoli"><IcoCerca /></button>
     </div></header>
     <nav className={'t-nav' + (fisso ? ' fisso' : '')} aria-label="Sezioni"><div className="wrap">
