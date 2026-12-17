@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.2">
+<meta name="lp-versione" content="2026-12-17.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1015,6 +1015,9 @@ a.t-orecchio:hover b{color:var(--bordeaux)}
 .num-intro{max-width:720px;color:var(--ink-2);margin:-6px 0 28px}
 .numero-v .nota{font-size:13px}
 @media(max-width:560px){.num-ultimo{flex-direction:column;text-align:center}.num-ultimo .occhiello-sez{justify-content:center}.num-ultimo .azioni{justify-content:center}}
+.tab-tc{display:flex;flex-direction:column;gap:12px}
+.tab-tc .tab-hd{color:inherit}
+.tab-tc .tc-w{width:100%;border:0;border-radius:12px;background:#fff;display:block}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -2300,6 +2303,17 @@ function Tabellino({ s, partite }) {
   const ult = p.filter(giocata).sort(perDataDesc)[0];
   const pro = p.filter(x => !giocata(x) && x.data >= oggi).sort(perDataAsc)[0];
   const e = ult && esito(ult, s.nome);
+  /* nessuna partita inserita a mano: mostriamo l'ultima partita dal widget Tuttocampo */
+  const tcU = t => (s.tuttocampo || []).find(u => tipoTC(u) === t);
+  const wTc = !ult && !pro && (tcU('Partita') || tcU('ProssimaPartita'));
+  if (wTc) return (
+    <div className="tabellino tab-tc">
+      <a className="tab-hd" href={'#/sport/' + slugSport(sportSq(s))}>
+        <div>{s.categoria && <span className="tab-cat">{s.categoria}</span>}<b>{s.nome}</b><small>{[s.sport, s.campionato].filter(Boolean).join(' · ')}</small></div>
+      </a>
+      <iframe className="tc-w" src={wTc} height={TC_ALTEZZA[tipoTC(wTc)] || 350} loading="lazy" scrolling="no" title={'Ultima partita ' + s.nome + ' su Tuttocampo'} />
+    </div>
+  );
   return (
     <a className="tabellino" href={'#/sport/' + slugSport(sportSq(s))}>
       <div className="tab-hd">
