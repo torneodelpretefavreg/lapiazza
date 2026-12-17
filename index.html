@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.7">
+<meta name="lp-versione" content="2026-12-17.8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -993,7 +993,7 @@ a.t-orecchio:hover b{color:var(--bordeaux)}
 .piede-lab{display:block;font-family:var(--font-t);font-weight:700;font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--ocra);margin-bottom:12px}
 .piede-seguici{display:flex;align-items:center;gap:14px}
 .piede-seguici .piede-lab{margin:0}
-.piede-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding:32px 0}
+.piede-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px;padding:32px 0}
 .piede-col{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:15px;min-width:0}
 .piede-col a:hover{color:var(--ocra)}
 .piede-col>span:not(.piede-lab){color:#A89A8F}
@@ -1107,6 +1107,30 @@ table.cl2 tr.noi .stemma{background:var(--bordeaux);color:#fff}
   table.cl2 td,table.cl2 th{padding:9px 6px}
   table.cl2 .n{width:34px}
 }
+.sp-blocco .sp-fila{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:22px}
+.sp-logo{display:grid;place-items:center;height:84px;min-width:140px;padding:12px 18px;background:#fff;border:1px solid var(--line);border-radius:16px;transition:border-color .15s,transform .15s}
+.sp-logo.grande{height:110px;min-width:200px}
+.sp-logo img{width:auto;height:auto;max-height:58px;max-width:180px;object-fit:contain;display:block}
+.sp-logo.grande img{max-height:84px;max-width:240px}
+a.sp-logo:hover{border-color:var(--bordeaux);transform:translateY(-2px)}
+.sp-nome{font-family:var(--font-t);font-weight:800;font-size:16px;letter-spacing:-.01em;color:var(--ink);text-align:center}
+.sp-invito{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;background:var(--ocra-ch);border-radius:20px;padding:18px 22px}
+.sp-invito p{margin:0;color:var(--ink-2);max-width:640px}
+.sp-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.sp-sch{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;color:var(--ink);transition:border-color .15s}
+a.sp-sch:hover{border-color:var(--bordeaux)}
+.sp-sch-logo{height:150px;display:grid;place-items:center;padding:22px;background:#fff;border-bottom:1px solid var(--line)}
+.sp-sch-logo img{width:auto;height:auto;max-height:106px;max-width:100%;object-fit:contain}
+.sp-sch-c{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.sp-sch-c b{font-family:var(--font-t);font-weight:800;font-size:19px;letter-spacing:-.02em}
+.sp-sch-c p{margin:0;color:var(--ink-2);font-size:15px}
+.sp-diventa{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:center;background:linear-gradient(135deg,var(--ocra-ch),#F7D7A6);border-radius:26px;padding:clamp(24px,4.4vw,44px);margin:20px 0 40px}
+.sp-diventa h2{font-family:var(--serif);font-weight:700;font-size:clamp(28px,3.6vw,42px);line-height:1.08;margin:4px 0 12px}
+.sp-diventa p{margin:0;color:var(--ink-2);font-size:17px}
+.sp-contatti{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.sp-contatti .btn{justify-content:center;text-align:center;word-break:break-all}
+.t-pan-sec{font-size:16px!important;color:var(--ink-2)!important}
+@media(max-width:760px){.sp-diventa{grid-template-columns:minmax(0,1fr)}.sp-logo{min-width:118px;height:72px}.sp-logo img{max-height:48px;max-width:130px}.sp-logo.grande{min-width:160px;height:92px}.sp-logo.grande img{max-height:68px;max-width:170px}}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -1368,11 +1392,12 @@ const META_DEFAULT = {
   sport: { squadre: [], partite: [], banner: [] },
   gallerie: { album: [] },
   numeri: { numeri: [] },
-  agenda: { eventi: [] }
+  agenda: { eventi: [] },
+  sponsor: { sponsor: [], email: '', tel: '', testo: '' }
 };
 const TIPI_BLOCCO = {
   apertura: 'Articolo d\'apertura', riga: 'Riga di articoli scelti', ultimi: 'Ultimi articoli (automatico)',
-  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Invito a scrivere per La Piazza', avviso: 'Avviso / banner'
+  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Invito a scrivere per La Piazza', sponsor: 'Sponsor del giornale', avviso: 'Avviso / banner'
 };
 function voceIndice(a) {
   return {
@@ -1684,6 +1709,17 @@ function conCinema(l) {
   return { ...l, blocchi: bl, categorie: cats.includes('Cinema') ? cats : [...cats, 'Cinema'], cinemaV1: true };
 }
 
+/* blocco sponsor in prima pagina, aggiunto una volta sola ai layout già salvati (prima dell'invito a scrivere) */
+function conSponsor(l) {
+  if (!l || l.sponsorV1) return l;
+  const bl = [...(l.blocchi || [])];
+  if (bl.length && !bl.some(b => b.tipo === 'sponsor')) {
+    let i = bl.findIndex(b => b.tipo === 'invito'); if (i < 0) i = bl.length;
+    bl.splice(i, 0, { id: 'bsponsor', tipo: 'sponsor' });
+  }
+  return { ...l, blocchi: bl, sponsorV1: true };
+}
+
 /* ---------- modalità demo (localStorage) ---------- */
 const DEMO_KEY = 'lapiazza_demo_v5';
 let demoMem = null;
@@ -1757,7 +1793,11 @@ function demoSeed() {
           foto: [['#8A1C1C', '#D9A262'], ['#2F4858', '#86A7B5'], ['#1F5130', '#7FB08A'], ['#7A3E12', '#E0A458'], ['#5B4636', '#B89A72'], ['#4A2C5A', '#B392C2']]
             .map((c, i) => ({ url: segnaposto('Foto ' + (i + 1), c[0], c[1]), didascalia: 'Didascalia della foto ' + (i + 1) })) }]
       },
-      numeri: { numeri: [{ id: 'n62', nr: '62', mese: 'Settembre 2025', copertina: '', pdf: '' }] }
+      numeri: { numeri: [{ id: 'n62', nr: '62', mese: 'Settembre 2025', copertina: '', pdf: '' }] },
+      sponsor: { sponsor: [
+        { id: 'sp1', nome: 'Panificio Esempio', livello: 'principale', link: 'https://example.com', descrizione: 'Sponsor di esempio', logo: segnaposto('Panificio', '#8E1B2C', '#C9505F'), attivo: true },
+        { id: 'sp2', nome: 'Officina Esempio', livello: 'sostenitore', link: '', descrizione: '', logo: '', attivo: true }
+      ] }
     }
   };
 }
@@ -2225,6 +2265,7 @@ function Header({ r, loggato, onCerca = () => {}, nuovi = 0, layout = {}, numeri
       <span className="t-edito">{periodicita} di cultura, storia e varia umanità</span>
       <span className="t-dx">
         <span className="t-social"><Social social={layout.social} /></span>
+        <a className="t-link" href="#/sponsor">Sponsor</a>
         <button className="t-link" onClick={onCerca}><IcoCerca />Cerca</button>
         <a className="t-link" href="#/redazione"><IcoUtente />{loggato ? 'Redazione' : 'Accedi'}</a>
       </span>
@@ -2253,6 +2294,7 @@ function Header({ r, loggato, onCerca = () => {}, nuovi = 0, layout = {}, numeri
       <div className="t-velo" onClick={() => setMenu(false)} />
       <div className="t-pannello" role="dialog" aria-label="Sezioni">
         {VOCI_NAV.map(([k, l]) => voce(k, l, 't-pan-voce'))}
+        {voce('sponsor', 'Sponsor', 't-pan-voce t-pan-sec')}
         <div className="t-pan-fondo">
           <button className="btn" onClick={() => { setMenu(false); onCerca(); }}><IcoCerca />Cerca</button>
           <a className="btn" href="#/redazione"><IcoUtente />{loggato ? 'Redazione' : 'Accedi'}</a>
@@ -2305,6 +2347,8 @@ function Piede({ layout }) {
           <div className="piede-col"><span className="piede-lab">In collaborazione con</span>
             <a href={linkCinema(CINEMA.programma, 'piede')} target="_blank" rel="noopener" onClick={clicCinema('piede')}>Cinema Castello Fabbrico</a>
             <a href="#/cinema">Film in sala e recensioni</a></div>
+          <div className="piede-col"><span className="piede-lab">Sponsor</span>
+            <a href="#/sponsor">I nostri sponsor</a><a href="#/sponsor">Diventa sponsor</a></div>
           <div className="piede-col"><span className="piede-lab">Editore</span>
             <a href="https://www.prolocofabbrico.it/" target="_blank" rel="noopener">Pro Loco di Fabbrico APS</a>
             <span>Via Piave 56/B, 42042 Fabbrico (RE)</span></div>
@@ -2580,6 +2624,65 @@ function BloccoNumero({ numeri, periodicita }) {
   );
 }
 
+/* ---------- sponsor del giornale ---------- */
+const SPONSOR_EMAIL = 'prolocofabbrico@gmail.com';
+const SPONSOR_TESTO = 'La Piazza è il giornale di Fabbrico: lo leggono le famiglie, le associazioni e chi vive il paese. Sostenerlo vuol dire far crescere un racconto del paese fatto dal paese. Il tuo marchio comparirà nella pagina degli sponsor e in prima pagina, con il collegamento alla tua attività. Scrivici o chiamaci: ti spieghiamo le proposte.';
+const sponsorAttivi = sp => ((sp && sp.sponsor) || []).filter(x => x.attivo !== false && (x.nome || x.logo));
+const contattiSp = sp => ({ email: String((sp && sp.email) || '').trim() || SPONSOR_EMAIL, tel: String((sp && sp.tel) || '').trim() });
+const linkSito = u => { u = String(u || '').trim(); return !u ? '' : /^https?:\/\//i.test(u) ? u : 'https://' + u; };
+const clicSponsor = x => () => Stat.unaVolta('bn_sp-' + x.id, { bn: { ['sp-' + idStat(x.id)]: 1 } });
+const mailSponsor = sp => 'mailto:' + contattiSp(sp).email + '?subject=' + encodeURIComponent('Diventare sponsor de La Piazza');
+function LogoSponsor({ x, grande }) {
+  const dentro = x.logo ? <img src={imgUrl(x.logo, grande ? 480 : 320)} alt={x.nome || 'Sponsor'} loading="lazy" /> : <span className="sp-nome">{x.nome}</span>;
+  const cls = 'sp-logo' + (grande ? ' grande' : '');
+  return linkSito(x.link) ? <a className={cls} href={linkSito(x.link)} target="_blank" rel="noopener sponsored" title={x.nome} onClick={clicSponsor(x)}>{dentro}</a> : <span className={cls} title={x.nome}>{dentro}</span>;
+}
+function BloccoSponsor({ sponsor }) {
+  const l = sponsorAttivi(sponsor);
+  const pr = l.filter(x => x.livello === 'principale'), al = l.filter(x => x.livello !== 'principale');
+  return (
+    <section className="sez sp-blocco">
+      <SezHd t="Sostengono La Piazza" sub="I nostri sponsor" link="#/sponsor" label={l.length ? 'Tutti gli sponsor' : 'Diventa sponsor'} />
+      {l.length > 0 && <div className="sp-fila">{pr.map(x => <LogoSponsor key={x.id} x={x} grande />)}{al.map(x => <LogoSponsor key={x.id} x={x} />)}</div>}
+      <div className="sp-invito">
+        <p><b>Vuoi sostenere il giornale del paese?</b> Metti il tuo marchio su La Piazza: c'è posto anche per la tua attività.</p>
+        <a className="btn btn-p" href="#/sponsor">Diventa sponsor</a>
+      </div>
+    </section>
+  );
+}
+function SchedaSponsor({ x }) {
+  const u = linkSito(x.link);
+  const dentro = <>
+    <div className="sp-sch-logo">{x.logo ? <img src={imgUrl(x.logo, 480)} alt="" loading="lazy" /> : <span className="sp-nome">{x.nome}</span>}</div>
+    <div className="sp-sch-c">{x.livello === 'principale' && <span className="kicker" style={{ color: 'var(--bordeaux)' }}>Sponsor principale</span>}<b>{x.nome}</b>{x.descrizione && <p>{x.descrizione}</p>}{u && <span className="leggi">Visita il sito <IcoFreccia /></span>}</div>
+  </>;
+  return u ? <a className="sp-sch" href={u} target="_blank" rel="noopener sponsored" onClick={clicSponsor(x)}>{dentro}</a> : <div className="sp-sch">{dentro}</div>;
+}
+function PaginaSponsor({ sponsor }) {
+  const l = sponsorAttivi(sponsor), c = contattiSp(sponsor);
+  const pr = l.filter(x => x.livello === 'principale'), al = l.filter(x => x.livello !== 'principale');
+  return (
+    <div>
+      <div className="pag-hd"><h1>Sponsor</h1><p>Le attività che sostengono La Piazza di Fabbrico</p></div>
+      {pr.length > 0 && <section className="sez"><SezHd t="Sponsor principali" /><div className="sp-gr">{pr.map(x => <SchedaSponsor key={x.id} x={x} />)}</div></section>}
+      {al.length > 0 && <section className="sez"><SezHd t={pr.length ? 'Sostenitori' : 'I nostri sponsor'} /><div className="sp-gr">{al.map(x => <SchedaSponsor key={x.id} x={x} />)}</div></section>}
+      {!l.length && <div className="vuoto">Qui troverai le attività che sostengono il giornale. Il primo posto può essere il tuo.</div>}
+      <section className="sp-diventa" id="diventa-sponsor">
+        <div>
+          <span className="occhiello-sez">Diventa sponsor</span>
+          <h2>Il tuo marchio su La Piazza</h2>
+          <p>{String(sponsor.testo || '').trim() || SPONSOR_TESTO}</p>
+        </div>
+        <div className="sp-contatti">
+          <a className="btn btn-p" href={mailSponsor(sponsor)}>Scrivici: {c.email}</a>
+          {c.tel && <a className="btn" href={'tel:' + c.tel.replace(/[^\d+]/g, '')}>Chiama {c.tel}</a>}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function BloccoInvito() {
   return (
     <section className="invito">
@@ -2685,6 +2788,7 @@ function Home({ dati, pubblicati, editor }) {
       case 'galleria': return (dati.gallerie.album || []).some(a => (a.foto || []).length) ? <BloccoGalleria key={b.id} gallerie={dati.gallerie} albumId={b.album} /> : null;
       case 'numero': return (dati.numeri.numeri || []).length ? <BloccoNumero key={b.id} numeri={dati.numeri} periodicita={periodicita} /> : null;
       case 'invito': return <BloccoInvito key={b.id} />;
+      case 'sponsor': return <BloccoSponsor key={b.id} sponsor={dati.sponsor || {}} />;
       case 'agenda': return evProssimi(dati.agenda).length ? <BloccoAgenda key={b.id} agenda={dati.agenda} n={b.n} /> : null;
       case 'avviso': return b.testo ? (b.link ? <a key={b.id} className="avviso" href={b.link}>{b.testo}</a> : <div key={b.id} className="avviso">{b.testo}</div>) : null;
       default: return null;
@@ -3426,7 +3530,7 @@ function Redazione({ dati, ricarica }) {
   else if (cambioPw) corpo = <CambiaPassword chiudi={() => setCambioPw(false)} avvisa={avvisa} />;
   else {
     const admin = utente.ruolo === 'admin';
-    const tabs = [['home', 'Prima pagina'], ['articoli', 'Articoli'], ['agenda', 'Agenda'], ['sport', 'Sport'], ['foto', 'Foto'], ['stat', 'Statistiche'], ...(admin ? [['numeri', 'Numeri'], ['utenti', 'Utenti']] : [])];
+    const tabs = [['home', 'Prima pagina'], ['articoli', 'Articoli'], ['agenda', 'Agenda'], ['sport', 'Sport'], ['foto', 'Foto'], ['stat', 'Statistiche'], ...(admin ? [['numeri', 'Numeri'], ['sponsor', 'Sponsor'], ['utenti', 'Utenti']] : [])];
     const p = { utente, dati, ricarica, avvisa };
     corpo = <>
       <div className="adm-tabs"><div className="in">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div></div>
@@ -3438,6 +3542,7 @@ function Redazione({ dati, ricarica }) {
         {tab === 'foto' && <GestioneFoto {...p} />}
         {tab === 'stat' && <GestioneStatistiche {...p} />}
         {tab === 'numeri' && admin && <GestioneNumeri {...p} />}
+        {tab === 'sponsor' && admin && <GestioneSponsor {...p} />}
         {tab === 'utenti' && admin && <GestioneUtenti {...p} />}
       </div>
     </>;
@@ -4356,7 +4461,7 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     Promise.all([Store.bozzaLayout().catch(() => null), Store.articoliRedazione(utente).catch(() => [])]).then(([b, arts]) => {
       if (!ok) return;
       setPronti(arts.filter(a => a.stato === 'pronto'));
-      if (b) { b = conCinema(b); setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
+      if (b) { b = conSponsor(conCinema(b)); setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
       else setSalvato(normLayout(dati.layout));
       setPronto(true);
     });
@@ -4816,6 +4921,70 @@ function GestioneFoto({ dati, ricarica, avvisa }) {
   </>;
 }
 
+/* ---------- sponsor ---------- */
+function GestioneSponsor({ dati, ricarica, avvisa }) {
+  const [S, setS] = useState(() => clone(dati.sponsor || META_DEFAULT.sponsor));
+  const [form, setForm] = useState(null);
+  const [cont, setCont] = useState(null);
+  useEffect(() => { Store.meta('sponsor').then(setS).catch(() => {}); }, []);
+  const agg = async (fn, msg) => {
+    try { const nx = await Store.aggiornaMeta('sponsor', fn); setS(nx); ricarica(); if (msg) avvisa(msg); return true; }
+    catch (e) { avvisa(msgErrore(e), true); return false; }
+  };
+  const l = S.sponsor || [];
+  const salva = async () => {
+    if (!String(form.nome || '').trim()) { avvisa('Serve il nome dello sponsor', true); return; }
+    const v = { ...form, nome: form.nome.trim(), link: String(form.link || '').trim(), descrizione: String(form.descrizione || '').trim() };
+    const ok = await agg(x => { const y = [...(x.sponsor || [])]; const i = y.findIndex(z => z.id === v.id); if (i >= 0) y[i] = v; else y.push(v); return { ...x, sponsor: y }; }, 'Sponsor salvato');
+    if (ok) setForm(null);
+  };
+  const sposta = (id, d) => agg(x => { const y = [...(x.sponsor || [])]; const i = y.findIndex(z => z.id === id), j = i + d; if (i < 0 || j < 0 || j >= y.length) return x; [y[i], y[j]] = [y[j], y[i]]; return { ...x, sponsor: y }; });
+  if (form) return (
+    <div className="pannello"><h3>{l.find(x => x.id === form.id) ? 'Modifica sponsor' : 'Nuovo sponsor'}</h3>
+      <div className="campi">
+        <label className="campo"><span>Nome *</span><input className="input" value={form.nome} placeholder="es. Panificio Rossi" onChange={e => setForm({ ...form, nome: e.target.value })} /></label>
+        <label className="campo"><span>Livello</span><select className="sel" value={form.livello || 'sostenitore'} onChange={e => setForm({ ...form, livello: e.target.value })}><option value="principale">Sponsor principale (logo più grande)</option><option value="sostenitore">Sostenitore</option></select></label>
+        <label className="campo largo"><span>Sito o pagina social (facoltativo)</span><input className="input" value={form.link || ''} placeholder="https://…" onChange={e => setForm({ ...form, link: e.target.value })} /></label>
+        <label className="campo largo"><span>Una riga di presentazione (facoltativa)</span><input className="input" value={form.descrizione || ''} maxLength={160} placeholder="es. Pane e dolci dal 1962, in piazza" onChange={e => setForm({ ...form, descrizione: e.target.value })} /></label>
+        <CampoImmagine valore={form.logo} onChange={v => setForm({ ...form, logo: v })} avvisa={avvisa} etichetta="Logo (meglio su sfondo bianco o trasparente)" />
+      </div>
+      <div className="azioni" style={{ marginTop: 12 }}><button className="btn btn-p" onClick={salva}>Salva</button><button className="btn" onClick={() => setForm(null)}>Annulla</button></div>
+    </div>);
+  return <>
+    <div className="testa-adm"><h2 className="h-adm">Sponsor del giornale</h2>
+      <button className="btn btn-p" onClick={() => setForm({ id: uid(), nome: '', livello: 'sostenitore', link: '', descrizione: '', logo: '', attivo: true })}>+ Nuovo sponsor</button></div>
+    <p className="nota" style={{ margin: '0 0 14px' }}>Compaiono nella pagina «Sponsor» del sito e nel blocco «Sostengono La Piazza» in prima pagina, nell'ordine di questo elenco.</p>
+    {!l.length ? <div className="vuoto">Nessuno sponsor inserito.</div> :
+      <div className="pannello" style={{ padding: '0 16px' }}>{l.map((x, i) => (
+        <div className="riga-adm" key={x.id}>
+          {x.logo ? <img src={imgUrl(x.logo, 200)} alt="" style={{ height: 46, width: 72, objectFit: 'contain', background: '#fff' }} /> : <div className="ph" style={{ height: 46, width: 72 }} />}
+          <div className="t"><b>{x.nome}</b><span className="nota">{x.livello === 'principale' ? 'Sponsor principale' : 'Sostenitore'}{x.attivo === false ? ' · nascosto' : ''}{x.link ? ' · con link' : ''}</span></div>
+          <div className="azioni">
+            <button className="btn btn-s" disabled={i === 0} onClick={() => sposta(x.id, -1)} aria-label="Sposta su">↑</button>
+            <button className="btn btn-s" disabled={i === l.length - 1} onClick={() => sposta(x.id, 1)} aria-label="Sposta giù">↓</button>
+            <button className="btn btn-s" onClick={() => agg(y => ({ ...y, sponsor: (y.sponsor || []).map(z => z.id === x.id ? { ...z, attivo: z.attivo === false } : z) }), x.attivo === false ? 'Sponsor visibile' : 'Sponsor nascosto')}>{x.attivo === false ? 'Mostra' : 'Nascondi'}</button>
+            <button className="btn btn-s" onClick={() => setForm({ livello: 'sostenitore', link: '', descrizione: '', logo: '', ...clone(x) })}>Modifica</button>
+            <button className="btn btn-s btn-d" onClick={() => { if (confirm(`Eliminare lo sponsor "${x.nome}"?`)) agg(y => ({ ...y, sponsor: (y.sponsor || []).filter(z => z.id !== x.id) }), 'Sponsor eliminato'); }}>Elimina</button>
+          </div>
+        </div>))}</div>}
+    <div className="pannello" style={{ marginTop: 18 }}><h3>Per chi vuole diventare sponsor</h3>
+      {cont ? <>
+        <div className="campi">
+          <label className="campo"><span>Email per le richieste</span><input className="input" value={cont.email} placeholder={SPONSOR_EMAIL} onChange={e => setCont({ ...cont, email: e.target.value })} /></label>
+          <label className="campo"><span>Telefono (facoltativo)</span><input className="input" value={cont.tel} onChange={e => setCont({ ...cont, tel: e.target.value })} /></label>
+          <label className="campo largo"><span>Testo dell'invito</span><textarea className="input" style={{ minHeight: 110 }} value={cont.testo} placeholder={SPONSOR_TESTO} onChange={e => setCont({ ...cont, testo: e.target.value })} /></label>
+        </div>
+        <div className="azioni" style={{ marginTop: 12 }}>
+          <button className="btn btn-p" onClick={async () => { if (await agg(x => ({ ...x, email: cont.email.trim(), tel: cont.tel.trim(), testo: cont.testo.trim() }), 'Invito salvato')) setCont(null); }}>Salva</button>
+          <button className="btn" onClick={() => setCont(null)}>Annulla</button></div>
+      </> : <>
+        <p className="nota" style={{ margin: '0 0 10px' }}>Le richieste arrivano a <b>{contattiSp(S).email}</b>{contattiSp(S).tel ? ' · tel. ' + contattiSp(S).tel : ''}. {S.testo ? 'Testo dell\'invito personalizzato.' : 'Testo dell\'invito predefinito.'}</p>
+        <button className="btn btn-s" onClick={() => setCont({ email: S.email || '', tel: S.tel || '', testo: S.testo || '' })}>Modifica contatti e testo</button>
+      </>}
+    </div>
+  </>;
+}
+
 /* ---------- numeri cartacei ---------- */
 function GestioneNumeri({ dati, ricarica, avvisa }) {
   const [N, setN] = useState(() => clone(dati.numeri));
@@ -4983,9 +5152,9 @@ function App() {
   const [errore, setErrore] = useState('');
   const carica = useCallback(async () => {
     try {
-      const nomi = ['indice', 'layout', 'sport', 'gallerie', 'numeri', 'agenda'];
-      const v = await Promise.all(nomi.map(n => Store.meta(n)));
-      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conCinema(d.layout); setDati(d); setErrore('');
+      const nomi = ['indice', 'layout', 'sport', 'gallerie', 'numeri', 'agenda', 'sponsor'];
+      const v = await Promise.all(nomi.map(n => Store.meta(n).catch(() => clone(META_DEFAULT[n]))));
+      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conSponsor(conCinema(d.layout)); setDati(d); setErrore('');
     } catch (e) { console.error(e); setErrore('Impossibile caricare i contenuti. Riprova più tardi.'); }
   }, []);
   useEffect(() => { carica(); }, [carica]);
@@ -5029,6 +5198,7 @@ function App() {
     case 'numeri': pagina = <PaginaNumeri numeri={datiV.numeri} />; break;
     case 'sfoglia': pagina = <Sfoglia numeri={datiV.numeri} id={r[1]} />; break;
     case 'agenda': pagina = <PaginaAgenda agenda={dati.agenda} />; break;
+    case 'sponsor': pagina = <PaginaSponsor sponsor={dati.sponsor || {}} />; break;
     default: pagina = <Home dati={datiV} pubblicati={pubblicati} />;
   }
   return (
