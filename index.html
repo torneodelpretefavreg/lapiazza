@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.17">
+<meta name="lp-versione" content="2026-12-17.18">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1233,6 +1233,21 @@ a.og-link:hover .og-big{color:var(--bordeaux)}
 .arch-cat-v b{font-family:var(--font-t);font-weight:800;font-size:16px}
 .arch-cat-v small{font-size:12px;opacity:.85}
 @media(max-width:760px){.arch-gdg{grid-template-columns:minmax(0,1fr)}.arch-mini{grid-template-columns:repeat(4,minmax(0,1fr))}.arch-tutte{grid-column:1/-1}.arch-gr{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}.arch-th span{display:none}}
+@media(max-width:640px){
+  .oggi{margin:-4px 0 30px}
+  .og-hd .og-data{display:none}
+  .og-gr,.og-gr.n2,.og-gr.n3,.og-gr.n4{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:10px;margin:0 -16px;padding:0 16px 4px}
+  .og-gr::-webkit-scrollbar{display:none}
+  .og-gr.n1{display:grid}
+  .og-sch{flex:0 0 72%;scroll-snap-align:start;padding:12px 14px;gap:4px;border-radius:14px}
+  .og-big{font-size:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .og-sch>span:not(.og-tit):not(.og-vai):not(.og-sole){font-size:13px}
+  .og-vai,.og-giorni,.og-sole{display:none}
+  .og-meteo-ora{gap:8px}
+  .og-meteo-ora svg{width:34px;height:34px}
+  .og-meteo-ora b{font-size:30px}
+  .og-meteo-ora span{font-size:13.5px}
+}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -1925,12 +1940,12 @@ function conOggi(l) {
   }
   return { ...l, blocchi: bl, oggiV1: true };
 }
-/* «Com'eravamo» dopo la galleria (o prima del cartaceo), aggiunto una volta sola */
+/* «Com'eravamo» in fondo alla prima pagina, prima degli sponsor; aggiunto una volta sola */
 function conArchivio(l) {
   if (!l || l.archivioV1) return l;
   const bl = [...(l.blocchi || [])];
   if (bl.length && !bl.some(b => b.tipo === 'archivio')) {
-    let i = bl.findIndex(b => b.tipo === 'galleria'); if (i >= 0) i++; else { i = bl.findIndex(b => b.tipo === 'numero' || b.tipo === 'sponsor'); if (i < 0) i = bl.length; }
+    let i = bl.findIndex(b => b.tipo === 'sponsor'); if (i < 0) i = bl.findIndex(b => b.tipo === 'invito'); if (i < 0) i = bl.length;
     bl.splice(i, 0, { id: 'barchivio', tipo: 'archivio' });
   }
   return { ...l, blocchi: bl, archivioV1: true };
