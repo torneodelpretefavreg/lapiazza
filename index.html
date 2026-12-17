@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.13">
+<meta name="lp-versione" content="2026-12-17.14">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1166,6 +1166,32 @@ table.cl2 .opz2{width:130px;white-space:nowrap}
 .sp-blocco .sp-logo img{max-height:84px;max-width:90%}
 @media(max-width:640px){.sp-blocco .sp-fila{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sp-blocco .sp-logo{height:86px;padding:10px}.sp-blocco .sp-logo img{max-height:62px;max-width:94%}}
 .sp-tel{font-weight:700;color:var(--bordeaux);white-space:nowrap}
+.t-meteo{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#E9DFD6}
+.home-banner{margin-bottom:34px}
+.oggi{margin:-14px 0 44px}
+.og-hd{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-family:var(--font-t);font-weight:700;font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--bordeaux)}
+.og-hd i{flex:1;height:1px;background:var(--line)}
+.og-hd .og-data{color:var(--muted);letter-spacing:.1em}
+.og-gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.og-gr.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.og-gr.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.og-gr.n1{grid-template-columns:minmax(0,1fr)}
+.og-sch{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;color:var(--ink);min-width:0}
+a.og-link:hover{border-color:var(--bordeaux)}
+a.og-link:hover .og-big{color:var(--bordeaux)}
+.og-tit{font-family:var(--font-t);font-weight:700;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.og-big{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.2;transition:color .15s}
+.og-sch>span:not(.og-tit):not(.og-vai):not(.og-sole){font-size:14px;color:var(--ink-2)}
+.og-vai{margin-top:auto;padding-top:6px;display:inline-flex;align-items:center;gap:6px;font-family:var(--font-t);font-weight:700;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--bordeaux)}
+.og-meteo{background:linear-gradient(160deg,#FFFFFF,#F3EEE6)}
+.og-meteo-ora{display:flex;align-items:center;gap:10px}
+.og-meteo-ora b{font-family:var(--font-t);font-weight:800;font-size:38px;letter-spacing:-.04em;line-height:1}
+.og-meteo-ora span{display:flex;flex-direction:column;font-weight:600;font-size:14.5px;line-height:1.3}
+.og-meteo-ora small{font-weight:400;font-size:12.5px;color:var(--muted)}
+.og-giorni{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+.og-giorni div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--ink-2)}
+.og-giorni small{font-family:var(--font-t);font-weight:700;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.og-sole{font-size:12px;color:var(--muted)}
+@media(max-width:1000px){.og-gr,.og-gr.n3,.og-gr.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.og-gr,.og-gr.n2,.og-gr.n3,.og-gr.n4{grid-template-columns:minmax(0,1fr)}.oggi{margin-top:-6px}}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -1442,7 +1468,7 @@ const META_DEFAULT = {
 };
 const TIPI_BLOCCO = {
   apertura: 'Articolo d\'apertura', riga: 'Riga di articoli scelti', ultimi: 'Ultimi articoli (automatico)',
-  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Scrivi con noi (invito a collaborare)', sponsor: 'Sponsor del giornale', avviso: 'Avviso / banner'
+  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Scrivi con noi (invito a collaborare)', sponsor: 'Sponsor del giornale', banner: 'Banner (si gestiscono in Sport → Banner)', oggi: 'Fabbrico oggi: meteo, cinema, sport, agenda', avviso: 'Avviso / banner'
 };
 function voceIndice(a) {
   return {
@@ -1848,6 +1874,16 @@ function conSponsor(l) {
 }
 
 /* invito "Scrivi con noi" in fondo alla prima pagina, aggiunto una volta sola ai layout già salvati */
+/* banner in cima e «Fabbrico oggi» dopo l'apertura, aggiunti una volta sola ai layout già salvati */
+function conOggi(l) {
+  if (!l || l.oggiV1) return l;
+  let bl = [...(l.blocchi || [])];
+  if (bl.length) {
+    if (!bl.some(b => b.tipo === 'banner')) bl = [{ id: 'bbanner', tipo: 'banner' }, ...bl];
+    if (!bl.some(b => b.tipo === 'oggi')) { let i = bl.findIndex(b => b.tipo === 'apertura'); i = i >= 0 ? i + 1 : 1; bl.splice(i, 0, { id: 'boggi', tipo: 'oggi' }); }
+  }
+  return { ...l, blocchi: bl, oggiV1: true };
+}
 function conCollabora(l) {
   if (!l || l.collaboraV1) return l;
   const bl = [...(l.blocchi || [])];
@@ -1919,6 +1955,7 @@ function demoSeed() {
           { id: 'p8', squadraId: 's4', data: d(-1), ora: '14:30', casa: 'Atletico Gamma', ospite: 'Fabbrico', gc: 1, go: 1, competizione: '9ª giornata' }
         ],
         banner: [
+          { id: 'bn0', etichetta: 'In evidenza', titolo: 'Banner di prima pagina (esempio)', testo: 'Eventi, iniziative e sponsor del paese', immagine: segnaposto('Banner', '#8E1B2C', '#E3A64A'), link: '', sport: '#home', attivo: true },
           { id: 'bn1', etichetta: 'Sponsor', titolo: 'Il tuo banner qui', testo: 'Spazio per gli sponsor delle squadre del paese (esempio)', immagine: '', link: '', sport: '', attivo: true },
           { id: 'bn2', etichetta: 'In evidenza', titolo: 'Torneo di calcio femminile', testo: 'Banner di esempio visibile solo nella scheda Calcio', immagine: segnaposto('Torneo', '#2C5E9A', '#86A7D6'), link: '', sport: 'Calcio', attivo: true }
         ]
@@ -2411,6 +2448,7 @@ function Header({ r, loggato, onCerca = () => {}, nuovi = 0, layout = {}, numeri
   return <>
     <div className="t-servizio"><div className="wrap">
       <span className="t-data">{dataOggi()}</span>
+      <MeteoMini />
       <span className="t-edito">{periodicita} di cultura, storia e varia umanità</span>
       <span className="t-dx">
         <span className="t-social"><Social social={layout.social} /></span>
@@ -2619,8 +2657,16 @@ function Tabellino({ s, partite }) {
 }
 
 function bannerAttivi(sport, nomeSport) {
-  return (sport.banner || []).filter(b => b.attivo !== false && (b.immagine || b.titolo) && (!b.sport || norm(b.sport) === norm(nomeSport || '')));
+  return (sport.banner || []).filter(b => {
+    if (b.attivo === false || !(b.immagine || b.titolo)) return false;
+    const d = String(b.sport || '');
+    if (d === '#home') return false;
+    if (d === '#tutto') return true;
+    return !d || norm(d) === norm(nomeSport || '');
+  });
 }
+/* banner della prima pagina: «solo in prima pagina» oppure «in prima pagina e in Sport» */
+const bannerHome = sport => ((sport && sport.banner) || []).filter(b => b.attivo !== false && (b.immagine || b.titolo) && ['#home', '#tutto'].includes(String(b.sport || '')));
 /* banner a scorrimento in cima alla sezione Sport (sponsor, avvisi, eventi) */
 function BannerSport({ banner }) {
   const ref = useRef(null);
@@ -2771,6 +2817,104 @@ function BloccoNumero({ numeri, periodicita }) {
       </div>
     </section>
   );
+}
+
+/* ---------- il tempo a Fabbrico (Open-Meteo, dati gratuiti senza chiave) ---------- */
+const METEO_URL = 'https://api.open-meteo.com/v1/forecast?latitude=44.8706&longitude=10.8094&current=temperature_2m,weather_code,is_day,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Europe%2FRome&forecast_days=4';
+function useMeteo() {
+  const [m, setM] = useState(() => { try { const x = JSON.parse(localStorage.getItem('lp_meteo')); return x && Date.now() - x.t < 3 * 3600e3 ? x : null; } catch (e) { return null; } });
+  useEffect(() => {
+    if (m && Date.now() - m.t < 30 * 60e3) return;
+    fetch(METEO_URL).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+      if (!j || !j.current || !j.daily) return;
+      const nx = { t: Date.now(), ora: j.current, giorni: j.daily.time.map((g, k) => ({ g, cod: j.daily.weather_code[k], max: j.daily.temperature_2m_max[k], min: j.daily.temperature_2m_min[k], pioggia: (j.daily.precipitation_probability_max || [])[k], alba: (j.daily.sunrise || [])[k], tramonto: (j.daily.sunset || [])[k] })) };
+      setM(nx); try { localStorage.setItem('lp_meteo', JSON.stringify(nx)); } catch (e) { }
+    }).catch(() => { });
+  }, []);
+  return m;
+}
+/* codici meteo WMO → descrizione e icona */
+function tipoMeteo(c) {
+  c = +c;
+  if (c === 0) return ['Sereno', 'sole'];
+  if (c <= 2) return ['Poco nuvoloso', 'solenubi'];
+  if (c === 3) return ['Nuvoloso', 'nubi'];
+  if (c === 45 || c === 48) return ['Nebbia', 'nebbia'];
+  if (c >= 51 && c <= 57) return ['Pioviggine', 'pioggia'];
+  if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return ['Pioggia', 'pioggia'];
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return ['Neve', 'neve'];
+  if (c >= 95) return ['Temporale', 'temporale'];
+  return ['Variabile', 'solenubi'];
+}
+function IcoMeteo({ c, notte, size = 28 }) {
+  const t = tipoMeteo(c)[1];
+  const sole = notte ? <path d="M15.5 4.5a7 7 0 1 0 4 12.6A8 8 0 0 1 15.5 4.5z" fill="#F2C14E" stroke="none" /> : <><circle cx="12" cy="12" r="4.2" fill="#F2B53A" stroke="none" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="#F2B53A" /></>;
+  const nube = (x = 0, y = 0, col = '#B8B2AA') => <path transform={`translate(${x} ${y})`} d="M7 18.5h9.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.3A3.4 3.4 0 0 0 7 18.5z" fill={col} stroke="none" />;
+  const g = {
+    sole, nubi: <>{nube(-1, -1, '#C9C3BB')}{nube(2, 1.5)}</>, solenubi: <><g transform="translate(-4 -4) scale(.8)">{sole}</g>{nube(2, 1.5)}</>,
+    nebbia: <><path d="M4 9h16M3 13h18M5 17h14" stroke="#A9A39B" /></>,
+    pioggia: <>{nube(0, -3)}<path d="M8 18.5l-1 2.5M12 18.5l-1 2.5M16 18.5l-1 2.5" stroke="#4C88C7" /></>,
+    neve: <>{nube(0, -3)}<path d="M8 19.5h.01M12 20.5h.01M16 19.5h.01" stroke="#7DA9D6" strokeWidth="3" /></>,
+    temporale: <>{nube(0, -3, '#8F8A84')}<path d="M12.5 15.5l-2 3.5h3l-2 3.5" stroke="#F2B53A" /></>,
+  }[t];
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{g}</svg>;
+}
+const gradi = v => (v == null || isNaN(v) ? '–' : Math.round(v)) + '°';
+function MeteoMini() {
+  const m = useMeteo();
+  if (!m) return null;
+  return <span className="t-meteo" title={'Fabbrico: ' + tipoMeteo(m.ora.weather_code)[0]}><IcoMeteo c={m.ora.weather_code} notte={m.ora.is_day === 0} size={18} />Fabbrico {gradi(m.ora.temperature_2m)}</span>;
+}
+
+/* ---------- «Fabbrico oggi»: meteo, cinema, sport e agenda in una riga ---------- */
+function BloccoOggi({ dati }) {
+  const m = useMeteo();
+  const { prog } = useCinema();
+  const oggi = oggiISO();
+  const film = filmInSala(prog).filter(f => f.prossimi.length)[0];
+  const sp = dati.sport || {}, sq = sp.squadre || [];
+  const partita = (sp.partite || []).filter(p => !giocata(p) && p.data >= oggi && sq.some(s => s.id === p.squadraId)).sort(perDataAsc)[0];
+  const sqP = partita && sq.find(s => s.id === partita.squadraId);
+  const ev = evProssimi(dati.agenda)[0];
+  const quando = g => g === oggi ? 'Oggi' : g === isoDa(new Date(Date.now() + 864e5)) ? 'Domani' : cap(fmtGiorno(g));
+  const ora = h => String(h || '').slice(11, 16);
+  const schede = [];
+  if (m) {
+    const [descr] = tipoMeteo(m.ora.weather_code), d0 = m.giorni[0] || {};
+    schede.push(<div key="meteo" className="og-sch og-meteo">
+      <span className="og-tit">Il tempo a Fabbrico</span>
+      <div className="og-meteo-ora"><IcoMeteo c={m.ora.weather_code} notte={m.ora.is_day === 0} size={46} /><b>{gradi(m.ora.temperature_2m)}</b><span>{descr}<small>min {gradi(d0.min)} · max {gradi(d0.max)}{d0.pioggia ? ' · pioggia ' + d0.pioggia + '%' : ''}</small></span></div>
+      <div className="og-giorni">{m.giorni.slice(1, 4).map(g => <div key={g.g}><small>{GG[dataISO(g.g).getDay()]}</small><IcoMeteo c={g.cod} size={22} /><span>{gradi(g.min)} / {gradi(g.max)}</span></div>)}</div>
+      {d0.alba && <span className="og-sole">Alba {ora(d0.alba)} · tramonto {ora(d0.tramonto)}</span>}
+    </div>);
+  }
+  if (film) {
+    const p = film.prossimi[0];
+    schede.push(<a key="cin" className="og-sch og-link" href="#/cinema">
+      <span className="og-tit">Al Cinema Castello</span>
+      <b className="og-big">{titoloFilm(film)}</b>
+      <span>{quando(p.g)}{(p.ore || []).length ? ' · ore ' + p.ore.join(' – ') : ''}</span>
+      <span className="og-vai">Programmazione <IcoFreccia /></span>
+    </a>);
+  }
+  if (partita) {
+    schede.push(<a key="sport" className="og-sch og-link" href={'#/sport/' + slugSport(sqP.nome)}>
+      <span className="og-tit">Prossima partita · {sportSq(sqP)}</span>
+      <b className="og-big">{partita.casa} – {partita.ospite}</b>
+      <span>{quando(partita.data)}{partita.ora ? ' · ' + partita.ora : ''}{partita.competizione ? ' · ' + partita.competizione : ''}</span>
+      <span className="og-vai">Risultati e classifica <IcoFreccia /></span>
+    </a>);
+  }
+  if (ev) {
+    schede.push(<a key="ev" className="og-sch og-link" href="#/agenda">
+      <span className="og-tit">In agenda</span>
+      <b className="og-big">{ev.titolo}</b>
+      <span>{quando(ev.data)}{ev.ora ? ' · ' + ev.ora : ''}{ev.luogo ? ' · ' + ev.luogo : ''}</span>
+      <span className="og-vai">Tutti gli appuntamenti <IcoFreccia /></span>
+    </a>);
+  }
+  if (!schede.length) return null;
+  return <section className="oggi" aria-label="Fabbrico oggi"><div className="og-hd"><span>Fabbrico oggi</span><i /><span className="og-data">{dataOggi()}</span></div><div className={'og-gr n' + schede.length}>{schede}</div></section>;
 }
 
 /* ---------- sponsor del giornale ---------- */
@@ -2996,6 +3140,8 @@ function Home({ dati, pubblicati, editor }) {
       case 'numero': return (dati.numeri.numeri || []).length ? <BloccoNumero key={b.id} numeri={dati.numeri} periodicita={periodicita} /> : null;
       case 'invito': return <BloccoInvito key={b.id} />;
       case 'sponsor': return <BloccoSponsor key={b.id} sponsor={dati.sponsor || {}} />;
+      case 'banner': { const l = bannerHome(dati.sport); return l.length ? <div key={b.id} className="home-banner"><BannerSport banner={l} /></div> : null; }
+      case 'oggi': return <BloccoOggi key={b.id} dati={dati} />;
       case 'agenda': return evProssimi(dati.agenda).length ? <BloccoAgenda key={b.id} agenda={dati.agenda} n={b.n} /> : null;
       case 'avviso': return b.testo ? (b.link ? <a key={b.id} className="avviso" href={b.link}>{b.testo}</a> : <div key={b.id} className="avviso">{b.testo}</div>) : null;
       default: return null;
@@ -4674,7 +4820,7 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     Promise.all([Store.bozzaLayout().catch(() => null), Store.articoliRedazione(utente).catch(() => [])]).then(([b, arts]) => {
       if (!ok) return;
       setPronti(arts.filter(a => a.stato === 'pronto'));
-      if (b) { b = conCollabora(conSponsor(conCinema(b))); setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
+      if (b) { b = conOggi(conCollabora(conSponsor(conCinema(b)))); setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
       else setSalvato(normLayout(dati.layout));
       setPronto(true);
     });
@@ -4949,6 +5095,8 @@ function GestioneSport({ ricarica, avvisa, dati }) {
           <label className="campo largo"><span>Testo (facoltativo)</span><input className="input" value={formB.testo} onChange={e => setFormB({ ...formB, testo: e.target.value })} /></label>
           <label className="campo"><span>Link (facoltativo)</span><input className="input" value={formB.link} placeholder="https://… oppure #/articolo/…" onChange={e => setFormB({ ...formB, link: e.target.value })} /></label>
           <label className="campo"><span>Dove mostrarlo</span><select className="sel" value={formB.sport || ''} onChange={e => setFormB({ ...formB, sport: e.target.value })}>
+            <option value="#home">Solo in prima pagina</option>
+            <option value="#tutto">In prima pagina e in tutte le schede Sport</option>
             <option value="">In tutte le schede</option>
             {[...new Set([...sports, formB.sport].filter(Boolean))].map(x => <option key={x} value={x}>Solo nella scheda {x}</option>)}</select></label>
           <label className="spunta" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={formB.attivo !== false} onChange={e => setFormB({ ...formB, attivo: e.target.checked })} /> Visibile sul sito</label>
@@ -4961,7 +5109,7 @@ function GestioneSport({ ricarica, avvisa, dati }) {
           <div className="riga-adm" key={b.id} style={b.attivo === false ? { opacity: .55 } : undefined}>
             {b.immagine ? <img className="bn-adm" src={imgUrl(b.immagine, 300)} style={posFoto(b.immagine)} alt="" /> : <span className="bn-adm" />}
             <div className="t"><b>{b.titolo || b.etichetta || '(banner solo immagine)'}</b>
-              <span className="nota">{b.sport ? 'Solo scheda ' + b.sport : 'Tutte le schede'}{b.attivo === false ? ' · nascosto' : ''}{b.link ? ' · con link' : ''}</span></div>
+              <span className="nota">{b.sport === '#home' ? 'Solo prima pagina' : b.sport === '#tutto' ? 'Prima pagina e Sport' : b.sport ? 'Solo scheda ' + b.sport : 'Tutte le schede Sport'}{b.attivo === false ? ' · nascosto' : ''}{b.link ? ' · con link' : ''}</span></div>
             <div className="azioni">
               <button className="btn btn-s" disabled={i === 0} onClick={() => spostaB(b.id, -1)} aria-label="Sposta su">↑</button>
               <button className="btn btn-s" disabled={i === banner.length - 1} onClick={() => spostaB(b.id, 1)} aria-label="Sposta giù">↓</button>
@@ -5389,7 +5537,7 @@ function App() {
     try {
       const nomi = ['indice', 'layout', 'sport', 'gallerie', 'numeri', 'agenda', 'sponsor'];
       const v = await Promise.all(nomi.map(n => Store.meta(n).catch(() => clone(META_DEFAULT[n]))));
-      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conCollabora(conSponsor(conCinema(d.layout))); setDati(d); setErrore('');
+      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conOggi(conCollabora(conSponsor(conCinema(d.layout)))); setDati(d); setErrore('');
     } catch (e) { console.error(e); setErrore('Impossibile caricare i contenuti. Riprova più tardi.'); }
   }, []);
   useEffect(() => { carica(); }, [carica]);
