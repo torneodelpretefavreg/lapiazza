@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.20">
+<meta name="lp-versione" content="2026-12-17.21">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1256,6 +1256,14 @@ a.og-link:hover .og-big{color:var(--bordeaux)}
 .lb .lb-btn span{font-size:26px;line-height:.6;margin-top:-2px}
 .lb .lb-btn:active{transform:scale(.97)}
 .lb-n{color:#fff;font-family:var(--font-t);font-weight:700;font-size:15px;min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.mipiace{max-width:780px;margin:30px auto 0;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:18px 0;border-top:1px solid var(--line)}
+.mp-btn{display:inline-flex;align-items:center;gap:10px;background:var(--card);color:var(--bordeaux);border:1.5px solid var(--bordeaux);border-radius:999px;padding:12px 22px;font-family:var(--font-t);font-weight:800;font-size:15.5px;cursor:pointer;transition:background .15s,color .15s,transform .1s}
+.mp-btn:hover{background:var(--bordeaux-ch)}
+.mp-btn:active{transform:scale(.97)}
+.mp-btn.on{background:var(--bordeaux);color:#fff}
+.mp-btn.on svg{animation:mp-batti .4s ease}
+@keyframes mp-batti{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+.mp-n{font-size:14px;color:var(--muted)}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -2144,6 +2152,19 @@ const Store = {
   async contaLettura(id) {
     if (DEMO) { const d = demoLoad(); d.letture = d.letture || {}; d.letture[id] = (d.letture[id] || 0) + 1; demoSave(); return; }
     await FB.db.collection('letture').doc(id).set({ n: firebase.firestore.FieldValue.increment(1) }, { merge: true });
+  },
+  /* «Mi è piaciuto»: chiunque può aggiungere o togliere 1, mai sotto zero (lo garantiscono le regole) */
+  async apprezza(id, d) {
+    if (DEMO) { const x = demoLoad(); x.apprezzamenti = x.apprezzamenti || {}; x.apprezzamenti[id] = Math.max(0, (x.apprezzamenti[id] || 0) + d); demoSave(); return; }
+    await FB.db.collection('apprezzamenti').doc(id).set({ n: firebase.firestore.FieldValue.increment(d) }, { merge: true });
+  },
+  async apprezzamenti(id) {
+    if (DEMO) return (demoLoad().apprezzamenti || {})[id] || 0;
+    const s = await FB.db.collection('apprezzamenti').doc(id).get(); return s.exists ? (s.data().n || 0) : 0;
+  },
+  async apprezzamentiTutti() {
+    if (DEMO) return { ...(demoLoad().apprezzamenti || {}) };
+    const s = await FB.db.collection('apprezzamenti').get(); const m = {}; s.forEach(d => { m[d.id] = d.data().n || 0; }); return m;
   },
   async letture() {
     if (DEMO) return { ...(demoLoad().letture || {}) };
@@ -3053,6 +3074,35 @@ function PaginaSponsor({ sponsor }) {
 /* contatti per chi vuole collaborare (l'email della redazione si aggiunge qui quando c'è) */
 const CONTATTI = { telProLoco: '370 351 8540', emailRedazione: '' };
 const telLink = t => 'tel:+39' + String(t).replace(/\D/g, '');
+/* ---------- «Mi è piaciuto» a fine articolo (solo apprezzamento, niente voti negativi) ---------- */
+const MP_KEY = 'lp_mipiace';
+const mpLeggi = () => { try { return JSON.parse(localStorage.getItem(MP_KEY)) || {}; } catch (e) { return {}; } };
+function MiPiace({ a }) {
+  const [on, setOn] = useState(() => !!mpLeggi()[a.id]);
+  const [n, setN] = useState(null);
+  const [occupato, setOccupato] = useState(false);
+  useEffect(() => { let ok = true; setOn(!!mpLeggi()[a.id]); Store.apprezzamenti(a.id).then(x => ok && setN(x)).catch(() => {}); return () => { ok = false; }; }, [a.id]);
+  const tocca = async () => {
+    if (occupato) return;
+    const nuovo = !on, d = nuovo ? 1 : -1;
+    setOccupato(true); setOn(nuovo); setN(x => Math.max(0, (x || 0) + d));
+    try {
+      await Store.apprezza(a.id, d);
+      const m = mpLeggi(); if (nuovo) m[a.id] = 1; else delete m[a.id]; try { localStorage.setItem(MP_KEY, JSON.stringify(m)); } catch (e) { }
+    } catch (e) { setOn(!nuovo); setN(x => Math.max(0, (x || 0) - d)); }
+    setOccupato(false);
+  };
+  return (
+    <div className="mipiace">
+      <button className={'mp-btn' + (on ? ' on' : '')} aria-pressed={on} onClick={tocca} disabled={occupato}>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.8 4 7.3 4c2 0 3.6 1.1 4.7 2.8C13.1 5.1 14.7 4 16.7 4c3.5 0 5.9 3.6 4.6 7.1-1.8 4.8-9.3 9.4-9.3 9.4z" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
+        {on ? 'Grazie, ti è piaciuto!' : 'Mi è piaciuto'}
+      </button>
+      {n >= 5 && <span className="mp-n">{n.toLocaleString('it-IT')} persone hanno apprezzato</span>}
+    </div>
+  );
+}
+
 function BloccoInvito() {
   return (
     <section className="invito collabora">
@@ -3421,6 +3471,7 @@ function PaginaArticolo({ id, pubblicati, social }) {
     {nonPubbl && <div className="anteprima-tag">Anteprima: questo articolo non è ancora visibile ai lettori.</div>}
     <VistaArticolo a={a} social={social} fineRef={nonPubbl ? null : fine} onCondividi={condiviso} />
     {isArtCinema(a) && <SchedaFilm a={a} />}
+    {!nonPubbl && <MiPiace a={a} />}
     <div className="art-fondo"><button className="btn-indietro grande" onClick={() => tornaIndietro('#/archivio')}><IcoIndietro />Torna indietro</button></div>
     {correlati.length > 0 && <section className="sez" style={{ marginTop: 56 }}>
       <SezHd t="Leggi anche" link="#/archivio" label="Tutti gli articoli" />
@@ -4180,6 +4231,8 @@ function GestioneStatistiche({ dati, avvisa }) {
     return () => { ok = false; };
   }, [n]);
   useEffect(() => { Store.letture().then(setSempre).catch(() => {}); }, []);
+  const [piace, setPiace] = useState({});
+  useEffect(() => { Store.apprezzamentiTutti().then(setPiace).catch(() => {}); }, []);
   const cambiaNoStat = v => {
     try { if (v) localStorage.setItem('lp_no_stats', '1'); else localStorage.removeItem('lp_no_stats'); } catch (e) {}
     setNoStat(v); avvisa(v ? 'Le visite da questo dispositivo non verranno contate.' : 'Le visite da questo dispositivo verranno contate.');
@@ -4286,6 +4339,7 @@ function GestioneStatistiche({ dati, avvisa }) {
       </>}
     </div>
     <div className="st-gr">
+      <Barre titolo="Articoli più apprezzati" righe={Object.entries(piace).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]).slice(0, 10).map(([id, v]) => { const a = ((dati.indice || {}).articoli || []).find(x => x.id === id); return [a ? a.titolo : 'Articolo non più online', v]; })} nota="Quante persone hanno premuto «Mi è piaciuto», da sempre. Sul sito il numero si vede da 5 in su." />
       <Barre titolo="Sport più seguiti" righe={Object.entries(sommaMappa(gg, 'sp')).map(([k, v]) => [nomeSp(k), v])} nota="Pagine viste della sezione Sport, per scheda." />
       <Barre titolo="Clic sui banner e sul Cinema Castello" righe={Object.entries(sommaMappa(gg, 'bn')).map(([k, v]) => [nomeBn(k), v])} nota="Un clic per persona e per visita: è il dato da mostrare agli sponsor." />
       <Barre titolo="Cartaceo sfogliato online" righe={Object.entries(sommaMappa(gg, 'num')).map(([k, v]) => [nomeNum(k), v])} />
