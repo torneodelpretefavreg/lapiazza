@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.22">
+<meta name="lp-versione" content="2026-12-17.23">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2217,6 +2217,11 @@ const Store = {
   async aggiornaUtente(id, campi) {
     if (DEMO) { Object.assign(demoLoad().utenti[id], campi); demoSave(); return; }
     await FB.db.collection('utenti').doc(id).update(campi);
+  },
+  /* toglie il profilo: l'utente non può più entrare in redazione (i suoi articoli restano) */
+  async eliminaUtente(id) {
+    if (DEMO) { delete demoLoad().utenti[id]; demoSave(); return; }
+    await FB.db.collection('utenti').doc(id).delete();
   }
 };
 
@@ -5737,6 +5742,13 @@ function GestioneUtenti({ utente, avvisa }) {
     try { await Store.aggiornaUtente(u.uid, { ruolo }); avvisa(ruolo === 'disattivato' ? 'Utente disattivato' : 'Ruolo aggiornato'); carica(); }
     catch (e) { avvisa(msgErrore(e), true); }
   };
+  const elimina = async u => {
+    const admin = (l || []).filter(x => x.ruolo === 'admin');
+    if (u.ruolo === 'admin' && admin.length <= 1) { avvisa('Non puoi eliminare l\'unico amministratore', true); return; }
+    if (!confirm(`Eliminare l'utente "${u.nome || u.utente}"?\n\nNon potrà più entrare in redazione. I suoi articoli restano pubblicati con la sua firma.`)) return;
+    try { await Store.eliminaUtente(u.uid); avvisa('Utente eliminato'); carica(); }
+    catch (e) { avvisa(msgErrore(e), true); }
+  };
   const suggerito = form ? pulisciUtente(norm(form.nome)).replace(/[^a-z0-9._-]/g, '') : '';
   const crea = async () => {
     const u = pulisciUtente(form.utente || suggerito);
@@ -5777,9 +5789,10 @@ function GestioneUtenti({ utente, avvisa }) {
             <option value="redattore">Redattore</option><option value="admin">Amministratore</option><option value="disattivato">Disattivato</option>
             {!['redattore', 'admin', 'disattivato'].includes(u.ruolo) && <option value={u.ruolo}>{u.ruolo}</option>}
           </select>
+          {u.uid !== utente.uid && <button className="btn btn-s btn-d" onClick={() => elimina(u)}>Elimina</button>}
         </div>))}
     </div>
-    <p className="nota">Se qualcuno dimentica la password: disattiva il suo utente e creane uno nuovo con un nome utente diverso (es. mario.rossi2).</p>
+    <p className="nota"><b>Disattivato</b> blocca l'accesso ma tiene l'utente in elenco, per riattivarlo quando serve; <b>Elimina</b> lo toglie del tutto. In entrambi i casi i suoi articoli restano online. Un nome utente eliminato non si può riusare: per ridare l'accesso alla stessa persona (o se dimentica la password) creane uno nuovo con un nome diverso, es. mario.rossi2.</p>
   </>;
 }
 
