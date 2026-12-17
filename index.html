@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.15">
+<meta name="lp-versione" content="2026-12-17.17">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1199,6 +1199,40 @@ a.og-link:hover .og-big{color:var(--bordeaux)}
 .home-banner.fascia .bn-scroll{border-radius:16px;box-shadow:none}
 .home-banner.testa{margin-top:18px;margin-bottom:18px}
 @media(max-width:640px){.home-banner.fascia .bn{aspect-ratio:3/1;min-height:110px}.home-banner.testa{margin-top:12px;margin-bottom:12px}}
+.arch-gdg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+.arch-big{position:relative;margin:0;border-radius:16px;overflow:hidden;background:#1C1214;cursor:zoom-in;aspect-ratio:4/3}
+.arch-big img{width:100%;height:100%;object-fit:contain;display:block;filter:sepia(.12)}
+.arch-big figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 16px;background:linear-gradient(transparent,rgba(20,12,10,.85));color:#fff;display:flex;flex-direction:column;gap:4px}
+.arch-big figcaption b{font-family:var(--serif);font-weight:700;font-size:22px;line-height:1.2}
+.arch-big figcaption span:not(.kicker){font-size:14px;opacity:.85}
+.arch-mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.arch-mini button{padding:0;border:0;border-radius:12px;overflow:hidden;cursor:zoom-in;background:var(--bg-2);aspect-ratio:1}
+.arch-mini img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.12);transition:transform .3s}
+.arch-mini button:hover img{transform:scale(1.04)}
+.arch-tutte{grid-column:1/-1;display:flex;flex-direction:column;justify-content:center;gap:2px;background:var(--scuro);color:#E9DFD6;border-radius:12px;padding:14px 16px}
+.arch-tutte b{font-family:var(--font-t);font-weight:800;font-size:26px;color:#fff;letter-spacing:-.03em}
+.arch-tutte span{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-t);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ocra);margin-top:4px}
+.arch-tools{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.arch-cerca{position:relative;display:block;max-width:520px}
+.arch-cerca input{width:100%}
+.arch-cerca svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.arch-cerca input{padding-left:42px}
+.arch-tools .chips{flex-wrap:wrap;overflow:visible;margin:0}
+.arch-tools .chip small{opacity:.6;font-weight:600;margin-left:3px}
+.arch-sub .chip{font-size:13px;padding:5px 11px}
+.arch-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.arch-th{padding:0;border:0;background:none;cursor:zoom-in;display:flex;flex-direction:column;gap:6px;text-align:left;color:var(--ink)}
+.arch-th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--bg-2);filter:sepia(.12)}
+.arch-th span{font-size:13px;line-height:1.3;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.arch-cred{margin-top:28px;max-width:760px}
+.arch-cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.arch-cat-v{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:var(--scuro);color:#fff;display:block}
+.arch-cat-v img{width:100%;height:100%;object-fit:cover;opacity:.75;filter:sepia(.2);transition:transform .3s,opacity .3s}
+.arch-cat-v:hover img{transform:scale(1.05);opacity:.9}
+.arch-cat-v span{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;background:linear-gradient(transparent,rgba(20,12,10,.8));display:flex;flex-direction:column}
+.arch-cat-v b{font-family:var(--font-t);font-weight:800;font-size:16px}
+.arch-cat-v small{font-size:12px;opacity:.85}
+@media(max-width:760px){.arch-gdg{grid-template-columns:minmax(0,1fr)}.arch-mini{grid-template-columns:repeat(4,minmax(0,1fr))}.arch-tutte{grid-column:1/-1}.arch-gr{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}.arch-th span{display:none}}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -1475,7 +1509,7 @@ const META_DEFAULT = {
 };
 const TIPI_BLOCCO = {
   apertura: 'Articolo d\'apertura', riga: 'Riga di articoli scelti', ultimi: 'Ultimi articoli (automatico)',
-  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Scrivi con noi (invito a collaborare)', sponsor: 'Sponsor del giornale', banner: 'Banner sotto il menu (si gestiscono in Sport → Banner)', oggi: 'Fabbrico oggi: meteo, cinema, sport, agenda', avviso: 'Avviso / banner'
+  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Scrivi con noi (invito a collaborare)', sponsor: 'Sponsor del giornale', banner: 'Banner sotto il menu (si gestiscono in Sport → Banner)', oggi: 'Fabbrico oggi: meteo, cinema, sport, agenda', archivio: 'Com\'eravamo: la foto storica del giorno', avviso: 'Avviso / banner'
 };
 function voceIndice(a) {
   return {
@@ -1890,6 +1924,16 @@ function conOggi(l) {
     if (!bl.some(b => b.tipo === 'oggi')) { let i = bl.findIndex(b => b.tipo === 'apertura'); i = i >= 0 ? i + 1 : 1; bl.splice(i, 0, { id: 'boggi', tipo: 'oggi' }); }
   }
   return { ...l, blocchi: bl, oggiV1: true };
+}
+/* «Com'eravamo» dopo la galleria (o prima del cartaceo), aggiunto una volta sola */
+function conArchivio(l) {
+  if (!l || l.archivioV1) return l;
+  const bl = [...(l.blocchi || [])];
+  if (bl.length && !bl.some(b => b.tipo === 'archivio')) {
+    let i = bl.findIndex(b => b.tipo === 'galleria'); if (i >= 0) i++; else { i = bl.findIndex(b => b.tipo === 'numero' || b.tipo === 'sponsor'); if (i < 0) i = bl.length; }
+    bl.splice(i, 0, { id: 'barchivio', tipo: 'archivio' });
+  }
+  return { ...l, blocchi: bl, archivioV1: true };
 }
 function conCollabora(l) {
   if (!l || l.collaboraV1) return l;
@@ -3149,6 +3193,7 @@ function Home({ dati, pubblicati, editor }) {
       case 'sponsor': return <BloccoSponsor key={b.id} sponsor={dati.sponsor || {}} />;
       case 'banner': { if (!editor) return null; const l = bannerHome(dati.sport); return l.length ? <div key={b.id} className="home-banner fascia"><BannerSport banner={l} /></div> : null; }
       case 'oggi': return <BloccoOggi key={b.id} dati={dati} />;
+      case 'archivio': return <BloccoArchivio key={b.id} />;
       case 'agenda': return evProssimi(dati.agenda).length ? <BloccoAgenda key={b.id} agenda={dati.agenda} n={b.n} /> : null;
       case 'avviso': return b.testo ? (b.link ? <a key={b.id} className="avviso" href={b.link}>{b.testo}</a> : <div key={b.id} className="avviso">{b.testo}</div>) : null;
       default: return null;
@@ -3547,7 +3592,105 @@ function PaginaSport({ sport, pubblicati, sportSel }) {
   );
 }
 
-function PaginaFoto({ gallerie, albumId }) {
+/* ---------- archivio fotografico storico (raccolto dalla Pro Loco dagli album dell'Istituto Marani) ---------- */
+const ARCH_FOTO = 'https://torneodelpretefavreg.github.io/archivio-storico/';
+const ARCH_PAGINA = 'https://www.prolocofabbrico.it/archivio-foto.html';
+let archivioMem = null, archivioProm = null;
+function useArchivioFoto() {
+  const [a, setA] = useState(archivioMem);
+  useEffect(() => {
+    if (archivioMem) return;
+    if (!archivioProm) archivioProm = fetch(ARCH_FOTO + 'dati/foto.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+      const foto = (j.foto || []).filter(f => f && f.id && !f.errore);
+      archivioMem = { categorie: j.categorie || [], foto }; return archivioMem;
+    }).catch(e => { archivioProm = null; throw e; });
+    archivioProm.then(setA).catch(() => setA({ errore: true, categorie: [], foto: [] }));
+  }, []);
+  return a;
+}
+const descrArch = f => { const d = String(f.d || '').trim(), k = x => norm(x).replace(/[^a-z0-9]/g, ''); return d && k(d) !== k(f.t) ? d : ''; };
+const titoloArch = f => { const t = String(f.t || '').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Foto d\'archivio'; };
+const nomeCatArch = (a, k) => { const c = (a.categorie || []).find(x => x.k === k); return c ? c.nome : ''; };
+const fotoLb = (a, l) => l.map(f => ({ url: ARCH_FOTO + 'foto/' + f.id + '.jpg', didascalia: [titoloArch(f), descrArch(f), nomeCatArch(a, f.c)].filter(Boolean).join(' · ') }));
+/* la foto del giorno: cambia ogni giorno, uguale per tutti */
+function fotoDelGiorno(a, n = 1) {
+  const l = a.foto || []; if (!l.length) return [];
+  const d = new Date(), seme = d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate();
+  const out = []; for (let k = 0; k < n; k++) out.push(l[(seme * 7919 + k * 104729) % l.length]);
+  return out;
+}
+function BloccoArchivio() {
+  const a = useArchivioFoto();
+  const [lb, setLb] = useState(null);
+  if (!a || a.errore || !a.foto.length) return null;
+  const l = fotoDelGiorno(a, 5), [p, ...altre] = l;
+  return (
+    <section className="sez arch-blocco">
+      <SezHd t="Com'eravamo" sub="La foto del giorno dall'archivio storico" link="#/foto/archivio" label="Sfoglia l'archivio" />
+      <div className="arch-gdg">
+        <figure className="arch-big" onClick={() => setLb(0)}>
+          <img src={ARCH_FOTO + 'foto/' + p.id + '.jpg'} alt={titoloArch(p)} loading="lazy" />
+          <figcaption><span className="kicker" style={{ color: 'var(--ocra)' }}>{nomeCatArch(a, p.c) || 'Archivio'}</span><b>{titoloArch(p)}</b>{descrArch(p) && <span>{descrArch(p)}</span>}</figcaption>
+        </figure>
+        <div className="arch-mini">{altre.map((f, k) => <button key={f.id} onClick={() => setLb(k + 1)} aria-label={titoloArch(f)}><img src={ARCH_FOTO + 'mini/' + f.id + '.jpg'} alt="" loading="lazy" /></button>)}
+          <a className="arch-tutte" href="#/foto/archivio"><b>{a.foto.length.toLocaleString('it-IT')}</b>foto di Fabbrico<span>Sfoglia <IcoFreccia /></span></a>
+        </div>
+      </div>
+      {lb != null && <Lightbox foto={fotoLb(a, l)} i={lb} chiudi={() => setLb(null)} />}
+    </section>
+  );
+}
+function PaginaArchivio({ cat }) {
+  const a = useArchivioFoto();
+  const [q, setQ] = useState('');
+  const [n, setN] = useState(60);
+  const [lb, setLb] = useState(null);
+  useEffect(() => { setN(60); }, [cat, q]);
+  if (!a) return <div className="vuoto">Carico l'archivio…</div>;
+  if (a.errore) return <div className="vuoto">L'archivio non risponde in questo momento. <a className="link-txt" href={ARCH_PAGINA} target="_blank" rel="noopener">Aprilo sul sito della Pro Loco</a>.</div>;
+  const princ = a.categorie.filter(c => !c.padre), sub = cat ? a.categorie.filter(c => c.padre && (c.padre === cat || c.padre === cat.split('/')[0])) : [];
+  const qq = norm(q);
+  const l = a.foto.filter(f => (!cat || f.c === cat || f.c.startsWith(cat + '/')) && (!qq || norm((f.t || '') + ' ' + (f.d || '')).includes(qq)));
+  const vis = l.slice(0, n);
+  return (
+    <div>
+      <a href="#/foto" className="indietro"><IcoIndietro /> Foto</a>
+      <div className="pag-hd" style={{ marginTop: 14 }}><h1>Com'eravamo</h1><p>{a.foto.length.toLocaleString('it-IT')} foto di Fabbrico dagli album di famiglia, raccolte dall'Istituto Marani e custodite dalla Pro Loco</p></div>
+      <div className="arch-tools">
+        <label className="arch-cerca"><IcoCerca /><input className="input" type="search" value={q} placeholder="Cerca un nome, un luogo, un anno…" onChange={e => setQ(e.target.value)} /></label>
+        <div className="chips">
+          <a className={'chip' + (!cat ? ' on' : '')} href="#/foto/archivio">Tutte</a>
+          {princ.map(c => <a key={c.k} className={'chip' + (cat && (cat === c.k || cat.startsWith(c.k + '/')) ? ' on' : '')} href={'#/foto/archivio/' + c.k}>{c.nome} <small>{c.n}</small></a>)}
+        </div>
+        {sub.length > 0 && <div className="chips arch-sub">{sub.map(c => <a key={c.k} className={'chip' + (cat === c.k ? ' on' : '')} href={'#/foto/archivio/' + c.k}>{c.nome} <small>{c.n}</small></a>)}</div>}
+      </div>
+      <p className="nota">{l.length.toLocaleString('it-IT')} foto{q ? ' trovate' : ''}</p>
+      {l.length ? <div className="arch-gr">{vis.map((f, k) => <button key={f.id} className="arch-th" onClick={() => setLb(k)}><img src={ARCH_FOTO + 'mini/' + f.id + '.jpg'} alt={titoloArch(f)} loading="lazy" /><span>{titoloArch(f)}</span></button>)}</div>
+        : <div className="vuoto">Nessuna foto trovata.</div>}
+      {l.length > n && <div className="centro" style={{ marginTop: 22 }}><button className="btn" onClick={() => setN(n + 60)}>Mostra altre foto</button></div>}
+      <p className="nota arch-cred">Foto dell'Archivio Foto Storiche di Fabbrico dell'Istituto Pietro Marani, raccolte dalla <a className="link-txt" href={ARCH_PAGINA} target="_blank" rel="noopener">Pro Loco di Fabbrico</a>. Riconosci qualcuno o hai una foto da aggiungere? <a className="link-txt" href="#/collabora">Scrivici</a>.</p>
+      {lb != null && <Lightbox foto={fotoLb(a, vis)} i={lb} chiudi={() => setLb(null)} />}
+    </div>
+  );
+}
+function AnteprimaArchivio() {
+  const a = useArchivioFoto();
+  if (!a || a.errore || !a.foto.length) return null;
+  const princ = a.categorie.filter(c => !c.padre);
+  const prima = k => a.foto.find(f => f.c === k || f.c.startsWith(k + '/'));
+  return (
+    <section className="sez" style={{ marginTop: 40 }}>
+      <SezHd t="Com'eravamo" sub={a.foto.length.toLocaleString('it-IT') + " foto storiche dall'archivio della Pro Loco"} link="#/foto/archivio" label="Sfoglia l'archivio" />
+      <div className="arch-cat">{princ.map(c => { const f = prima(c.k); return (
+        <a key={c.k} href={'#/foto/archivio/' + c.k} className="arch-cat-v">{f && <img src={ARCH_FOTO + 'mini/' + f.id + '.jpg'} alt="" loading="lazy" />}<span><b>{c.nome}</b><small>{c.n} foto</small></span></a>); })}</div>
+    </section>
+  );
+}
+
+function PaginaFoto(p) {
+  return p.albumId === 'archivio' ? <PaginaArchivio cat={p.sotto ? decodeURIComponent(p.sotto) : ''} /> : <PaginaAlbum {...p} />;
+}
+function PaginaAlbum({ gallerie, albumId }) {
   const [lb, setLb] = useState(null);
   const al = ordinaAlbum(gallerie.album);
   if (albumId) {
@@ -3566,14 +3709,15 @@ function PaginaFoto({ gallerie, albumId }) {
   }
   return (
     <div>
-      <div className="pag-hd"><h1>Foto</h1><p>Gli eventi e la vita del paese per immagini</p></div>
-      {!al.length ? <div className="vuoto">Nessun album pubblicato.</div> :
+      <div className="pag-hd"><h1>Foto</h1><p>Gli eventi e la vita del paese per immagini, di oggi e di ieri</p></div>
+      {!al.length ? <div className="vuoto">Presto qui gli album degli eventi del paese.</div> :
         <div className="album-gr">{al.map(a => (
           <a key={a.id} href={'#/foto/' + a.id} className="card">
             {a.foto && a.foto[0] ? <img className="card-img" src={imgUrl(a.foto[0].url, 600)} style={posFoto(a.foto[0].url)} alt="" loading="lazy" /> : <div className="card-img" />}
             <div className="card-c"><h3>{a.titolo}</h3><div className="meta">{fmtGiornoLungo(a.data)} · {(a.foto || []).length} foto</div></div>
           </a>))}
         </div>}
+      <AnteprimaArchivio />
     </div>
   );
 }
@@ -4827,7 +4971,7 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     Promise.all([Store.bozzaLayout().catch(() => null), Store.articoliRedazione(utente).catch(() => [])]).then(([b, arts]) => {
       if (!ok) return;
       setPronti(arts.filter(a => a.stato === 'pronto'));
-      if (b) { b = conOggi(conCollabora(conSponsor(conCinema(b)))); setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
+      if (b) { b = conArchivio(conOggi(conCollabora(conSponsor(conCinema(b))))); setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
       else setSalvato(normLayout(dati.layout));
       setPronto(true);
     });
@@ -5544,7 +5688,7 @@ function App() {
     try {
       const nomi = ['indice', 'layout', 'sport', 'gallerie', 'numeri', 'agenda', 'sponsor'];
       const v = await Promise.all(nomi.map(n => Store.meta(n).catch(() => clone(META_DEFAULT[n]))));
-      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conOggi(conCollabora(conSponsor(conCinema(d.layout)))); setDati(d); setErrore('');
+      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conArchivio(conOggi(conCollabora(conSponsor(conCinema(d.layout))))); setDati(d); setErrore('');
     } catch (e) { console.error(e); setErrore('Impossibile caricare i contenuti. Riprova più tardi.'); }
   }, []);
   useEffect(() => { carica(); }, [carica]);
@@ -5585,7 +5729,7 @@ function App() {
     case 'categoria': pagina = <Archivio pubblicati={pubblicati} categorie={categorie} cat0={r[1] || ''} />; break;
     case 'sport': pagina = <PaginaSport sport={datiV.sport} pubblicati={pubblicati} sportSel={r[1] || ''} />; break;
     case 'cinema': pagina = <PaginaCinema pubblicati={pubblicati} />; break;
-    case 'foto': pagina = <PaginaFoto gallerie={dati.gallerie} albumId={r[1]} />; break;
+    case 'foto': pagina = <PaginaFoto gallerie={dati.gallerie} albumId={r[1]} sotto={r.slice(2).join('/')} />; break;
     case 'numeri': pagina = <PaginaNumeri numeri={datiV.numeri} />; break;
     case 'sfoglia': pagina = <Sfoglia numeri={datiV.numeri} id={r[1]} />; break;
     case 'agenda': pagina = <PaginaAgenda agenda={dati.agenda} />; break;
