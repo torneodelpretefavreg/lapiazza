@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.10">
+<meta name="lp-versione" content="2026-12-17.11">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1161,6 +1161,10 @@ table.cl2 .opz2{width:130px;white-space:nowrap}
 .cand .t{display:flex;flex-direction:column;gap:3px}
 .cand-msg{margin:6px 0 0;white-space:pre-wrap;font-size:14.5px;color:var(--ink-2)}
 @media(max-width:760px){.invito.collabora,.coll-gr{grid-template-columns:minmax(0,1fr)}}
+.sp-blocco .sp-fila{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sp-blocco .sp-logo{height:118px;min-width:0;padding:14px 20px}
+.sp-blocco .sp-logo img{max-height:84px;max-width:90%}
+@media(max-width:640px){.sp-blocco .sp-fila{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sp-blocco .sp-logo{height:86px;padding:10px}.sp-blocco .sp-logo img{max-height:62px;max-width:94%}}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
