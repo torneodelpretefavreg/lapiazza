@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.14">
+<meta name="lp-versione" content="2026-12-17.15">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1192,6 +1192,13 @@ a.og-link:hover .og-big{color:var(--bordeaux)}
 .og-sole{font-size:12px;color:var(--muted)}
 @media(max-width:1000px){.og-gr,.og-gr.n3,.og-gr.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.og-gr,.og-gr.n2,.og-gr.n3,.og-gr.n4{grid-template-columns:minmax(0,1fr)}.oggi{margin-top:-6px}}
+.home-banner.fascia .bn{aspect-ratio:6/1;min-height:120px}
+.home-banner.fascia .bn-in{padding:14px 22px;gap:4px;max-width:760px}
+.home-banner.fascia .bn-in b{font-size:clamp(18px,2.2vw,26px)}
+.home-banner.fascia .bn-txt{font-size:14.5px}
+.home-banner.fascia .bn-scroll{border-radius:16px;box-shadow:none}
+.home-banner.testa{margin-top:18px;margin-bottom:18px}
+@media(max-width:640px){.home-banner.fascia .bn{aspect-ratio:3/1;min-height:110px}.home-banner.testa{margin-top:12px;margin-bottom:12px}}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -1468,7 +1475,7 @@ const META_DEFAULT = {
 };
 const TIPI_BLOCCO = {
   apertura: 'Articolo d\'apertura', riga: 'Riga di articoli scelti', ultimi: 'Ultimi articoli (automatico)',
-  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Scrivi con noi (invito a collaborare)', sponsor: 'Sponsor del giornale', banner: 'Banner (si gestiscono in Sport → Banner)', oggi: 'Fabbrico oggi: meteo, cinema, sport, agenda', avviso: 'Avviso / banner'
+  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Scrivi con noi (invito a collaborare)', sponsor: 'Sponsor del giornale', banner: 'Banner sotto il menu (si gestiscono in Sport → Banner)', oggi: 'Fabbrico oggi: meteo, cinema, sport, agenda', avviso: 'Avviso / banner'
 };
 function voceIndice(a) {
   return {
@@ -3140,7 +3147,7 @@ function Home({ dati, pubblicati, editor }) {
       case 'numero': return (dati.numeri.numeri || []).length ? <BloccoNumero key={b.id} numeri={dati.numeri} periodicita={periodicita} /> : null;
       case 'invito': return <BloccoInvito key={b.id} />;
       case 'sponsor': return <BloccoSponsor key={b.id} sponsor={dati.sponsor || {}} />;
-      case 'banner': { const l = bannerHome(dati.sport); return l.length ? <div key={b.id} className="home-banner"><BannerSport banner={l} /></div> : null; }
+      case 'banner': { if (!editor) return null; const l = bannerHome(dati.sport); return l.length ? <div key={b.id} className="home-banner fascia"><BannerSport banner={l} /></div> : null; }
       case 'oggi': return <BloccoOggi key={b.id} dati={dati} />;
       case 'agenda': return evProssimi(dati.agenda).length ? <BloccoAgenda key={b.id} agenda={dati.agenda} n={b.n} /> : null;
       case 'avviso': return b.testo ? (b.link ? <a key={b.id} className="avviso" href={b.link}>{b.testo}</a> : <div key={b.id} className="avviso">{b.testo}</div>) : null;
@@ -5589,6 +5596,7 @@ function App() {
   return (
     <div className="pubblico">
       <Header r={r} loggato={loggato} onCerca={() => setCerca(true)} nuovi={nuovi} layout={layout} numeri={datiV && datiV.numeri} />
+      {dati && !r[0] && (layout.blocchi || []).some(b => b.tipo === 'banner') && bannerHome(datiV.sport).length > 0 && <div className="wrap home-banner fascia testa"><BannerSport banner={bannerHome(datiV.sport)} /></div>}
       {dati && <Ticker dati={datiV} pubblicati={pubblicati} />}
       <main><div className="wrap">{pagina}</div></main>
       <Piede layout={layout} />
