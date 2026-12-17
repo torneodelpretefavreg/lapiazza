@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.8">
+<meta name="lp-versione" content="2026-12-17.9">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1131,6 +1131,10 @@ a.sp-sch:hover{border-color:var(--bordeaux)}
 .sp-contatti .btn{justify-content:center;text-align:center;word-break:break-all}
 .t-pan-sec{font-size:16px!important;color:var(--ink-2)!important}
 @media(max-width:760px){.sp-diventa{grid-template-columns:minmax(0,1fr)}.sp-logo{min-width:118px;height:72px}.sp-logo img{max-height:48px;max-width:130px}.sp-logo.grande{min-width:160px;height:92px}.sp-logo.grande img{max-height:68px;max-width:170px}}
+.sq-nota-cl{margin:0 0 10px;font-size:13px;color:var(--muted)}
+table.cl2.marc .sq{font-weight:600}
+table.cl2 .opz2{width:130px;white-space:nowrap}
+@media(max-width:640px){table.cl2 .opz2{display:none}}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -1393,7 +1397,17 @@ const META_DEFAULT = {
   gallerie: { album: [] },
   numeri: { numeri: [] },
   agenda: { eventi: [] },
-  sponsor: { sponsor: [], email: '', tel: '', testo: '' }
+  sponsor: {
+    sponsor: [
+      { id: 'faro', nome: 'Studio Tecnico Associato FA.RO.', livello: 'sostenitore', link: '', descrizione: 'Fabbrico · Rolo', logo: 'img/sponsor/faro.jpg', attivo: true },
+      { id: 'bonetti', nome: 'Bonetti Auto', livello: 'sostenitore', link: '', descrizione: 'Concessionaria Fiat', logo: 'img/sponsor/bonetti.jpg', attivo: true },
+      { id: 'niko', nome: 'Niko Sports', livello: 'sostenitore', link: '', descrizione: 'Abbigliamento sportivo', logo: 'img/sponsor/niko.jpg', attivo: true },
+      { id: 'unipol', nome: 'UnipolSai Assicurazioni', livello: 'sostenitore', link: '', descrizione: 'Subagenzia di Fabbrico · p.zza Orti di San Francesco, 3', logo: 'img/sponsor/unipol.jpg', attivo: true },
+      { id: 'tecnogomma', nome: 'Tecnogomma', livello: 'sostenitore', link: '', descrizione: 'Fabbrico · Reggiolo', logo: 'img/sponsor/tecnogomma.jpg', attivo: true },
+      { id: 'farmacia', nome: 'Farmacia Davolio Marani', livello: 'sostenitore', link: '', descrizione: 'Fabbrico', logo: 'img/sponsor/farmacia.jpg', attivo: true }
+    ],
+    email: '', tel: '', testo: ''
+  }
 };
 const TIPI_BLOCCO = {
   apertura: 'Articolo d\'apertura', riga: 'Riga di articoli scelti', ultimi: 'Ultimi articoli (automatico)',
@@ -1435,8 +1449,90 @@ function widgetTuttocampo(t) {
   return out.sort((a, b) => { const x = TC_ORDINE.indexOf(tipo(a)), y = TC_ORDINE.indexOf(tipo(b)); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
 }
 const tipoTC = u => String(u).split('/')[4] || '';
+/* ---------- dati automatici dal sito del Futsal Fabbrico ----------
+   il sito ha un blocco "STAGIONE … DATI" con CAMPIONATO, NOI, PARTITE e CLASSIFICA: lo leggiamo senza eseguirlo */
+const SITO_TDP = 'https://torneodelpretefavreg.github.io/tdp/';
+const usaSitoTdp = s => /torneodelpretefavreg\.github\.io\/tdp/i.test(String((s && s.link) || ''));
+function leggiLetterale(src, p) {
+  const sp = () => {
+    for (;;) {
+      while (p < src.length && /\s/.test(src[p])) p++;
+      if (src.startsWith('//', p)) { while (p < src.length && src[p] !== '\n') p++; }
+      else if (src.startsWith('/*', p)) { const k = src.indexOf('*/', p + 2); p = k < 0 ? src.length : k + 2; }
+      else break;
+    }
+  };
+  const str = () => { const q = src[p++]; let o = ''; while (p < src.length && src[p] !== q) { if (src[p] === '\\') { p++; o += src[p] === 'n' ? '\n' : src[p]; } else o += src[p]; p++; } p++; return o; };
+  const val = () => {
+    sp(); const c = src[p];
+    if (c === '{') {
+      p++; const o = {};
+      for (;;) {
+        sp(); if (src[p] === '}') { p++; return o; }
+        let k;
+        if (src[p] === '"' || src[p] === "'") k = str();
+        else { const m = /^[A-Za-z_$À-ÿ][\wÀ-ÿ$]*/.exec(src.slice(p, p + 80)); if (!m) throw new Error('chiave'); k = m[0]; p += k.length; }
+        sp(); if (src[p] !== ':') throw new Error('due punti'); p++;
+        o[k] = val(); sp(); if (src[p] === ',') p++;
+      }
+    }
+    if (c === '[') { p++; const a = []; for (;;) { sp(); if (src[p] === ']') { p++; return a; } a.push(val()); sp(); if (src[p] === ',') p++; } }
+    if (c === '"' || c === "'") return str();
+    const m = /^(-?\d+(?:\.\d+)?|true|false|null)/.exec(src.slice(p, p + 30));
+    if (!m) throw new Error('valore');
+    p += m[0].length; return m[0] === 'true' ? true : m[0] === 'false' ? false : m[0] === 'null' ? null : +m[0];
+  };
+  const v = val(); return [v, p];
+}
+function datiDaTdp(html) {
+  const i = html.indexOf('DATI (aggiorna'), j = html.indexOf('FINE DATI', i);
+  if (i < 0 || j < 0) throw new Error('blocco dati non trovato');
+  const b = html.slice(i, j), v = {}, re = /const\s+([A-Z_]+)\s*=\s*/g;
+  let m;
+  while ((m = re.exec(b))) { try { const [x, fine] = leggiLetterale(b, re.lastIndex); v[m[1]] = x; re.lastIndex = fine; } catch (e) { } }
+  if (!Array.isArray(v.PARTITE)) throw new Error('partite non trovate');
+  return v;
+}
+function useSportEsterno(sport) {
+  const sq = ((sport && sport.squadre) || []).find(usaSitoTdp);
+  const [st, setSt] = useState(() => { try { return JSON.parse(localStorage.getItem('lp_tdp')) || null; } catch (e) { return null; } });
+  useEffect(() => {
+    if (!sq || (st && st.t && Date.now() - st.t < 15 * 60 * 1000)) return;
+    fetch(SITO_TDP + 'index.html', { cache: 'no-cache' }).then(r => r.ok ? r.text() : Promise.reject(r.status))
+      .then(h => { const nx = { t: Date.now(), v: datiDaTdp(h) }; setSt(nx); try { localStorage.setItem('lp_tdp', JSON.stringify(nx)); } catch (e) { } })
+      .catch(() => { });
+  }, [sq && sq.id]);
+  return sq && st && st.v ? { sq, v: st.v } : null;
+}
+function sportDaTdp(v, sq) {
+  const noi = String(v.NOI || sq.nome);
+  const num = x => typeof x === 'number' && isFinite(x);
+  const partite = (v.PARTITE || []).filter(x => x && !x.riposo && x.data && x.avv).map(x => {
+    const casa = x.casa !== false, g = num(x.noi) && num(x.loro);
+    return { id: 'tdp-' + (x.g || '') + '-' + x.data, squadraId: sq.id, data: x.data, ora: x.ora || '', casa: casa ? sq.nome : x.avv, ospite: casa ? x.avv : sq.nome,
+      gc: g ? (casa ? x.noi : x.loro) : '', go: g ? (casa ? x.loro : x.noi) : '', competizione: x.g ? x.g + 'ª giornata' : '', luogo: x.luogo || '', auto: true };
+  });
+  const righe = (v.CLASSIFICA || []).filter(r => r && r.sq).map(r => [norm(r.sq) === norm(noi) ? sq.nome : r.sq, r.pt, r.g, r.v, r.n, r.p, r.gf != null ? r.gf : '', r.gs != null ? r.gs : '', r.dr != null ? r.dr : '']);
+  const gol = {}, pres = {};
+  (v.PARTITE || []).filter(x => x && num(x.noi) && x.marcatori).forEach(x => Object.entries(x.marcatori).forEach(([n, k]) => {
+    if (/^autogol/i.test(n) || !num(k)) return; gol[n] = (gol[n] || 0) + k; pres[n] = (pres[n] || 0) + 1;
+  }));
+  const marcatori = Object.keys(gol).map(n => ({ nome: n, gol: gol[n], partite: pres[n] })).sort((a, b) => b.gol - a.gol || a.nome.localeCompare(b.nome));
+  const dopo = v.CLASSIFICA_DOPO ? (String(v.CLASSIFICA_NOTA || '').trim() || 'Dopo la ' + v.CLASSIFICA_DOPO + 'ª giornata') : String(v.CLASSIFICA_NOTA || '').trim();
+  return { partite, righe, marcatori, dopo };
+}
+function unisciSport(sport, est) {
+  if (!sport || !est) return sport;
+  let x; try { x = sportDaTdp(est.v, est.sq); } catch (e) { return sport; }
+  const manuali = (sport.partite || []).filter(p => p.squadraId !== est.sq.id || !x.partite.some(q => q.data === p.data));
+  return {
+    ...sport, partite: [...manuali, ...x.partite],
+    squadre: (sport.squadre || []).map(s => s.id !== est.sq.id ? s : { ...s, classificaRighe: x.righe.length ? x.righe : null, marcatori: x.marcatori, classificaNota: x.dopo, fonteAuto: true })
+  };
+}
+
 const linkSq = s => { const u = String((s && s.link) || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; };
-const nomeSitoSq = u => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return /centrosportivoitaliano|csi/i.test(h) ? 'sito del CSI' : h; } catch (e) { return 'sito ufficiale'; } };
+const nomeSitoSq = u => { try { if (/torneodelpretefavreg\.github\.io\/tdp/i.test(u)) return 'sito della squadra'; const h = new URL(u).hostname.replace(/^www\./, ''); return /centrosportivoitaliano|csi/i.test(h) ? 'sito del CSI' : h; } catch (e) { return 'sito ufficiale'; } };
 function sportDi(sq) { const l = []; (sq || []).forEach(s => { const k = sportSq(s); if (!l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
 function categorieDi(sq) { const l = []; (sq || []).forEach(s => { const k = String(s.categoria || '').trim(); if (k && !l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
 function sportArt(a, sq) { const t = a.squadraId && (sq || []).find(s => s.id === a.squadraId); return String(a.sport || (t ? sportSq(t) : '')).trim(); }
@@ -1770,7 +1866,7 @@ function demoSeed() {
         squadre: [
           { id: 's3', nome: 'Fabbrico', sport: 'Calcio', categoria: 'Femminile', campionato: 'Eccellenza (esempio)', classifica: 'Fabbrico; 13; 5\nSporting Alfa; 11; 5\nReal Beta; 7; 5' },
           { id: 's4', nome: 'Fabbrico', sport: 'Calcio', categoria: 'Prima squadra', campionato: 'Prima categoria (esempio)', classifica: '' },
-          { id: 's1', nome: 'Futsal Fabbrico', sport: 'Calcio a 5', categoria: 'Maschile', campionato: 'Campionato (esempio)', classifica: 'Polisportiva Alfa; 12; 5\nFutsal Fabbrico; 10; 5\nSporting Beta; 9; 5\nReal Gamma; 6; 5\nAtletico Delta; 3; 5' },
+          { id: 's1', nome: 'Futsal Fabbrico', sport: 'Calcio a 5', categoria: 'Maschile', campionato: 'Campionato (esempio)', link: 'https://torneodelpretefavreg.github.io/tdp/index.html', classifica: 'Polisportiva Alfa; 12; 5\nFutsal Fabbrico; 10; 5\nSporting Beta; 9; 5\nReal Gamma; 6; 5\nAtletico Delta; 3; 5' },
           { id: 's2', nome: 'Volley Fabbrico', sport: 'Pallavolo', campionato: 'Campionato (esempio)', classifica: '' }
         ],
         partite: [
@@ -3051,18 +3147,18 @@ function righeClassifica(t) {
 }
 function TabClassifica({ righe, noi }) {
   const ha = k => righe.some(r => r[k] != null && r[k] !== '');
-  const vnp = ha(3) && ha(4) && ha(5), gol = ha(6) && ha(7);
+  const vnp = ha(3) && ha(4) && ha(5), gol = ha(6) && ha(7), drC = gol || ha(8);
   return (
     <div className="cl2-box"><table className="cl2">
       <thead><tr><th className="pos">#</th><th>Squadra</th><th className="n">Pt</th>{ha(2) && <th className="n">G</th>}
         {vnp && <><th className="n opz">V</th><th className="n opz">N</th><th className="n opz">P</th></>}
-        {gol && <><th className="n opz">GF</th><th className="n opz">GS</th><th className="n">DR</th></>}</tr></thead>
+        {gol && <><th className="n opz">GF</th><th className="n opz">GS</th></>}{drC && <th className="n">DR</th>}</tr></thead>
       <tbody>{righe.map((r, i) => {
-        const dr = gol ? (+r[6] || 0) - (+r[7] || 0) : 0;
+        const dr = r[8] != null && r[8] !== '' ? +r[8] : gol ? (+r[6] || 0) - (+r[7] || 0) : 0;
         return <tr key={i} className={norm(r[0]) === norm(noi) ? 'noi' : ''}>
-          <td className="pos"><span>{i + 1}</span></td><td className="sq"><span className="sq-in"><i className="stemma">{sigla(r[0])}</i>{r[0]}</span></td><td className="n pt">{r[1] || ''}</td>{ha(2) && <td className="n">{r[2] || ''}</td>}
+          <td className="pos"><span>{i + 1}</span></td><td className="sq"><span className="sq-in"><i className="stemma">{sigla(r[0])}</i>{r[0]}</span></td><td className="n pt">{r[1] ?? ''}</td>{ha(2) && <td className="n">{r[2] ?? ''}</td>}
           {vnp && <><td className="n opz">{r[3]}</td><td className="n opz">{r[4]}</td><td className="n opz">{r[5]}</td></>}
-          {gol && <><td className="n opz">{r[6]}</td><td className="n opz">{r[7]}</td><td className="n">{dr > 0 ? '+' + dr : dr}</td></>}
+          {gol && <><td className="n opz">{r[6]}</td><td className="n opz">{r[7]}</td></>}{drC && <td className="n">{dr > 0 ? '+' + dr : dr}</td>}
         </tr>;
       })}</tbody>
     </table></div>
@@ -3099,14 +3195,15 @@ function SezioneSquadra({ s, partite, articoli }) {
   const p = partite.filter(x => x.squadraId === s.id);
   const giocate = p.filter(giocata).sort(perDataDesc);
   const prossime = p.filter(x => !giocata(x) && x.data >= oggi).sort(perDataAsc);
-  const cl = righeClassifica(s.classifica);
+  const cl = s.classificaRighe || righeClassifica(s.classifica);
+  const marc = s.marcatori || [];
   const tcU = t => (s.tuttocampo || []).find(u => tipoTC(u) === t);
-  const wRis = !p.length && tcU('Risultati'), wCal = !p.length && tcU('ProssimaPartita'), wCl = !cl.length && tcU('Classifica'), wMarc = !p.length && !cl.length && tcU('Marcatori');
+  const wRis = !p.length && tcU('Risultati'), wCal = !p.length && tcU('ProssimaPartita'), wCl = !cl.length && tcU('Classifica'), wMarc = !marc.length && !p.length && !cl.length && tcU('Marcatori');
   const schede = [
     (giocate.length || wRis) && ['risultati', 'Risultati'],
     (prossime.length || wCal) && ['calendario', 'Prossime partite'],
     (cl.length || wCl) && ['classifica', 'Classifica'],
-    wMarc && ['marcatori', 'Marcatori'],
+    (marc.length || wMarc) && ['marcatori', 'Marcatori'],
   ].filter(Boolean);
   const [vista, setVista] = useState('');
   const [tutte, setTutte] = useState(false);
@@ -3122,7 +3219,7 @@ function SezioneSquadra({ s, partite, articoli }) {
           <span className="occhiello-sez" style={{ color: coloreCat(sportSq(s)) }}>{[sportSq(s), s.campionato].filter(Boolean).join(' · ')}</span>
           <h2>{s.nome}{s.categoria && <span className="sq-cat">{s.categoria}</span>}</h2>
         </div>
-        {link && <a className="btn btn-s" href={link} target="_blank" rel="noopener">Sito del campionato <IcoFreccia /></a>}
+        {link && <a className="btn btn-s" href={link} target="_blank" rel="noopener">{usaSitoTdp(s) ? 'Sito della squadra' : /centrosportivoitaliano|csi/i.test(link) ? 'Sito del campionato' : 'Sito ufficiale'} <IcoFreccia /></a>}
       </header>
       {p.length > 0 ? <div className="cp-gr">
         <CartaPartita p={giocate[0]} noi={s.nome} titolo="Ultima partita" />
@@ -3136,9 +3233,13 @@ function SezioneSquadra({ s, partite, articoli }) {
             {giocate.length > 6 && !tutte && <button className="link-txt sq-altre" onClick={() => setTutte(true)}>Tutti i {giocate.length} risultati</button>}
           </> : widget(wRis, 600))}
           {att === 'calendario' && (prossime.length ? <div className="rp-lista">{prossime.slice(0, 8).map(x => <RigaPartita key={x.id} p={x} noi={s.nome} />)}</div> : widget(wCal, 350))}
-          {att === 'classifica' && (cl.length ? <TabClassifica righe={cl} noi={s.nome} /> : widget(wCl, 650))}
-          {att === 'marcatori' && widget(wMarc, 600)}
+          {att === 'classifica' && (cl.length ? <>{s.classificaNota && <p className="sq-nota-cl">{s.classificaNota}</p>}<TabClassifica righe={cl} noi={s.nome} /></> : widget(wCl, 650))}
+          {att === 'marcatori' && (marc.length ? <div className="cl2-box"><table className="cl2 marc">
+            <thead><tr><th className="pos">#</th><th>Giocatore</th><th className="n">Gol</th><th className="n opz2">Partite a segno</th></tr></thead>
+            <tbody>{marc.map((x, i) => <tr key={x.nome}><td className="pos"><span>{i + 1}</span></td><td className="sq">{x.nome}</td><td className="n pt">{x.gol}</td><td className="n opz2">{x.partite}</td></tr>)}</tbody>
+          </table></div> : widget(wMarc, 600))}
           {(!p.length && !cl.length && (wRis || wCl || wMarc)) && <p className="tc-nota sq-nota">Dati forniti da Tuttocampo.it</p>}
+          {s.fonteAuto && <p className="tc-nota sq-nota">Dati aggiornati dal sito del {s.nome}</p>}
         </div>
       </> : <div className="sq-vuoto">{link ? <>Risultati e classifica arriveranno presto. Intanto li trovi sul <a href={link} target="_blank" rel="noopener">{nomeSitoSq(link)}</a>.</> : 'Risultati e classifica arriveranno presto.'}</div>}
       {articoli.length > 0 && <div className="sq-art">
@@ -5173,7 +5274,8 @@ function App() {
   useEffect(() => { if (!inRedazione) Stat.pagina(r); }, [rottaStat]);
   useEffect(() => Auth.osserva(u => setLoggato(!!u)), [inRedazione]);
   const numeriPL = useNumeriProLoco();
-  const datiV = useMemo(() => dati && { ...dati, numeri: { ...(dati.numeri || {}), numeri: unisciNumeri((dati.numeri || {}).numeri, numeriPL, !!(dati.numeri || {}).mostraUltimoPL) } }, [dati, numeriPL]);
+  const sportEst = useSportEsterno(dati && dati.sport);
+  const datiV = useMemo(() => dati && { ...dati, sport: unisciSport(dati.sport, sportEst), numeri: { ...(dati.numeri || {}), numeri: unisciNumeri((dati.numeri || {}).numeri, numeriPL, !!(dati.numeri || {}).mostraUltimoPL) } }, [dati, numeriPL, sportEst]);
   const pubblicati = useMemo(() => {
     if (!dati) return [];
     const ora = Date.now();
@@ -5192,7 +5294,7 @@ function App() {
     case 'articolo': pagina = <PaginaArticolo id={r[1]} pubblicati={pubblicati} social={layout.social} />; break;
     case 'archivio': pagina = <Archivio pubblicati={pubblicati} categorie={categorie} cat0="" />; break;
     case 'categoria': pagina = <Archivio pubblicati={pubblicati} categorie={categorie} cat0={r[1] || ''} />; break;
-    case 'sport': pagina = <PaginaSport sport={dati.sport} pubblicati={pubblicati} sportSel={r[1] || ''} />; break;
+    case 'sport': pagina = <PaginaSport sport={datiV.sport} pubblicati={pubblicati} sportSel={r[1] || ''} />; break;
     case 'cinema': pagina = <PaginaCinema pubblicati={pubblicati} />; break;
     case 'foto': pagina = <PaginaFoto gallerie={dati.gallerie} albumId={r[1]} />; break;
     case 'numeri': pagina = <PaginaNumeri numeri={datiV.numeri} />; break;
@@ -5204,7 +5306,7 @@ function App() {
   return (
     <div className="pubblico">
       <Header r={r} loggato={loggato} onCerca={() => setCerca(true)} nuovi={nuovi} layout={layout} numeri={datiV && datiV.numeri} />
-      {dati && <Ticker dati={dati} pubblicati={pubblicati} />}
+      {dati && <Ticker dati={datiV} pubblicati={pubblicati} />}
       <main><div className="wrap">{pagina}</div></main>
       <Piede layout={layout} />
       {cerca && <Ricerca pubblicati={pubblicati} categorie={categorie} chiudi={chiudiCerca} />}
