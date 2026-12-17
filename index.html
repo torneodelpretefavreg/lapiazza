@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.11">
+<meta name="lp-versione" content="2026-12-17.12">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1165,6 +1165,7 @@ table.cl2 .opz2{width:130px;white-space:nowrap}
 .sp-blocco .sp-logo{height:118px;min-width:0;padding:14px 20px}
 .sp-blocco .sp-logo img{max-height:84px;max-width:90%}
 @media(max-width:640px){.sp-blocco .sp-fila{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sp-blocco .sp-logo{height:86px;padding:10px}.sp-blocco .sp-logo img{max-height:62px;max-width:94%}}
+.sp-tel{font-weight:700;color:var(--bordeaux);white-space:nowrap}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -2776,7 +2777,7 @@ function BloccoNumero({ numeri, periodicita }) {
 const SPONSOR_EMAIL = 'prolocofabbrico@gmail.com';
 const SPONSOR_TESTO = 'La Piazza è il giornale di Fabbrico: lo leggono le famiglie, le associazioni e chi vive il paese. Sostenerlo vuol dire far crescere un racconto del paese fatto dal paese. Il tuo marchio comparirà nella pagina degli sponsor e in prima pagina, con il collegamento alla tua attività. Scrivici o chiamaci: ti spieghiamo le proposte.';
 const sponsorAttivi = sp => ((sp && sp.sponsor) || []).filter(x => x.attivo !== false && (x.nome || x.logo));
-const contattiSp = sp => ({ email: String((sp && sp.email) || '').trim() || SPONSOR_EMAIL, tel: String((sp && sp.tel) || '').trim() });
+const contattiSp = sp => ({ email: String((sp && sp.email) || '').trim() || SPONSOR_EMAIL, tel: String((sp && sp.tel) || '').trim() || CONTATTI.telProLoco });
 const linkSito = u => { u = String(u || '').trim(); return !u ? '' : /^https?:\/\//i.test(u) ? u : 'https://' + u; };
 const clicSponsor = x => () => Stat.unaVolta('bn_sp-' + x.id, { bn: { ['sp-' + idStat(x.id)]: 1 } });
 const mailSponsor = sp => 'mailto:' + contattiSp(sp).email + '?subject=' + encodeURIComponent('Diventare sponsor de La Piazza');
@@ -2793,7 +2794,7 @@ function BloccoSponsor({ sponsor }) {
       <SezHd t="Sostengono La Piazza" sub="I nostri sponsor" link="#/sponsor" label={l.length ? 'Tutti gli sponsor' : 'Diventa sponsor'} />
       {l.length > 0 && <div className="sp-fila">{pr.map(x => <LogoSponsor key={x.id} x={x} grande />)}{al.map(x => <LogoSponsor key={x.id} x={x} />)}</div>}
       <div className="sp-invito">
-        <p><b>Vuoi sostenere il giornale del paese?</b> Metti il tuo marchio su La Piazza: c'è posto anche per la tua attività.</p>
+        <p><b>Vuoi sostenere il giornale del paese?</b> Metti il tuo marchio su La Piazza: c'è posto anche per la tua attività. Chiama la Pro Loco al <a className="sp-tel" href={telLink(contattiSp(sponsor).tel)}>{contattiSp(sponsor).tel}</a>.</p>
         <a className="btn btn-p" href="#/sponsor">Diventa sponsor</a>
       </div>
     </section>
@@ -2824,7 +2825,7 @@ function PaginaSponsor({ sponsor }) {
         </div>
         <div className="sp-contatti">
           <a className="btn btn-p" href={mailSponsor(sponsor)}>Scrivici: {c.email}</a>
-          {c.tel && <a className="btn" href={'tel:' + c.tel.replace(/[^\d+]/g, '')}>Chiama {c.tel}</a>}
+          {c.tel && <a className="btn" href={telLink(c.tel)}>Chiama la Pro Loco · {c.tel}</a>}
         </div>
       </section>
     </div>
@@ -5205,7 +5206,7 @@ function GestioneSponsor({ dati, ricarica, avvisa }) {
       {cont ? <>
         <div className="campi">
           <label className="campo"><span>Email per le richieste</span><input className="input" value={cont.email} placeholder={SPONSOR_EMAIL} onChange={e => setCont({ ...cont, email: e.target.value })} /></label>
-          <label className="campo"><span>Telefono (facoltativo)</span><input className="input" value={cont.tel} onChange={e => setCont({ ...cont, tel: e.target.value })} /></label>
+          <label className="campo"><span>Telefono</span><input className="input" value={cont.tel} placeholder={CONTATTI.telProLoco} onChange={e => setCont({ ...cont, tel: e.target.value })} /></label>
           <label className="campo largo"><span>Testo dell'invito</span><textarea className="input" style={{ minHeight: 110 }} value={cont.testo} placeholder={SPONSOR_TESTO} onChange={e => setCont({ ...cont, testo: e.target.value })} /></label>
         </div>
         <div className="azioni" style={{ marginTop: 12 }}>
