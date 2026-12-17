@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.5">
+<meta name="lp-versione" content="2026-12-17.6">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1019,6 +1019,7 @@ a.t-orecchio:hover b{color:var(--bordeaux)}
 .tab-tc .tab-hd{color:inherit}
 .tab-tc-w{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .tab-tc .tc-w{width:100%;max-width:none;border:0;border-radius:12px;background:#fff;display:block;box-shadow:none}
+.sq-link{margin:-8px 0 40px}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -1322,6 +1323,8 @@ function widgetTuttocampo(t) {
   return out.sort((a, b) => { const x = TC_ORDINE.indexOf(tipo(a)), y = TC_ORDINE.indexOf(tipo(b)); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
 }
 const tipoTC = u => String(u).split('/')[4] || '';
+const linkSq = s => { const u = String((s && s.link) || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; };
+const nomeSitoSq = u => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return /centrosportivoitaliano|csi/i.test(h) ? 'sito del CSI' : h; } catch (e) { return 'sito ufficiale'; } };
 function sportDi(sq) { const l = []; (sq || []).forEach(s => { const k = sportSq(s); if (!l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
 function categorieDi(sq) { const l = []; (sq || []).forEach(s => { const k = String(s.categoria || '').trim(); if (k && !l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
 function sportArt(a, sq) { const t = a.squadraId && (sq || []).find(s => s.id === a.squadraId); return String(a.sport || (t ? sportSq(t) : '')).trim(); }
@@ -2328,7 +2331,7 @@ function Tabellino({ s, partite }) {
           <span className={'sq-n' + (ult.ospite === s.nome ? ' noi' : '')}>{ult.ospite}</span>
         </div>
         <div className="tab-data">{fmtGiorno(ult.data)}{ult.competizione ? ' · ' + ult.competizione : ''}</div>
-      </> : <div className="tab-data" style={{ padding: '14px 0' }}>Nessun risultato ancora</div>}
+      </> : <div className="tab-data" style={{ padding: '14px 0' }}>{linkSq(s) ? 'Classifica e calendario nella scheda squadra →' : 'Nessun risultato ancora'}</div>}
       {pro && <div className="prossima"><span>Prossima</span>
         <span><b>{pro.casa === s.nome ? 'vs ' + pro.ospite : 'in trasferta · ' + pro.casa}</b><br />{fmtGiorno(pro.data)}{pro.ora ? ' · ' + pro.ora : ''}</span></div>}
     </a>
@@ -2866,7 +2869,7 @@ function SquadraDettaglio({ s, partite, tutti, setTutti }) {
   return (
     <section>
       <SezHd t={<>{s.nome}{s.categoria && <span className="sq-cat">{s.categoria}</span>}</>} sub={[s.sport, s.campionato].filter(Boolean).join(' · ')} />
-      {(manuale || !tc.length) && <div className="sq-pag">
+      {(manuale || (!tc.length && !linkSq(s))) && <div className="sq-pag">
         <div>
           {prossime.length > 0 && <><h3>Prossime partite</h3>{prossime.map(x => <Partita key={x.id} p={x} noi={s.nome} />)}<div style={{ height: 18 }} /></>}
           <h3>Risultati</h3>
@@ -2881,6 +2884,7 @@ function SquadraDettaglio({ s, partite, tutti, setTutti }) {
             </table></div>) : <div className="nota">{tc.length ? 'Classifica qui sotto, da Tuttocampo.' : 'Classifica non disponibile.'}</div>}
         </div>
       </div>}
+      {linkSq(s) && <p className="sq-link"><a className="btn" href={linkSq(s)} target="_blank" rel="noopener">Classifica, calendario e marcatori sul {nomeSitoSq(linkSq(s))} <IcoFreccia /></a></p>}
       {tc.length > 0 && <>
         <div className="tc-gr">{tc.map(u => <iframe key={u} className="tc-w" src={u} height={TC_ALTEZZA[tipoTC(u)] || 500} loading="lazy" scrolling="no" title={(TC_NOME[tipoTC(u)] || 'Dati') + ' ' + s.nome + ' su Tuttocampo'} />)}</div>
         <p className="tc-nota">Dati forniti da Tuttocampo.it</p>
@@ -4425,7 +4429,7 @@ function GestioneSport({ ricarica, avvisa, dati }) {
 
   const salvaSq = async () => {
     const f = formSq; if (!f.nome.trim()) { avvisa('Inserisci il nome della squadra', true); return; }
-    const v = { ...f, nome: f.nome.trim(), sport: (f.sport || '').trim(), categoria: (f.categoria || '').trim(), campionato: (f.campionato || '').trim() };
+    const v = { ...f, nome: f.nome.trim(), sport: (f.sport || '').trim(), categoria: (f.categoria || '').trim(), campionato: (f.campionato || '').trim(), link: (f.link || '').trim() };
     if (f.tcTesto != null) v.tuttocampo = widgetTuttocampo(f.tcTesto);
     delete v.tcTesto;
     const ok = await agg(s => {
@@ -4529,6 +4533,7 @@ function GestioneSport({ ricarica, avvisa, dati }) {
           <label className="campo"><span>Categoria</span><input className="input" list="lp-cat-l" value={formSq.categoria || ''} placeholder="Maschile, Femminile, Under 15…" onChange={e => setFormSq({ ...formSq, categoria: e.target.value })} />
             <datalist id="lp-cat-l">{[...new Set([...categorieDi(sq), ...CAT_SUGG])].map(x => <option key={x} value={x} />)}</datalist></label>
           <label className="campo"><span>Campionato</span><input className="input" value={formSq.campionato} placeholder="Prima categoria girone B" onChange={e => setFormSq({ ...formSq, campionato: e.target.value })} /></label>
+          <label className="campo largo"><span>Link a classifica e calendario ufficiali (facoltativo)</span><input className="input" value={formSq.link || ''} placeholder="https://…" onChange={e => setFormSq({ ...formSq, link: e.target.value })} /></label>
           <label className="campo largo"><span>Classifica: una squadra per riga, nel formato  Squadra ; Punti ; Giocate</span>
             <textarea className="input" style={{ minHeight: 150, fontFamily: 'monospace', fontSize: 14 }} value={formSq.classifica} placeholder={'Squadra A; 12; 5\nSquadra B; 10; 5'} onChange={e => setFormSq({ ...formSq, classifica: e.target.value })} /></label>
         </div>
