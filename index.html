@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.18">
+<meta name="lp-versione" content="2026-12-17.19">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3244,8 +3244,15 @@ function Lightbox({ foto, i, chiudi }) {
   const f = foto[k] || foto[0];
   return (
     <div className="lb" onClick={chiudi}
-      onTouchStart={e => { t0.current = e.touches[0].clientX; }}
-      onTouchEnd={e => { if (t0.current == null) return; const dx = e.changedTouches[0].clientX - t0.current; if (Math.abs(dx) > 50) setK(x => (x + (dx < 0 ? 1 : -1) + n) % n); t0.current = null; }}>
+      onTouchStart={e => { t0.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }}
+      onTouchMove={e => { if (e.touches.length > 1) t0.current = null; }}
+      onTouchEnd={e => {
+        /* si cambia foto solo con uno scorrimento deciso di un dito: mai durante o subito dopo uno zoom */
+        const s0 = t0.current; t0.current = null;
+        if (!s0 || e.touches.length || (window.visualViewport && window.visualViewport.scale > 1.02)) return;
+        const c = e.changedTouches[0], dx = c.clientX - s0.x, dy = c.clientY - s0.y;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - s0.t < 700) setK(x => (x + (dx < 0 ? 1 : -1) + n) % n);
+      }}>
       <img src={imgUrl(f.url, 1600)} style={posFoto(f.url)} alt={f.didascalia || ''} onClick={e => e.stopPropagation()} />
       <div className="did">{f.didascalia} {n > 1 && <span style={{ opacity: .6 }}>· {k + 1}/{n}</span>}</div>
       <button className="x" onClick={chiudi} aria-label="Chiudi">✕</button>
