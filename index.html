@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.19">
+<meta name="lp-versione" content="2026-12-17.20">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1248,6 +1248,14 @@ a.og-link:hover .og-big{color:var(--bordeaux)}
   .og-meteo-ora b{font-size:30px}
   .og-meteo-ora span{font-size:13.5px}
 }
+.lb{background:rgba(12,8,9,.97);padding:70px 16px 20px;justify-content:center}
+.lb img{max-height:70vh}
+.lb .x{top:14px;right:14px;width:52px;height:52px;background:#fff;color:#1C1214;font-size:22px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+.lb-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;width:100%;max-width:520px}
+.lb .lb-btn{position:static;width:auto;height:auto;flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#1C1214;border-radius:999px;padding:14px 16px;font-family:var(--font-t);font-weight:800;font-size:16px;letter-spacing:.01em;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.lb .lb-btn span{font-size:26px;line-height:.6;margin-top:-2px}
+.lb .lb-btn:active{transform:scale(.97)}
+.lb-n{color:#fff;font-family:var(--font-t);font-weight:700;font-size:15px;min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -3254,12 +3262,13 @@ function Lightbox({ foto, i, chiudi }) {
         if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - s0.t < 700) setK(x => (x + (dx < 0 ? 1 : -1) + n) % n);
       }}>
       <img src={imgUrl(f.url, 1600)} style={posFoto(f.url)} alt={f.didascalia || ''} onClick={e => e.stopPropagation()} />
-      <div className="did">{f.didascalia} {n > 1 && <span style={{ opacity: .6 }}>· {k + 1}/{n}</span>}</div>
+      {f.didascalia && <div className="did">{f.didascalia}</div>}
       <button className="x" onClick={chiudi} aria-label="Chiudi">✕</button>
-      {n > 1 && <>
-        <button className="pr" aria-label="Precedente" onClick={e => { e.stopPropagation(); setK((k - 1 + n) % n); }}>‹</button>
-        <button className="nx" aria-label="Successiva" onClick={e => { e.stopPropagation(); setK((k + 1) % n); }}>›</button>
-      </>}
+      {n > 1 && <div className="lb-nav" onClick={e => e.stopPropagation()}>
+        <button className="lb-btn" onClick={() => setK((k - 1 + n) % n)} aria-label="Foto precedente"><span aria-hidden="true">‹</span> Indietro</button>
+        <span className="lb-n">{k + 1} / {n}</span>
+        <button className="lb-btn" onClick={() => setK((k + 1) % n)} aria-label="Foto successiva">Avanti <span aria-hidden="true">›</span></button>
+      </div>}
     </div>
   );
 }
