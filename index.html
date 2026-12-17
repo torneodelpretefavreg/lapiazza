@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.9">
+<meta name="lp-versione" content="2026-12-17.10">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1135,6 +1135,32 @@ a.sp-sch:hover{border-color:var(--bordeaux)}
 table.cl2.marc .sq{font-weight:600}
 table.cl2 .opz2{width:130px;white-space:nowrap}
 @media(max-width:640px){table.cl2 .opz2{display:none}}
+.invito.collabora{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:center}
+.invito.collabora .occhiello-sez{color:var(--ocra)}
+.invito.collabora h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(28px,3.6vw,42px);margin:4px 0 10px}
+.invito.collabora p{max-width:640px}
+.coll-azioni{display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.coll-azioni .btn{justify-content:center;text-align:center}
+.btn-chiaro{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.btn-chiaro:hover{background:rgba(255,255,255,.18)}
+.coll-gr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start;margin-bottom:40px}
+.coll-form{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);display:flex;flex-direction:column;gap:16px}
+.coll-form .campo{display:flex;flex-direction:column;gap:6px}
+.coll-form .campo>span{font-weight:600;font-size:14.5px}
+.coll-form .chips{margin:0;flex-wrap:wrap;overflow:visible}
+.invito.collabora .coll-testo{position:relative;z-index:1}
+.coll-form .btn-p{align-self:flex-start}
+.coll-nasc{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.coll-err{margin:0;color:#A3311F;font-weight:600}
+.coll-lato{background:linear-gradient(135deg,var(--ocra-ch),#F7D7A6);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.coll-lato h3{font-family:var(--serif);font-weight:700;font-size:24px;margin:0}
+.coll-lato p{margin:0;color:var(--ink-2)}
+.coll-ok{max-width:640px;margin:0 auto 50px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:36px 24px}
+.coll-ok h2{font-family:var(--serif);font-weight:700;font-size:34px;margin:0 0 8px}
+.cand{align-items:flex-start}
+.cand .t{display:flex;flex-direction:column;gap:3px}
+.cand-msg{margin:6px 0 0;white-space:pre-wrap;font-size:14.5px;color:var(--ink-2)}
+@media(max-width:760px){.invito.collabora,.coll-gr{grid-template-columns:minmax(0,1fr)}}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -1411,7 +1437,7 @@ const META_DEFAULT = {
 };
 const TIPI_BLOCCO = {
   apertura: 'Articolo d\'apertura', riga: 'Riga di articoli scelti', ultimi: 'Ultimi articoli (automatico)',
-  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Invito a scrivere per La Piazza', sponsor: 'Sponsor del giornale', avviso: 'Avviso / banner'
+  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Scrivi con noi (invito a collaborare)', sponsor: 'Sponsor del giornale', avviso: 'Avviso / banner'
 };
 function voceIndice(a) {
   return {
@@ -1816,6 +1842,14 @@ function conSponsor(l) {
   return { ...l, blocchi: bl, sponsorV1: true };
 }
 
+/* invito "Scrivi con noi" in fondo alla prima pagina, aggiunto una volta sola ai layout già salvati */
+function conCollabora(l) {
+  if (!l || l.collaboraV1) return l;
+  const bl = [...(l.blocchi || [])];
+  if (bl.length && !bl.some(b => b.tipo === 'invito')) bl.push({ id: 'binvito', tipo: 'invito' });
+  return { ...l, blocchi: bl, collaboraV1: true };
+}
+
 /* ---------- modalità demo (localStorage) ---------- */
 const DEMO_KEY = 'lapiazza_demo_v5';
 let demoMem = null;
@@ -1975,6 +2009,20 @@ const Store = {
     }
     await Store.aggiornaMeta('layout', () => layout);
     await Store.eliminaBozzaLayout().catch(() => {});
+  },
+  /* modulo "Scrivi con noi": chiunque può inviare, solo l'amministrazione legge */
+  async inviaCandidatura(c) {
+    if (DEMO) { const d = demoLoad(); d.candidature = d.candidature || []; d.candidature.push({ ...c, id: uid(), creato: Date.now() }); demoSave(); return; }
+    await FB.db.collection('candidature').add({ ...c, creato: firebase.firestore.FieldValue.serverTimestamp() });
+  },
+  async candidature() {
+    if (DEMO) return [...(demoLoad().candidature || [])].sort((a, b) => b.creato - a.creato);
+    const s = await FB.db.collection('candidature').orderBy('creato', 'desc').limit(200).get();
+    const l = []; s.forEach(d => { const x = d.data(); l.push({ ...x, id: d.id, creato: x.creato && x.creato.toMillis ? x.creato.toMillis() : Date.now() }); }); return l;
+  },
+  async eliminaCandidatura(id) {
+    if (DEMO) { const d = demoLoad(); d.candidature = (d.candidature || []).filter(x => x.id !== id); demoSave(); return; }
+    await FB.db.collection('candidature').doc(id).delete();
   },
   /* contatore letture: una sola volta per dispositivo e per articolo */
   async contaLettura(id) {
@@ -2449,7 +2497,7 @@ function Piede({ layout }) {
             <a href="https://www.prolocofabbrico.it/" target="_blank" rel="noopener">Pro Loco di Fabbrico APS</a>
             <span>Via Piave 56/B, 42042 Fabbrico (RE)</span></div>
           <div className="piede-col"><span className="piede-lab">Redazione</span>
-            <a href="#/redazione">Area redazione</a><InstallaApp /></div>
+            <a href="#/collabora">Scrivi con noi</a><a href="#/redazione">Area redazione</a><InstallaApp /></div>
         </div>
         <div className="piede-fondo"><span>© {new Date().getFullYear()} La Piazza di Fabbrico</span><span className="piede-stat">Contiamo le visite solo come numeri complessivi: niente cookie, nessun dato personale né indirizzo IP.</span></div>
       </div>
@@ -2779,15 +2827,73 @@ function PaginaSponsor({ sponsor }) {
   );
 }
 
+/* contatti per chi vuole collaborare (l'email della redazione si aggiunge qui quando c'è) */
+const CONTATTI = { telProLoco: '370 351 8540', emailRedazione: '' };
+const telLink = t => 'tel:+39' + String(t).replace(/\D/g, '');
 function BloccoInvito() {
   return (
-    <section className="invito">
-      <div>
-        <h3>Hai una storia da raccontare?</h3>
-        <p>La Piazza la scrive chi vive il paese. Parlane con la redazione: ti diamo un accesso per pubblicare articoli, foto e risultati delle nostre squadre.</p>
+    <section className="invito collabora">
+      <div className="coll-testo">
+        <span className="occhiello-sez">Scrivi con noi</span>
+        <h3>La Piazza la fa il paese.</h3>
+        <p>Hai una storia da raccontare, un ricordo da non perdere, scatti belle foto o segui una delle nostre squadre? Cerchiamo persone che vogliano collaborare con la redazione, anche solo ogni tanto. Non serve esperienza: basta la voglia di raccontare Fabbrico.</p>
       </div>
-      <a className="btn btn-ocra" href="#/redazione">Area redazione</a>
+      <div className="coll-azioni">
+        <a className="btn btn-ocra" href="#/collabora">Compila il modulo</a>
+        <a className="btn btn-chiaro" href={telLink(CONTATTI.telProLoco)}>Chiama la Pro Loco · {CONTATTI.telProLoco}</a>
+        {CONTATTI.emailRedazione && <a className="btn btn-chiaro" href={'mailto:' + CONTATTI.emailRedazione + '?subject=' + encodeURIComponent('Vorrei collaborare con La Piazza')}>Scrivi alla redazione</a>}
+      </div>
     </section>
+  );
+}
+const INTERESSI = ['Scrivere articoli', 'Fotografie', 'Sport', 'Storia e ricordi', 'Cultura ed eventi', 'Segnalazioni dal paese', 'Impaginazione e social', 'Altro'];
+function PaginaCollabora() {
+  const [f, setF] = useState({ nome: '', contatto: '', interessi: [], messaggio: '', ok: false, sito: '' });
+  const [stato, setStato] = useState('');
+  const [err, setErr] = useState('');
+  const tog = x => setF({ ...f, interessi: f.interessi.includes(x) ? f.interessi.filter(y => y !== x) : [...f.interessi, x] });
+  const invia = async e => {
+    e.preventDefault(); setErr('');
+    if (f.sito) { setStato('inviato'); return; } // campo nascosto: lo compilano solo i programmi automatici
+    if (f.nome.trim().length < 2) { setErr('Scrivi il tuo nome.'); return; }
+    if (f.contatto.trim().length < 5) { setErr('Lasciaci un telefono o un indirizzo email per ricontattarti.'); return; }
+    if (!f.ok) { setErr('Serve il consenso per poterti ricontattare.'); return; }
+    try { const u = +localStorage.getItem('lp_coll') || 0; if (Date.now() - u < 60000) { setErr('Hai appena inviato una richiesta: riprova tra un minuto.'); return; } } catch (x) { }
+    setStato('invio');
+    try {
+      await Store.inviaCandidatura({ nome: f.nome.trim().slice(0, 80), contatto: f.contatto.trim().slice(0, 120), interessi: f.interessi.slice(0, 8), messaggio: f.messaggio.trim().slice(0, 2000) });
+      try { localStorage.setItem('lp_coll', String(Date.now())); } catch (x) { }
+      setStato('inviato');
+    } catch (x) { console.error(x); setStato(''); setErr('Non siamo riusciti a inviare il modulo. Riprova, oppure chiama la Pro Loco al ' + CONTATTI.telProLoco + '.'); }
+  };
+  return (
+    <div className="coll-pag">
+      <div className="pag-hd"><h1>Scrivi con noi</h1><p>Collabora con la redazione de La Piazza</p></div>
+      {stato === 'inviato' ? <div className="coll-ok">
+        <h2>Grazie, {f.nome.trim().split(' ')[0] || 'davvero'}!</h2>
+        <p>Abbiamo ricevuto la tua richiesta: qualcuno della redazione ti ricontatterà presto.</p>
+        <a className="btn btn-p" href="#/">Torna alla prima pagina</a>
+      </div> : <div className="coll-gr">
+        <form className="coll-form" onSubmit={invia} noValidate>
+          <label className="campo"><span>Nome e cognome *</span><input className="input" value={f.nome} maxLength={80} autoComplete="name" onChange={e => setF({ ...f, nome: e.target.value })} /></label>
+          <label className="campo"><span>Telefono o email *</span><input className="input" value={f.contatto} maxLength={120} autoComplete="email" onChange={e => setF({ ...f, contatto: e.target.value })} /></label>
+          <div className="campo"><span>Cosa ti piacerebbe fare?</span>
+            <div className="chips">{INTERESSI.map(x => <button type="button" key={x} className={'chip' + (f.interessi.includes(x) ? ' on' : '')} aria-pressed={f.interessi.includes(x)} onClick={() => tog(x)}>{x}</button>)}</div></div>
+          <label className="campo"><span>Raccontaci qualcosa di te (facoltativo)</span><textarea className="input" rows={5} maxLength={2000} value={f.messaggio} placeholder="Un'idea per un articolo, una passione, quanto tempo hai…" onChange={e => setF({ ...f, messaggio: e.target.value })} /></label>
+          <label className="coll-nasc" aria-hidden="true">Sito<input tabIndex={-1} autoComplete="off" value={f.sito} onChange={e => setF({ ...f, sito: e.target.value })} /></label>
+          <label className="st-check"><input type="checkbox" checked={f.ok} onChange={e => setF({ ...f, ok: e.target.checked })} /><span>Acconsento a essere ricontattato dalla redazione de La Piazza (Pro Loco di Fabbrico APS) per questa richiesta. I dati servono solo a questo e non vengono pubblicati.</span></label>
+          {err && <p className="coll-err" role="alert">{err}</p>}
+          <button className="btn btn-p" type="submit" disabled={stato === 'invio'}>{stato === 'invio' ? 'Invio…' : 'Invia la richiesta'}</button>
+        </form>
+        <aside className="coll-lato">
+          <h3>Preferisci parlarne a voce?</h3>
+          <p>Chiama la Pro Loco: ti mettiamo in contatto con la redazione.</p>
+          <a className="btn btn-p" href={telLink(CONTATTI.telProLoco)}>{CONTATTI.telProLoco}</a>
+          {CONTATTI.emailRedazione && <><p>Oppure scrivi alla redazione:</p><a className="btn" href={'mailto:' + CONTATTI.emailRedazione}>{CONTATTI.emailRedazione}</a></>}
+          <p className="nota">La Piazza è il giornale della Pro Loco di Fabbrico: lo scrivono volontari, persone del paese come te.</p>
+        </aside>
+      </div>}
+    </div>
   );
 }
 
@@ -3631,7 +3737,7 @@ function Redazione({ dati, ricarica }) {
   else if (cambioPw) corpo = <CambiaPassword chiudi={() => setCambioPw(false)} avvisa={avvisa} />;
   else {
     const admin = utente.ruolo === 'admin';
-    const tabs = [['home', 'Prima pagina'], ['articoli', 'Articoli'], ['agenda', 'Agenda'], ['sport', 'Sport'], ['foto', 'Foto'], ['stat', 'Statistiche'], ...(admin ? [['numeri', 'Numeri'], ['sponsor', 'Sponsor'], ['utenti', 'Utenti']] : [])];
+    const tabs = [['home', 'Prima pagina'], ['articoli', 'Articoli'], ['agenda', 'Agenda'], ['sport', 'Sport'], ['foto', 'Foto'], ['stat', 'Statistiche'], ...(admin ? [['numeri', 'Numeri'], ['sponsor', 'Sponsor'], ['candidature', 'Candidature'], ['utenti', 'Utenti']] : [])];
     const p = { utente, dati, ricarica, avvisa };
     corpo = <>
       <div className="adm-tabs"><div className="in">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div></div>
@@ -3644,6 +3750,7 @@ function Redazione({ dati, ricarica }) {
         {tab === 'stat' && <GestioneStatistiche {...p} />}
         {tab === 'numeri' && admin && <GestioneNumeri {...p} />}
         {tab === 'sponsor' && admin && <GestioneSponsor {...p} />}
+        {tab === 'candidature' && admin && <GestioneCandidature {...p} />}
         {tab === 'utenti' && admin && <GestioneUtenti {...p} />}
       </div>
     </>;
@@ -4562,7 +4669,7 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     Promise.all([Store.bozzaLayout().catch(() => null), Store.articoliRedazione(utente).catch(() => [])]).then(([b, arts]) => {
       if (!ok) return;
       setPronti(arts.filter(a => a.stato === 'pronto'));
-      if (b) { b = conSponsor(conCinema(b)); setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
+      if (b) { b = conCollabora(conSponsor(conCinema(b))); setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
       else setSalvato(normLayout(dati.layout));
       setPronto(true);
     });
@@ -5022,6 +5129,28 @@ function GestioneFoto({ dati, ricarica, avvisa }) {
   </>;
 }
 
+/* ---------- candidature dal modulo "Scrivi con noi" ---------- */
+function GestioneCandidature({ avvisa }) {
+  const [l, setL] = useState(null);
+  const carica = () => Store.candidature().then(setL).catch(e => { setL([]); avvisa(msgErrore(e), true); });
+  useEffect(() => { carica(); }, []);
+  const contattoLink = c => /@/.test(c) ? 'mailto:' + c.trim() : /\d{6,}/.test(c.replace(/\D/g, '')) ? 'tel:' + c.replace(/[^\d+]/g, '') : '';
+  return <>
+    <div className="testa-adm"><h2 className="h-adm">Candidature</h2><button className="btn btn-s" onClick={carica}>Aggiorna</button></div>
+    <p className="nota" style={{ margin: '0 0 14px' }}>Le richieste arrivate dal modulo «Scrivi con noi» del sito. Le vede solo l'amministrazione.</p>
+    {l === null ? <div className="vuoto">Caricamento…</div> : !l.length ? <div className="vuoto">Nessuna richiesta per ora.</div> :
+      <div className="pannello" style={{ padding: '0 16px' }}>{l.map(c => (
+        <div className="riga-adm cand" key={c.id}>
+          <div className="t"><b>{c.nome}</b>
+            <span className="nota">{new Date(c.creato).toLocaleString('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · {contattoLink(c.contatto || '') ? <a className="link-txt" href={contattoLink(c.contatto)}>{c.contatto}</a> : c.contatto}</span>
+            {(c.interessi || []).length > 0 && <span className="nota">{c.interessi.join(' · ')}</span>}
+            {c.messaggio && <p className="cand-msg">{c.messaggio}</p>}
+          </div>
+          <div className="azioni"><button className="btn btn-s btn-d" onClick={async () => { if (!confirm('Eliminare la richiesta di ' + c.nome + '?')) return; try { await Store.eliminaCandidatura(c.id); setL(l.filter(x => x.id !== c.id)); avvisa('Richiesta eliminata'); } catch (e) { avvisa(msgErrore(e), true); } }}>Elimina</button></div>
+        </div>))}</div>}
+  </>;
+}
+
 /* ---------- sponsor ---------- */
 function GestioneSponsor({ dati, ricarica, avvisa }) {
   const [S, setS] = useState(() => clone(dati.sponsor || META_DEFAULT.sponsor));
@@ -5255,7 +5384,7 @@ function App() {
     try {
       const nomi = ['indice', 'layout', 'sport', 'gallerie', 'numeri', 'agenda', 'sponsor'];
       const v = await Promise.all(nomi.map(n => Store.meta(n).catch(() => clone(META_DEFAULT[n]))));
-      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conSponsor(conCinema(d.layout)); setDati(d); setErrore('');
+      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conCollabora(conSponsor(conCinema(d.layout))); setDati(d); setErrore('');
     } catch (e) { console.error(e); setErrore('Impossibile caricare i contenuti. Riprova più tardi.'); }
   }, []);
   useEffect(() => { carica(); }, [carica]);
@@ -5301,6 +5430,7 @@ function App() {
     case 'sfoglia': pagina = <Sfoglia numeri={datiV.numeri} id={r[1]} />; break;
     case 'agenda': pagina = <PaginaAgenda agenda={dati.agenda} />; break;
     case 'sponsor': pagina = <PaginaSponsor sponsor={dati.sponsor || {}} />; break;
+    case 'collabora': pagina = <PaginaCollabora />; break;
     default: pagina = <Home dati={datiV} pubblicati={pubblicati} />;
   }
   return (
