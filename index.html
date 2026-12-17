@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.6">
+<meta name="lp-versione" content="2026-12-17.7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1020,6 +1020,93 @@ a.t-orecchio:hover b{color:var(--bordeaux)}
 .tab-tc-w{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .tab-tc .tc-w{width:100%;max-width:none;border:0;border-radius:12px;background:#fff;display:block;box-shadow:none}
 .sq-link{margin:-8px 0 40px}
+.sq-scelta{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin:0 0 30px}
+.sq-scelta::-webkit-scrollbar{display:none}
+.sq-scelta a{flex:none;display:flex;flex-direction:column;gap:3px;padding:12px 18px 12px 16px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);min-width:190px;position:relative;transition:border-color .15s}
+.sq-scelta a::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--c,var(--bordeaux))}
+.sq-scelta a small{font-family:var(--font-t);font-weight:700;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--c,var(--muted))}
+.sq-scelta a b{font-family:var(--font-t);font-weight:800;font-size:17px;letter-spacing:-.02em}
+.sq-scelta a:hover{border-color:var(--ink-2)}
+.sq-scelta a.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.sq-scelta a.on small{color:var(--ocra)}
+.sq-sez{margin-bottom:60px}
+.sq-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:3px solid var(--ink);padding-top:14px;margin-bottom:22px}
+.sq-hd h2{font-family:var(--font-t);font-weight:800;font-size:clamp(30px,4vw,44px);letter-spacing:-.04em;line-height:1.02;margin:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sq-hd .sq-cat{font-size:13px;letter-spacing:0}
+.stemma{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg-2);color:var(--ink-2);font-style:normal;font-family:var(--font-t);font-weight:800;font-size:11px;letter-spacing:.02em}
+.cp-gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:26px}
+.cp{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px 16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.cp.vuota{justify-content:space-between;color:var(--muted)}
+.cp.vuota p{margin:0}
+.cp.cp-w{padding:0;overflow:hidden}
+.cp.cp-w .tc-w{border-radius:0;max-width:none;box-shadow:none}
+.cp-hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cp-tit{font-family:var(--font-t);font-weight:700;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.cp-score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.cp-sq{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-weight:600;font-size:15px;line-height:1.25;min-width:0}
+.cp-sq .stemma{width:48px;height:48px;font-size:15px}
+.cp-sq.noi .stemma{background:var(--bordeaux);color:#fff}
+.cp-sq.noi span{color:var(--bordeaux);font-weight:800}
+.cp-num{font-family:var(--font-t);font-weight:800;font-size:40px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1;display:flex;gap:8px;align-items:center}
+.cp-num em{font-style:normal;color:var(--muted);font-weight:600}
+.cp-num.prox{font-size:22px;color:var(--bordeaux);background:var(--bordeaux-ch);padding:8px 14px;border-radius:12px}
+.cp-data{text-align:center;font-size:13px;color:var(--muted)}
+.cp .esito{position:static;color:#fff}
+.rp.e-v,.rp.e-p,.rp.e-s{background:none}
+.sq-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto;scrollbar-width:none}
+.sq-tabs::-webkit-scrollbar{display:none}
+.sq-tabs button{background:none;border:0;cursor:pointer;font-family:var(--font-t);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 14px;position:relative;white-space:nowrap}
+.sq-tabs button::after{content:'';position:absolute;left:14px;right:14px;bottom:-1px;height:3px;background:var(--bordeaux);transform:scaleX(0);transition:transform .2s}
+.sq-tabs button:hover{color:var(--ink)}
+.sq-tabs button.on{color:var(--bordeaux)}
+.sq-tabs button.on::after{transform:none}
+.sq-panel .sq-w{max-width:620px;margin:0 auto;box-shadow:none;border:1px solid var(--line)}
+.sq-nota{margin:10px 0 0!important;text-align:center}
+.sq-altre{margin-top:12px}
+.sq-vuoto{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:22px;color:var(--ink-2);text-align:center}
+.sq-art{margin-top:44px}
+.rp-lista{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.rp{display:grid;grid-template-columns:58px minmax(0,1fr) auto;grid-template-areas:"d s g" "d f f";column-gap:16px;row-gap:4px;align-items:center;padding:14px 18px;border-top:1px solid var(--line);position:relative}
+.rp:first-child{border-top:0}
+.rp::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:transparent}
+.rp.e-v::before{background:#2E8B57}.rp.e-p::before{background:#A39B90}.rp.e-s::before{background:#C2412D}
+.rp-data{grid-area:d;display:flex;flex-direction:column;align-items:center;line-height:1.1;border-right:1px solid var(--line);padding-right:12px;align-self:stretch;justify-content:center}
+.rp-data small{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.rp-data b{font-family:var(--font-t);font-weight:800;font-size:22px;letter-spacing:-.02em}
+.rp-sq{grid-area:s;display:flex;flex-direction:column;gap:6px;font-size:15.5px;min-width:0}
+.rp-sq span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-sq .noi{font-weight:800;color:var(--bordeaux)}
+.rp-gol{grid-area:g;display:flex;flex-direction:column;gap:6px;text-align:right;font-family:var(--font-t);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.rp-ora{grid-area:g;font-family:var(--font-t);font-weight:700;font-size:14px;color:var(--bordeaux);background:var(--bordeaux-ch);padding:5px 10px;border-radius:10px}
+.rp-fondo{grid-area:f;display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--muted)}
+.rp-e{font-family:var(--font-t);font-weight:700;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-left:auto}
+.e-v .rp-e{background:#E3F2E8;color:#1F6E41}.e-p .rp-e{background:var(--bg-2);color:var(--ink-2)}.e-s .rp-e{background:#F8E3DE;color:#A3311F}
+.cl2-box{max-width:880px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+table.cl2{width:100%;border-collapse:collapse;font-size:15px}
+table.cl2 th{font-family:var(--font-t);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+table.cl2 td{padding:10px;border-bottom:1px solid var(--line)}
+table.cl2 tr:last-child td{border-bottom:0}
+table.cl2 .n{text-align:right;font-variant-numeric:tabular-nums;width:44px}
+table.cl2 .pos{width:44px;text-align:center}
+table.cl2 .pos span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;font-weight:700;font-size:13px;color:var(--ink-2)}
+table.cl2 tbody tr:nth-child(-n+1) .pos span{background:var(--ocra);color:var(--ink)}
+table.cl2 .sq{font-weight:600}
+table.cl2 .sq-in{display:flex;align-items:center;gap:10px}
+table.cl2 .sq .stemma{width:26px;height:26px;font-size:9.5px}
+table.cl2 .pt{font-family:var(--font-t);font-weight:800}
+table.cl2 tr.noi td{background:var(--bordeaux-ch)}
+table.cl2 tr.noi .sq{color:var(--bordeaux);font-weight:800}
+table.cl2 tr.noi .stemma{background:var(--bordeaux);color:#fff}
+@media(max-width:640px){
+  .sq-scelta a{min-width:160px;padding:10px 14px}
+  .cp-gr{grid-template-columns:minmax(0,1fr);gap:12px}
+  .cp-num{font-size:34px}
+  .rp{grid-template-columns:50px minmax(0,1fr) auto;padding:12px 14px;column-gap:12px}
+  table.cl2{font-size:14px}
+  table.cl2 .opz{display:none}
+  table.cl2 td,table.cl2 th{padding:9px 6px}
+  table.cl2 .n{width:34px}
+}
 /* tablet e telefono */
 @media(max-width:900px){
   .t-servizio{display:none}
@@ -2312,14 +2399,14 @@ function Tabellino({ s, partite }) {
   const wTc = !ult && !pro ? ['Partita', 'ProssimaPartita'].map(tcU).filter(Boolean) : [];
   if (wTc.length) return (
     <div className="tabellino tab-tc">
-      <a className="tab-hd" href={'#/sport/' + slugSport(sportSq(s))}>
+      <a className="tab-hd" href={'#/sport/' + slugSport(s.nome)}>
         <div>{s.categoria && <span className="tab-cat">{s.categoria}</span>}<b>{s.nome}</b><small>{[s.sport, s.campionato].filter(Boolean).join(' · ')}</small></div>
       </a>
       <div className="tab-tc-w">{wTc.map(u => <iframe key={u} className="tc-w" src={u} height="290" loading="lazy" scrolling="no" title={(TC_NOME[tipoTC(u)] || 'Partita') + ' ' + s.nome + ' su Tuttocampo'} />)}</div>
     </div>
   );
   return (
-    <a className="tabellino" href={'#/sport/' + slugSport(sportSq(s))}>
+    <a className="tabellino" href={'#/sport/' + slugSport(s.nome)}>
       <div className="tab-hd">
         <div>{s.categoria && <span className="tab-cat">{s.categoria}</span>}<b>{s.nome}</b><small>{[s.sport, s.campionato].filter(Boolean).join(' · ')}</small></div>
         {e && <span className={'esito e-' + e.toLowerCase()}>{{ V: 'VITTORIA', P: 'PAREGGIO', S: 'SCONFITTA' }[e]}</span>}
@@ -2851,99 +2938,142 @@ function Archivio({ pubblicati, categorie, cat0 }) {
   );
 }
 
+/* ---------- pagina Sport: una sezione per ogni squadra ---------- */
+const slugSq = (s, tutte) => { const b = slugSport(s.nome); return (tutte || []).filter(x => slugSport(x.nome) === b).length > 1 ? b + '-' + slugSport(s.categoria || s.id) : b; };
+const sigla = n => String(n || '').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(w => w && !/^(a\.?s\.?d\.?|s\.?s\.?d\.?|us|ac|fc|asd|ssd)$/i.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+/* classifica: Squadra ; Pt ; G ; V ; N ; P ; GF ; GS (le ultime colonne sono facoltative) */
 function righeClassifica(t) {
   return String(t || '').split('\n').map(l => l.split(/[;\t]/).map(x => x.trim())).filter(r => r[0]);
 }
-
-function SquadraDettaglio({ s, partite, tutti, setTutti }) {
+function TabClassifica({ righe, noi }) {
+  const ha = k => righe.some(r => r[k] != null && r[k] !== '');
+  const vnp = ha(3) && ha(4) && ha(5), gol = ha(6) && ha(7);
+  return (
+    <div className="cl2-box"><table className="cl2">
+      <thead><tr><th className="pos">#</th><th>Squadra</th><th className="n">Pt</th>{ha(2) && <th className="n">G</th>}
+        {vnp && <><th className="n opz">V</th><th className="n opz">N</th><th className="n opz">P</th></>}
+        {gol && <><th className="n opz">GF</th><th className="n opz">GS</th><th className="n">DR</th></>}</tr></thead>
+      <tbody>{righe.map((r, i) => {
+        const dr = gol ? (+r[6] || 0) - (+r[7] || 0) : 0;
+        return <tr key={i} className={norm(r[0]) === norm(noi) ? 'noi' : ''}>
+          <td className="pos"><span>{i + 1}</span></td><td className="sq"><span className="sq-in"><i className="stemma">{sigla(r[0])}</i>{r[0]}</span></td><td className="n pt">{r[1] || ''}</td>{ha(2) && <td className="n">{r[2] || ''}</td>}
+          {vnp && <><td className="n opz">{r[3]}</td><td className="n opz">{r[4]}</td><td className="n opz">{r[5]}</td></>}
+          {gol && <><td className="n opz">{r[6]}</td><td className="n opz">{r[7]}</td><td className="n">{dr > 0 ? '+' + dr : dr}</td></>}
+        </tr>;
+      })}</tbody>
+    </table></div>
+  );
+}
+function RigaPartita({ p, noi }) {
+  const g = giocata(p), e = esito(p, noi), d = dataISO(p.data);
+  return (
+    <div className={'rp' + (e ? ' e-' + e.toLowerCase() : '')}>
+      <div className="rp-data">{d ? <><small>{GG[d.getDay()]}</small><b>{d.getDate()}</b><small>{MESI[d.getMonth()].slice(0, 3)}</small></> : null}</div>
+      <div className="rp-sq">
+        <span className={p.casa === noi ? 'noi' : ''}>{p.casa}</span>
+        <span className={p.ospite === noi ? 'noi' : ''}>{p.ospite}</span>
+      </div>
+      {g ? <div className="rp-gol"><b>{p.gc}</b><b>{p.go}</b></div> : <div className="rp-ora">{p.ora || '—'}</div>}
+      <div className="rp-fondo">{p.competizione || ''}{e ? <span className="rp-e">{{ V: 'Vinta', P: 'Pari', S: 'Persa' }[e]}</span> : null}</div>
+    </div>
+  );
+}
+function CartaPartita({ p, noi, titolo }) {
+  if (!p) return <div className="cp vuota"><span className="cp-tit">{titolo}</span><p>Non ancora inserita</p></div>;
+  const g = giocata(p), e = esito(p, noi);
+  const sq = n => <div className={'cp-sq' + (n === noi ? ' noi' : '')}><i className="stemma">{sigla(n)}</i><span>{n}</span></div>;
+  return (
+    <div className="cp">
+      <div className="cp-hd"><span className="cp-tit">{titolo}</span>{e && <span className={'esito e-' + e.toLowerCase()}>{{ V: 'Vittoria', P: 'Pareggio', S: 'Sconfitta' }[e]}</span>}</div>
+      <div className="cp-score">{sq(p.casa)}<div className={'cp-num' + (g ? '' : ' prox')}>{g ? <>{p.gc}<em>–</em>{p.go}</> : (p.ora || 'vs')}</div>{sq(p.ospite)}</div>
+      <div className="cp-data">{[cap(fmtGiorno(p.data)), p.competizione].filter(Boolean).join(' · ')}</div>
+    </div>
+  );
+}
+function SezioneSquadra({ s, partite, articoli }) {
   const oggi = oggiISO();
   const p = partite.filter(x => x.squadraId === s.id);
-  const prossime = p.filter(x => !giocata(x) && x.data >= oggi).sort(perDataAsc).slice(0, 3);
-  const ris = p.filter(giocata).sort(perDataDesc);
-  const risVis = tutti[s.id] ? ris : ris.slice(0, 6);
+  const giocate = p.filter(giocata).sort(perDataDesc);
+  const prossime = p.filter(x => !giocata(x) && x.data >= oggi).sort(perDataAsc);
   const cl = righeClassifica(s.classifica);
-  const tcTutti = s.tuttocampo || [];
-  /* ultima e prossima partita sono già nel riquadro in alto: qui restano classifica, risultati e marcatori */
-  const tc = p.length ? tcTutti : tcTutti.filter(u => !['Partita', 'ProssimaPartita'].includes(tipoTC(u)));
-  const manuale = p.length > 0 || cl.length > 0;
+  const tcU = t => (s.tuttocampo || []).find(u => tipoTC(u) === t);
+  const wRis = !p.length && tcU('Risultati'), wCal = !p.length && tcU('ProssimaPartita'), wCl = !cl.length && tcU('Classifica'), wMarc = !p.length && !cl.length && tcU('Marcatori');
+  const schede = [
+    (giocate.length || wRis) && ['risultati', 'Risultati'],
+    (prossime.length || wCal) && ['calendario', 'Prossime partite'],
+    (cl.length || wCl) && ['classifica', 'Classifica'],
+    wMarc && ['marcatori', 'Marcatori'],
+  ].filter(Boolean);
+  const [vista, setVista] = useState('');
+  const [tutte, setTutte] = useState(false);
+  useEffect(() => { setVista(''); setTutte(false); }, [s.id]);
+  const att = schede.some(x => x[0] === vista) ? vista : (schede[0] || [''])[0];
+  const link = linkSq(s);
+  const widget = (u, h) => <iframe className="tc-w sq-w" src={u} height={h} loading="lazy" scrolling="no" title={(TC_NOME[tipoTC(u)] || 'Dati') + ' ' + s.nome + ' su Tuttocampo'} />;
+  const ultW = !p.length && (tcU('Partita') || tcU('ProssimaPartita'));
   return (
-    <section>
-      <SezHd t={<>{s.nome}{s.categoria && <span className="sq-cat">{s.categoria}</span>}</>} sub={[s.sport, s.campionato].filter(Boolean).join(' · ')} />
-      {(manuale || (!tc.length && !linkSq(s))) && <div className="sq-pag">
+    <section className="sq-sez">
+      <header className="sq-hd">
         <div>
-          {prossime.length > 0 && <><h3>Prossime partite</h3>{prossime.map(x => <Partita key={x.id} p={x} noi={s.nome} />)}<div style={{ height: 18 }} /></>}
-          <h3>Risultati</h3>
-          {ris.length ? risVis.map(x => <Partita key={x.id} p={x} noi={s.nome} />) : <div className="nota">Nessun risultato ancora.</div>}
-          {ris.length > 6 && !tutti[s.id] && <button className="link-txt" style={{ marginTop: 8 }} onClick={() => setTutti({ ...tutti, [s.id]: true })}>Mostra tutti i {ris.length} risultati</button>}
+          <span className="occhiello-sez" style={{ color: coloreCat(sportSq(s)) }}>{[sportSq(s), s.campionato].filter(Boolean).join(' · ')}</span>
+          <h2>{s.nome}{s.categoria && <span className="sq-cat">{s.categoria}</span>}</h2>
         </div>
-        <div>
-          <h3>Classifica</h3>
-          {cl.length ? (
-            <div className="tab-card"><table className="clas"><thead><tr><th>#</th><th>Squadra</th><th className="n">Pt</th><th className="n">G</th></tr></thead>
-              <tbody>{cl.map((r, i) => <tr key={i} className={norm(r[0]) === norm(s.nome) ? 'noi' : ''}><td className="pos">{i + 1}</td><td>{r[0]}</td><td className="n"><b>{r[1] || ''}</b></td><td className="n">{r[2] || ''}</td></tr>)}</tbody>
-            </table></div>) : <div className="nota">{tc.length ? 'Classifica qui sotto, da Tuttocampo.' : 'Classifica non disponibile.'}</div>}
+        {link && <a className="btn btn-s" href={link} target="_blank" rel="noopener">Sito del campionato <IcoFreccia /></a>}
+      </header>
+      {p.length > 0 ? <div className="cp-gr">
+        <CartaPartita p={giocate[0]} noi={s.nome} titolo="Ultima partita" />
+        <CartaPartita p={prossime[0]} noi={s.nome} titolo="Prossima partita" />
+      </div> : ultW ? <div className="cp-gr">{['Partita', 'ProssimaPartita'].map(tcU).filter(Boolean).map(u => <div key={u} className="cp cp-w">{widget(u, 290)}</div>)}</div> : null}
+      {schede.length > 0 ? <>
+        <div className="sq-tabs" role="tablist">{schede.map(([k, l]) => <button key={k} role="tab" aria-selected={att === k} className={att === k ? 'on' : ''} onClick={() => setVista(k)}>{l}</button>)}</div>
+        <div className="sq-panel">
+          {att === 'risultati' && (giocate.length ? <>
+            <div className="rp-lista">{(tutte ? giocate : giocate.slice(0, 6)).map(x => <RigaPartita key={x.id} p={x} noi={s.nome} />)}</div>
+            {giocate.length > 6 && !tutte && <button className="link-txt sq-altre" onClick={() => setTutte(true)}>Tutti i {giocate.length} risultati</button>}
+          </> : widget(wRis, 600))}
+          {att === 'calendario' && (prossime.length ? <div className="rp-lista">{prossime.slice(0, 8).map(x => <RigaPartita key={x.id} p={x} noi={s.nome} />)}</div> : widget(wCal, 350))}
+          {att === 'classifica' && (cl.length ? <TabClassifica righe={cl} noi={s.nome} /> : widget(wCl, 650))}
+          {att === 'marcatori' && widget(wMarc, 600)}
+          {(!p.length && !cl.length && (wRis || wCl || wMarc)) && <p className="tc-nota sq-nota">Dati forniti da Tuttocampo.it</p>}
         </div>
+      </> : <div className="sq-vuoto">{link ? <>Risultati e classifica arriveranno presto. Intanto li trovi sul <a href={link} target="_blank" rel="noopener">{nomeSitoSq(link)}</a>.</> : 'Risultati e classifica arriveranno presto.'}</div>}
+      {articoli.length > 0 && <div className="sq-art">
+        <SezHd t="Notizie" sub={'Su ' + s.nome} />
+        <div className="griglia">{articoli.slice(0, 6).map(a => <Card key={a.id} a={a} />)}</div>
       </div>}
-      {linkSq(s) && <p className="sq-link"><a className="btn" href={linkSq(s)} target="_blank" rel="noopener">Classifica, calendario e marcatori sul {nomeSitoSq(linkSq(s))} <IcoFreccia /></a></p>}
-      {tc.length > 0 && <>
-        <div className="tc-gr">{tc.map(u => <iframe key={u} className="tc-w" src={u} height={TC_ALTEZZA[tipoTC(u)] || 500} loading="lazy" scrolling="no" title={(TC_NOME[tipoTC(u)] || 'Dati') + ' ' + s.nome + ' su Tuttocampo'} />)}</div>
-        <p className="tc-nota">Dati forniti da Tuttocampo.it</p>
-      </>}
     </section>
   );
 }
 
-/* Sezione Sport: banner in cima, schede per sport (#/sport/calcio) e per categoria, tabellini, articoli, risultati e classifiche */
 function PaginaSport({ sport, pubblicati, sportSel }) {
-  const [cat, setCat] = useState('');
-  const [tutti, setTutti] = useState({});
   const [nArt, setNArt] = useState(6);
-  useEffect(() => { setCat(''); setNArt(6); }, [sportSel]);
+  useEffect(() => { setNArt(6); }, [sportSel]);
   const squadre = sport.squadre || [];
   const partite = sport.partite || [];
   const artSport = pubblicati.filter(isArtSport);
-  // gli sport: quelli delle squadre, più quelli che compaiono solo negli articoli
-  const sports = sportDi(squadre);
-  artSport.forEach(a => { const k = sportArt(a, squadre); if (k && !sports.some(x => norm(x) === norm(k))) sports.push(k); });
-  const nome = sportSel ? (sports.find(x => slugSport(x) === sportSel) || '') : '';
-  const sqSport = nome ? squadre.filter(s => norm(sportSq(s)) === norm(nome)) : squadre;
-  const cats = nome ? categorieDi(sqSport) : [];
-  const catOk = cat && cats.some(c => norm(c) === norm(cat)) ? cat : '';
-  const sq = catOk ? sqSport.filter(s => norm(s.categoria) === norm(catOk)) : sqSport;
-  const articoli = artSport.filter(a => artNelFiltro(a, squadre, nome, catOk));
-  const banner = bannerAttivi(sport, nome);
-  const sub = nome ? (catOk ? nome + ' · ' + catOk : nome) + ': risultati, classifiche e notizie' : 'Risultati, calendario, classifiche e notizie delle squadre di Fabbrico';
+  const sel = squadre.find(x => slugSq(x, squadre) === sportSel)
+    || (sportSel && squadre.find(x => slugSport(sportSq(x)) === sportSel))
+    || squadre[0] || null;
+  const nomeSport = sel ? sportSq(sel) : '';
+  const unicaDelloSport = sel && squadre.filter(x => norm(sportSq(x)) === norm(nomeSport)).length === 1;
+  const artSq = sel ? artSport.filter(a => a.squadraId === sel.id || (!a.squadraId && unicaDelloSport && norm(sportArt(a, squadre)) === norm(nomeSport))) : [];
+  const altri = artSport.filter(a => !artSq.includes(a));
+  const banner = bannerAttivi(sport, nomeSport);
   if (!squadre.length && !artSport.length && !banner.length) return <><div className="pag-hd"><h1>Sport</h1></div><div className="vuoto">I risultati delle squadre del paese arriveranno presto.</div></>;
-  // senza filtro le squadre si raggruppano per sport
-  const gruppi = nome || sports.length < 2 ? [[nome, sq]] : sports.map(x => [x, sq.filter(s => norm(sportSq(s)) === norm(x))]).filter(g => g[1].length);
   return (
     <div>
-      <div className="pag-hd"><h1>{nome || 'Sport'}</h1><p>{sub}</p></div>
-      <BannerSport key={nome} banner={banner} />
-      {sports.length > 1 && <nav className="sp-tabs" aria-label="Sport">
-        <a className={'sp-tab' + (!nome ? ' on' : '')} href="#/sport">Tutti</a>
-        {sports.map(x => {
-          const n = squadre.filter(s => norm(sportSq(s)) === norm(x)).length;
-          return <a key={x} className={'sp-tab' + (nome === x ? ' on' : '')} href={'#/sport/' + slugSport(x)} style={{ '--c': coloreCat(x) }}><i />{x}{n > 0 && <small>{n}</small>}</a>;
-        })}
-      </nav>}
-      {cats.length > 1 && <div className="chips sp-cat">
-        <button className={'chip' + (!catOk ? ' on' : '')} onClick={() => setCat('')}>Tutte le categorie</button>
-        {cats.map(c => <button key={c} className={'chip' + (catOk === c ? ' on' : '')} onClick={() => setCat(c)}>{c}</button>)}
-      </div>}
-      {sq.length > 0 && <div className="sport-scroll" style={{ marginBottom: 34 }}>{sq.map(s => <Tabellino key={s.id} s={s} partite={partite} />)}</div>}
-      {articoli.length > 0 && <section className="sez">
-        <SezHd t="Notizie" sub={nome ? 'Gli articoli su ' + (catOk ? nome.toLowerCase() + ' · ' + catOk.toLowerCase() : nome.toLowerCase()) : 'Gli articoli della sezione Sport'} />
-        <div className="griglia">{articoli.slice(0, nArt).map(a => <Card key={a.id} a={a} />)}</div>
-        {articoli.length > nArt && <div className="centro"><button className="btn" onClick={() => setNArt(nArt + 6)}>Mostra altri articoli</button></div>}
+      <div className="pag-hd"><h1>Sport</h1><p>Risultati, calendario, classifiche e notizie delle squadre di Fabbrico</p></div>
+      <BannerSport key={nomeSport} banner={banner} />
+      {squadre.length > 1 && <nav className="sq-scelta" aria-label="Squadre">{squadre.map(x => (
+        <a key={x.id} href={'#/sport/' + slugSq(x, squadre)} className={sel && sel.id === x.id ? 'on' : ''} aria-current={sel && sel.id === x.id ? 'page' : undefined} style={{ '--c': coloreCat(sportSq(x)) }}>
+          <small>{sportSq(x)}{x.categoria ? ' · ' + x.categoria : ''}</small><b>{x.nome}</b>
+        </a>))}</nav>}
+      {sel && <SezioneSquadra key={sel.id} s={sel} partite={partite} articoli={artSq} />}
+      {altri.length > 0 && <section className="sez">
+        <SezHd t={sel ? 'Altre notizie di sport' : 'Notizie'} sub="Dalla sezione Sport" />
+        <div className="griglia">{altri.slice(0, nArt).map(a => <Card key={a.id} a={a} />)}</div>
+        {altri.length > nArt && <div className="centro"><button className="btn" onClick={() => setNArt(nArt + 6)}>Mostra altri articoli</button></div>}
       </section>}
-      {gruppi.map(([g, l]) => (
-        <React.Fragment key={g || 'tutti'}>
-          {g && !nome && <div className="sp-gr-hd" style={{ '--c': coloreCat(g) }}><span>{g}</span><i /><a className="vedi" href={'#/sport/' + slugSport(g)}>Solo {g.toLowerCase()} <IcoFreccia /></a></div>}
-          {l.map(s => <SquadraDettaglio key={s.id} s={s} partite={partite} tutti={tutti} setTutti={setTutti} />)}
-        </React.Fragment>
-      ))}
-      {nome && !sq.length && !articoli.length && <div className="vuoto">Ancora niente per {nome.toLowerCase()}.</div>}
     </div>
   );
 }
@@ -4534,8 +4664,8 @@ function GestioneSport({ ricarica, avvisa, dati }) {
             <datalist id="lp-cat-l">{[...new Set([...categorieDi(sq), ...CAT_SUGG])].map(x => <option key={x} value={x} />)}</datalist></label>
           <label className="campo"><span>Campionato</span><input className="input" value={formSq.campionato} placeholder="Prima categoria girone B" onChange={e => setFormSq({ ...formSq, campionato: e.target.value })} /></label>
           <label className="campo largo"><span>Link a classifica e calendario ufficiali (facoltativo)</span><input className="input" value={formSq.link || ''} placeholder="https://…" onChange={e => setFormSq({ ...formSq, link: e.target.value })} /></label>
-          <label className="campo largo"><span>Classifica: una squadra per riga, nel formato  Squadra ; Punti ; Giocate</span>
-            <textarea className="input" style={{ minHeight: 150, fontFamily: 'monospace', fontSize: 14 }} value={formSq.classifica} placeholder={'Squadra A; 12; 5\nSquadra B; 10; 5'} onChange={e => setFormSq({ ...formSq, classifica: e.target.value })} /></label>
+          <label className="campo largo"><span>Classifica: una squadra per riga, nel formato  Squadra ; Punti ; Giocate ; Vinte ; Pari ; Perse ; Gol fatti ; Gol subiti  (le ultime cinque sono facoltative)</span>
+            <textarea className="input" style={{ minHeight: 150, fontFamily: 'monospace', fontSize: 14 }} value={formSq.classifica} placeholder={'Squadra A; 12; 5; 4; 0; 1; 14; 6\nSquadra B; 10; 5; 3; 1; 1; 9; 7'} onChange={e => setFormSq({ ...formSq, classifica: e.target.value })} /></label>
         </div>
         <div className="campi" style={{ marginTop: 12 }}>
           <label className="campo largo"><span>Widget Tuttocampo (facoltativo): incolla qui il codice dei widget, anche più di uno</span>
