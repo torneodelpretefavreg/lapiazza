@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.1">
+<meta name="lp-versione" content="2026-12-17.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2121,7 +2121,7 @@ function Header({ r, loggato, onCerca = () => {}, nuovi = 0, layout = {}, numeri
     const f = e => { if (e.key === 'Escape') setMenu(false); };
     window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
   }, [menu]);
-  const n = numeri ? ordinaNumeri(numeri.numeri)[0] : null;
+  const n = numeroAttuale(numeri);
   const periodicita = (layout.testata || {}).periodicita || 'Bimestrale';
   const pallino = k => k === 'archivio' && nuovi > 0 && <i className="pallino" aria-label={nuovi + ' articoli nuovi'}>{nuovi > 9 ? '9+' : nuovi}</i>;
   const voce = (k, l, cls) => <a key={k} href={'#/' + k} className={(cls || '') + (att === k ? ' on' : '')} aria-current={att === k ? 'page' : undefined}>{l}{pallino(k)}</a>;
@@ -2147,7 +2147,7 @@ function Header({ r, loggato, onCerca = () => {}, nuovi = 0, layout = {}, numeri
       {n ? <a className="t-orecchio dx" href={n.pdf ? '#/sfoglia/' + n.id : '#/numeri'}>
         <span><small>Il cartaceo</small><b>Nr. {n.nr}{n.mese ? ' · ' + n.mese : ''}</b>{n.pdf ? 'Sfoglia il giornale →' : 'Archivio dei numeri →'}</span>
         <Copertina n={n} />
-      </a> : <span className="t-orecchio dx"><span><small>Il cartaceo</small><b>{periodicita}</b>su carta e online</span></span>}
+      </a> : <a className="t-orecchio dx" href="#/numeri"><span><small>Il cartaceo</small><b>{periodicita}</b>Archivio dei numeri →</span></a>}
       <button className="t-cerca-tel" onClick={onCerca} aria-label="Cerca negli articoli"><IcoCerca /></button>
     </div></header>
     <nav className={'t-nav' + (fisso ? ' fisso' : '')} aria-label="Sezioni"><div className="wrap">
@@ -2427,13 +2427,13 @@ function useNumeriProLoco() {
   return pl;
 }
 /* i numeri caricati in redazione hanno la precedenza; quelli della Pro Loco completano l'elenco */
-function unisciNumeri(propri, pl) {
+function unisciNumeri(propri, pl, conUltimo) {
   const per = new Map();
   for (const x of (pl && pl.arretrati) || []) per.set(String(x.n), {
     id: 'pl-' + x.n, nr: String(x.n), mese: '', copertina: x.copertina ? PROLOCO.file + x.copertina : '',
     pdfEsterno: PROLOCO.pdf + encodeURIComponent(x.file), mb: x.mb, fonte: 'archivio',
   });
-  if (pl && pl.ultimo) per.set(pl.ultimo.nr, { ...(per.get(pl.ultimo.nr) || { id: 'pl-' + pl.ultimo.nr }), ...pl.ultimo });
+  if (conUltimo && pl && pl.ultimo) per.set(pl.ultimo.nr, { ...(per.get(pl.ultimo.nr) || { id: 'pl-' + pl.ultimo.nr }), ...pl.ultimo });
   for (const n of propri || []) {
     const k = String(n.nr || '').trim(); if (!k) continue;
     const pieno = Object.fromEntries(Object.entries(n).filter(([, v]) => v !== '' && v != null));
@@ -2441,6 +2441,8 @@ function unisciNumeri(propri, pl) {
   }
   return ordinaNumeri([...per.values()]);
 }
+/* il numero da presentare come "ultimo": mai uno dell'archivio storico (sono numeri vecchi) */
+const numeroAttuale = numeri => ordinaNumeri(numeri && numeri.numeri).find(n => n.fonte !== 'archivio') || null;
 const mbTesto = mb => { mb = +mb || 0; return mb ? (mb < 0.1 ? 'meno di 0,1 MB' : String(mb).replace('.', ',') + ' MB') : ''; };
 /* dove porta un numero: sfogliatore interno, PDF dell'archivio o pagina dei numeri */
 function linkNumero(n) {
@@ -2455,7 +2457,7 @@ function Copertina({ n }) {
 }
 
 function BloccoNumero({ numeri, periodicita }) {
-  const n = ordinaNumeri(numeri.numeri)[0];
+  const n = numeroAttuale(numeri);
   if (!n) return null;
   return (
     <section className="cartaceo">
@@ -3122,7 +3124,7 @@ function PaginaAgenda({ agenda }) {
 
 function PaginaNumeri({ numeri }) {
   const l = ordinaNumeri(numeri.numeri);
-  const [primo, ...resto] = l;
+  const primo = numeroAttuale(numeri), resto = l.filter(n => n !== primo);
   const voce = n => {
     const lk = linkNumero(n), giu = !n.pdf && n.pdfEsterno;
     const sotto = [n.mese, n.pdf ? 'Sfoglia online' : giu ? 'PDF' + (n.mb ? ' · ' + mbTesto(n.mb) : '') : 'PDF in arrivo'].filter(Boolean).join(' · ');
@@ -3133,7 +3135,7 @@ function PaginaNumeri({ numeri }) {
     <div>
       <div className="pag-hd"><h1>Il cartaceo</h1><p>L'ultimo numero de La Piazza e l'archivio dei numeri dal 2014</p></div>
       {!l.length ? <div className="vuoto">Carico l'archivio dei numeri…</div> : <>
-        <section className="num-ultimo">
+        {primo && <section className="num-ultimo">
           <Copertina n={primo} />
           <div>
             <span className="occhiello-sez">L'ultimo numero</span>
@@ -3145,7 +3147,7 @@ function PaginaNumeri({ numeri }) {
               <a className="btn" href={PROLOCO.sito + 'la-piazza.html'} target="_blank" rel="noopener">La Piazza sul sito della Pro Loco</a>
             </div>
           </div>
-        </section>
+        </section>}
         {resto.length > 0 && <section className="sez">
           <SezHd t="I numeri arretrati" sub="Dall'archivio storico della Pro Loco" link={PROLOCO.arretrati} label="Sul sito Pro Loco" />
           <p className="num-intro">Dal 2014 La Piazza è stata pubblicata dall'Istituto Marani; i numeri raccolti nell'archivio storico della Pro Loco si possono leggere e scaricare in PDF.</p>
@@ -4666,6 +4668,7 @@ function GestioneFoto({ dati, ricarica, avvisa }) {
 function GestioneNumeri({ dati, ricarica, avvisa }) {
   const [N, setN] = useState(() => clone(dati.numeri));
   const [form, setForm] = useState(null);
+  const pl = useNumeriProLoco();
   useEffect(() => { Store.meta('numeri').then(setN).catch(() => {}); }, []);
   const agg = async (fn, msg) => {
     try { const nx = await Store.aggiornaMeta('numeri', fn); setN(nx); ricarica(); if (msg) avvisa(msg); return true; }
@@ -4675,7 +4678,7 @@ function GestioneNumeri({ dati, ricarica, avvisa }) {
   const salva = async () => {
     if (!String(form.nr).trim()) { avvisa('Serve il numero', true); return; }
     const v = { ...form, nr: String(form.nr).trim() };
-    const ok = await agg(n => { const x = [...(n.numeri || [])]; const i = x.findIndex(y => y.id === v.id); if (i >= 0) x[i] = v; else x.push(v); return { numeri: x }; }, 'Numero salvato');
+    const ok = await agg(n => { const x = [...(n.numeri || [])]; const i = x.findIndex(y => y.id === v.id); if (i >= 0) x[i] = v; else x.push(v); return { ...n, numeri: x }; }, 'Numero salvato');
     if (ok) setForm(null);
   };
   if (form) return (
@@ -4692,13 +4695,19 @@ function GestioneNumeri({ dati, ricarica, avvisa }) {
   return <>
     <div className="testa-adm"><h2 className="h-adm">Numeri cartacei</h2>
       <button className="btn btn-p" onClick={() => setForm({ id: uid(), nr: prossimo, mese: '', pdf: '', copertina: '' })}>+ Nuovo numero</button></div>
+    <div className="pannello">
+      <label className="st-check"><input type="checkbox" checked={!!N.mostraUltimoPL}
+        onChange={e => { const v = e.target.checked; agg(x => ({ ...x, mostraUltimoPL: v }), v ? 'Ultimo numero della Pro Loco pubblicato sul giornale' : 'Ultimo numero della Pro Loco nascosto'); }} />
+        <span>Mostra sul giornale l'ultimo numero indicato sul sito della Pro Loco{pl.ultimo ? <> (ora: <b>Nr. {pl.ultimo.nr}{pl.ultimo.mese ? ' · ' + pl.ultimo.mese : ''}</b>)</> : ''}</span></label>
+      <p className="nota" style={{ margin: '8px 0 0' }}>I numeri arretrati dell'archivio storico della Pro Loco si vedono sempre nella pagina «Il cartaceo». Un numero caricato qui sotto con lo stesso numero ha la precedenza.</p>
+    </div>
     {!l.length ? <div className="vuoto">Nessun numero caricato.</div> :
       <div className="pannello" style={{ padding: '0 16px' }}>{l.map(n => (
         <div className="riga-adm" key={n.id}>
           {n.copertina ? <img src={imgUrl(n.copertina, 200)} alt="" style={{ height: 64, width: 46 }} /> : <div className="ph" style={{ height: 64, width: 46 }} />}
           <div className="t"><b>Nr. {n.nr}</b><span className="nota">{n.mese}{n.pdf ? ' · PDF presente' : ' · senza PDF'}</span></div>
           <div className="azioni"><button className="btn btn-s" onClick={() => setForm({ copertina: '', pdf: '', mese: '', ...clone(n) })}>Modifica</button>
-            <button className="btn btn-s btn-d" onClick={() => { if (confirm(`Eliminare il nr. ${n.nr}?`)) agg(x => ({ numeri: (x.numeri || []).filter(y => y.id !== n.id) }), 'Numero eliminato'); }}>Elimina</button></div>
+            <button className="btn btn-s btn-d" onClick={() => { if (confirm(`Eliminare il nr. ${n.nr}?`)) agg(x => ({ ...x, numeri: (x.numeri || []).filter(y => y.id !== n.id) }), 'Numero eliminato'); }}>Elimina</button></div>
         </div>))}</div>}
   </>;
 }
@@ -4843,7 +4852,7 @@ function App() {
   useEffect(() => { if (!inRedazione) Stat.pagina(r); }, [rottaStat]);
   useEffect(() => Auth.osserva(u => setLoggato(!!u)), [inRedazione]);
   const numeriPL = useNumeriProLoco();
-  const datiV = useMemo(() => dati && { ...dati, numeri: { ...(dati.numeri || {}), numeri: unisciNumeri((dati.numeri || {}).numeri, numeriPL) } }, [dati, numeriPL]);
+  const datiV = useMemo(() => dati && { ...dati, numeri: { ...(dati.numeri || {}), numeri: unisciNumeri((dati.numeri || {}).numeri, numeriPL, !!(dati.numeri || {}).mostraUltimoPL) } }, [dati, numeriPL]);
   const pubblicati = useMemo(() => {
     if (!dati) return [];
     const ora = Date.now();
