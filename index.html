@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.12">
+<meta name="lp-versione" content="2026-12-17.13">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3330,7 +3330,7 @@ function SezioneSquadra({ s, partite, articoli }) {
           <span className="occhiello-sez" style={{ color: coloreCat(sportSq(s)) }}>{[sportSq(s), s.campionato].filter(Boolean).join(' · ')}</span>
           <h2>{s.nome}{s.categoria && <span className="sq-cat">{s.categoria}</span>}</h2>
         </div>
-        {link && <a className="btn btn-s" href={link} target="_blank" rel="noopener">{usaSitoTdp(s) ? 'Sito della squadra' : /centrosportivoitaliano|csi/i.test(link) ? 'Sito del campionato' : 'Sito ufficiale'} <IcoFreccia /></a>}
+        {link && <a className="btn btn-s" href={link} target="_blank" rel="noopener">{/centrosportivoitaliano|csi/i.test(link) ? 'Sito del campionato' : 'Sito della squadra'} <IcoFreccia /></a>}
       </header>
       {p.length > 0 ? <div className="cp-gr">
         <CartaPartita p={giocate[0]} noi={s.nome} titolo="Ultima partita" />
