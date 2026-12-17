@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.4">
+<meta name="lp-versione" content="2026-12-17.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2859,7 +2859,9 @@ function SquadraDettaglio({ s, partite, tutti, setTutti }) {
   const ris = p.filter(giocata).sort(perDataDesc);
   const risVis = tutti[s.id] ? ris : ris.slice(0, 6);
   const cl = righeClassifica(s.classifica);
-  const tc = s.tuttocampo || [];
+  const tcTutti = s.tuttocampo || [];
+  /* ultima e prossima partita sono già nel riquadro in alto: qui restano classifica, risultati e marcatori */
+  const tc = p.length ? tcTutti : tcTutti.filter(u => !['Partita', 'ProssimaPartita'].includes(tipoTC(u)));
   const manuale = p.length > 0 || cl.length > 0;
   return (
     <section>
