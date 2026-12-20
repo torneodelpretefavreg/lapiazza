@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-17.23">
+<meta name="lp-versione" content="2026-12-20.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1065,6 +1065,22 @@ a.t-orecchio:hover b{color:var(--bordeaux)}
 .sq-altre{margin-top:12px}
 .sq-vuoto{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:22px;color:var(--ink-2);text-align:center}
 .sq-art{margin-top:44px}
+.sq-ult{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bordeaux);border-radius:18px;padding:18px 26px 18px 18px;margin:0 0 26px;color:var(--ink)}
+.sq-ult.senza-img{grid-template-columns:1fr;padding:22px 26px}
+.sq-ult-foto{border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:var(--bg-2)}
+.sq-ult-foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.sq-ult:hover .sq-ult-foto img{transform:scale(1.03)}
+.sq-ult-c{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sq-ult-tag{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:var(--bordeaux);color:#fff;font-family:var(--font-t);font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:5px 12px 5px 10px;border-radius:999px}
+.sq-ult-tag i{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulsa-b 1.6s infinite}
+@keyframes pulsa-b{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{box-shadow:0 0 0 7px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+@media(prefers-reduced-motion:reduce){.sq-ult-tag i{animation:none}}
+.sq-ult h3{font-family:var(--serif);font-weight:700;font-size:clamp(22px,2.4vw,30px);line-height:1.15;margin:0;transition:color .15s}
+.sq-ult:hover h3{color:var(--bordeaux)}
+.sq-ult p{margin:0;color:var(--ink-2);font-size:16px;line-height:1.5}
+.sq-ult .meta{font-size:13px;color:var(--muted)}
+.sq-ult:hover .leggi{gap:12px}
+@media(max-width:640px){.sq-ult{grid-template-columns:1fr;gap:14px;padding:12px 12px 16px}.sq-ult-c{padding:0 4px}.sq-ult p{font-size:15px}}
 .rp-lista{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .rp{display:grid;grid-template-columns:58px minmax(0,1fr) auto;grid-template-areas:"d s g" "d f f";column-gap:16px;row-gap:4px;align-items:center;padding:14px 18px;border-top:1px solid var(--line);position:relative}
 .rp:first-child{border-top:0}
@@ -3629,6 +3645,10 @@ function SezioneSquadra({ s, partite, articoli }) {
   const link = linkSq(s);
   const widget = (u, h) => <iframe className="tc-w sq-w" src={u} height={h} loading="lazy" scrolling="no" title={(TC_NOME[tipoTC(u)] || 'Dati') + ' ' + s.nome + ' su Tuttocampo'} />;
   const ultW = !p.length && (tcU('Partita') || tcU('ProssimaPartita'));
+  // l'articolo più recente (ultimi 10 giorni) va in cima come "Ultim'ora", sopra i risultati
+  const artOrd = [...articoli].sort((x, y) => (y.data || 0) - (x.data || 0));
+  const ult = artOrd[0] && Date.now() - (artOrd[0].data || 0) < 10 * 864e5 ? artOrd[0] : null;
+  const altriArt = ult ? artOrd.slice(1) : artOrd;
   return (
     <section className="sq-sez">
       <header className="sq-hd">
@@ -3638,6 +3658,16 @@ function SezioneSquadra({ s, partite, articoli }) {
         </div>
         {link && <a className="btn btn-s" href={link} target="_blank" rel="noopener">{/centrosportivoitaliano|csi/i.test(link) ? 'Sito del campionato' : 'Sito della squadra'} <IcoFreccia /></a>}
       </header>
+      {ult && <a className={'sq-ult' + (ult.immagine ? '' : ' senza-img')} href={'#/articolo/' + ult.id}>
+        {ult.immagine && <div className="sq-ult-foto"><img src={imgUrl(ult.immagine, 900)} style={posFoto(ult.immagine)} alt="" /></div>}
+        <div className="sq-ult-c">
+          <span className="sq-ult-tag"><i />Ultim'ora</span>
+          <h3>{ult.titolo}</h3>
+          {(ult.occhiello || ult.sommario) && <p>{ult.occhiello || riassunto(ult.sommario, 200)}</p>}
+          <div className="meta">{metaArticolo(ult)}</div>
+          <span className="leggi">Leggi l'articolo <IcoFreccia /></span>
+        </div>
+      </a>}
       {p.length > 0 ? <div className="cp-gr">
         <CartaPartita p={giocate[0]} noi={s.nome} titolo="Ultima partita" />
         <CartaPartita p={prossime[0]} noi={s.nome} titolo="Prossima partita" />
@@ -3659,9 +3689,9 @@ function SezioneSquadra({ s, partite, articoli }) {
           {s.fonteAuto && <p className="tc-nota sq-nota">Dati aggiornati dal sito del {s.nome}</p>}
         </div>
       </> : <div className="sq-vuoto">{link ? <>Risultati e classifica arriveranno presto. Intanto li trovi sul <a href={link} target="_blank" rel="noopener">{nomeSitoSq(link)}</a>.</> : 'Risultati e classifica arriveranno presto.'}</div>}
-      {articoli.length > 0 && <div className="sq-art">
-        <SezHd t="Notizie" sub={'Su ' + s.nome} />
-        <div className="griglia">{articoli.slice(0, 6).map(a => <Card key={a.id} a={a} />)}</div>
+      {altriArt.length > 0 && <div className="sq-art">
+        <SezHd t={ult ? 'Altre notizie' : 'Notizie'} sub={'Su ' + s.nome} />
+        <div className="griglia">{altriArt.slice(0, 6).map(a => <Card key={a.id} a={a} />)}</div>
       </div>}
     </section>
   );
