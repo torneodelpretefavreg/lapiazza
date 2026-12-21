@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-21.11">
+<meta name="lp-versione" content="2026-12-21.12">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1537,12 +1537,23 @@ function mdBlocco(b) {
     return '<p>' + righe.map(inline).join('<br>') + '</p>';
   }
 }
-// il capolettera grande solo se il primo paragrafo è un paragrafo vero (non un saluto breve tipo "Cari fabbricesi,", un titoletto o un elenco)
+// capolettera sempre, tranne quando l'articolo comincia con un titoletto, una citazione o un elenco
+const BLOCCO_SPECIALE = /^(## |> |[-•] |\d+[.)] )/;
+const senzaAll = b => String(b || '').replace(/^\{[sdcg]\}[ \t]*/, '');
 function capolettera(t) {
   const primo = String(t || '').replace(/\r/g, '').trim().split(/\n\s*\n/)[0] || '';
-  const b = primo.replace(/^\{[sdcg]\}[ \t]*/, '');
-  if (/^(## |> |[-•] |\d+[.)] )/.test(b)) return false;
-  return testoPiano(b.split('\n')[0]).length >= 60;
+  return !BLOCCO_SPECIALE.test(senzaAll(primo));
+}
+// un saluto breve in apertura ("Cari fabbricesi,") si attacca al paragrafo dopo, così il capolettera non lascia un buco
+function conSaluto(t) {
+  const bl = String(t || '').replace(/\r/g, '').trim().split(/\n\s*\n/);
+  if (bl.length > 1) {
+    const a = senzaAll(bl[0]), b = senzaAll(bl[1]);
+    if (!BLOCCO_SPECIALE.test(a) && !BLOCCO_SPECIALE.test(b) && !a.includes('\n') && testoPiano(a).length < 60 && senzaAll(bl[1]) === bl[1]) {
+      bl.splice(0, 2, bl[0] + '\n' + bl[1]);
+    }
+  }
+  return bl.join('\n\n');
 }
 function testoPiano(t) { return String(t || '').replace(/^\{[sdcg]\}[ \t]*/gm, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^\s*(-|\d+[.)])\s/gm, '').replace(/[#>*_~]/g, '').replace(/\s+/g, ' ').trim(); }
 function riassunto(t, n = 220) { const s = testoPiano(t); return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s; }
@@ -3597,7 +3608,7 @@ function VistaArticolo({ a, social, fineRef, onCondividi = () => {}, piace = nul
         </div>
       </div>
       {a.immagine && <figure><img src={imgUrl(a.immagine, 1400)} style={posFoto(a.immagine)} alt={a.didascalia || ''} />{a.didascalia && <figcaption>{a.didascalia}</figcaption>}</figure>}
-      <div className={'corpo ' + TAGLIE[taglia] + (capolettera(a.testo) ? '' : ' senza-cap')} dangerouslySetInnerHTML={{ __html: md(a.testo) }} />
+      <div className={'corpo ' + TAGLIE[taglia] + (capolettera(a.testo) ? '' : ' senza-cap')} dangerouslySetInnerHTML={{ __html: md(conSaluto(a.testo)) }} />
       {fineRef && <div ref={fineRef} className="art-fine" aria-hidden="true" />}
       {gal.length > 0 && <div style={{ marginTop: 34 }}>
         <SezHd t="Fotografie" sub={gal.length + ' foto'} />
