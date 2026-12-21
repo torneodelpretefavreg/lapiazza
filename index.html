@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-21.10">
+<meta name="lp-versione" content="2026-12-21.11">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -539,6 +539,7 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.55}
 .rt-area{min-height:380px;padding:18px 20px;outline:0;position:relative;font-size:17.5px!important;line-height:1.7!important;overflow-wrap:anywhere}
 .rt-area>:first-child{margin-top:0}
 .rt-area.corpo>p:first-child::first-letter{all:unset}
+.corpo.senza-cap>p:first-child::first-letter{all:unset}
 .rt-area>:last-child{margin-bottom:0}
 .rt-area.vuoto::before{content:attr(data-ph);position:absolute;left:20px;right:20px;top:18px;color:var(--muted);pointer-events:none}
 .rt-piede{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
@@ -1535,6 +1536,13 @@ function mdBlocco(b) {
     if (righe.every(l => /^\d+[.)]\s/.test(l))) return '<ol>' + righe.map(l => '<li>' + inline(l.replace(/^\d+[.)]\s/, '')) + '</li>').join('') + '</ol>';
     return '<p>' + righe.map(inline).join('<br>') + '</p>';
   }
+}
+// il capolettera grande solo se il primo paragrafo è un paragrafo vero (non un saluto breve tipo "Cari fabbricesi,", un titoletto o un elenco)
+function capolettera(t) {
+  const primo = String(t || '').replace(/\r/g, '').trim().split(/\n\s*\n/)[0] || '';
+  const b = primo.replace(/^\{[sdcg]\}[ \t]*/, '');
+  if (/^(## |> |[-•] |\d+[.)] )/.test(b)) return false;
+  return testoPiano(b.split('\n')[0]).length >= 60;
 }
 function testoPiano(t) { return String(t || '').replace(/^\{[sdcg]\}[ \t]*/gm, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^\s*(-|\d+[.)])\s/gm, '').replace(/[#>*_~]/g, '').replace(/\s+/g, ' ').trim(); }
 function riassunto(t, n = 220) { const s = testoPiano(t); return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s; }
@@ -3589,7 +3597,7 @@ function VistaArticolo({ a, social, fineRef, onCondividi = () => {}, piace = nul
         </div>
       </div>
       {a.immagine && <figure><img src={imgUrl(a.immagine, 1400)} style={posFoto(a.immagine)} alt={a.didascalia || ''} />{a.didascalia && <figcaption>{a.didascalia}</figcaption>}</figure>}
-      <div className={'corpo ' + TAGLIE[taglia]} dangerouslySetInnerHTML={{ __html: md(a.testo) }} />
+      <div className={'corpo ' + TAGLIE[taglia] + (capolettera(a.testo) ? '' : ' senza-cap')} dangerouslySetInnerHTML={{ __html: md(a.testo) }} />
       {fineRef && <div ref={fineRef} className="art-fine" aria-hidden="true" />}
       {gal.length > 0 && <div style={{ marginTop: 34 }}>
         <SezHd t="Fotografie" sub={gal.length + ' foto'} />
