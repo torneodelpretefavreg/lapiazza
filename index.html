@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-21.5">
+<meta name="lp-versione" content="2026-12-21.7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -192,6 +192,7 @@ table.clas tr:last-child td{border-bottom:0}
 table.clas .n{text-align:right;font-variant-numeric:tabular-nums}
 table.clas .pos{width:34px;color:var(--muted);font-weight:700}
 table.clas tr.noi td{background:var(--bordeaux-ch);color:var(--bordeaux);font-weight:700}
+.chips,.sp-tabs,.sq-scelta,.sq-tabs,.fe-par,.fe-filtri,.adm-tabs .in,.bn-scroll,.sport-scroll,.tk-vis{overscroll-behavior-x:contain}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:20px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{white-space:nowrap;border:1px solid var(--line);color:var(--ink-2);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;background:var(--card);cursor:pointer}
@@ -764,8 +765,9 @@ a.tk-voce:hover .tk-txt{text-decoration:underline;text-underline-offset:3px}
   .ed-head{top:0}
   .rt-testa{top:0}
   .rt-barra{border-radius:0;gap:2px;padding:5px}
-  .rt-b{min-width:38px;padding:0 8px}
-  .rt-sep{margin:0 2px}
+  .rt-b{min-width:34px;padding:0 6px}
+  .rt-b .ser{font-size:17px}
+  .rt-sep{display:none}
   .rt-area{padding:14px 14px;min-height:300px}
   .rt-area.vuoto::before{left:14px;top:14px}
   .input,.sel,textarea.input,.thumb .input{font-size:16px!important}
@@ -1372,11 +1374,12 @@ a.og-link:hover .og-big{color:var(--bordeaux)}
   .t-menu{background:var(--bordeaux);color:#fff}
   .t-nav{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg);border-top:0;border-bottom:1px solid var(--line)}
   .t-nav>.wrap{padding:0;min-height:0}
-  .t-voci{justify-content:flex-start;padding:0 8px}
-  .t-voci a{font-size:12px;padding:13px 10px}
-  .t-voci a::after{left:10px;right:10px}
+  /* telefono: le sezioni stanno tutte in vista, su due righe, senza scorrere di lato (prima "fluttuavano" trascinandole) */
+  .t-voci{flex-wrap:wrap;justify-content:center;overflow:visible;padding:3px 8px 4px;gap:0 2px}
+  .t-voci a{font-size:11.5px;letter-spacing:.07em;padding:9px 8px}
+  .t-voci a::after{left:8px;right:8px;bottom:2px;height:2.5px}
   .t-nav.fisso .t-nav-logo,.t-nav.fisso .t-nav-cerca{display:none}
-  .t-nav.fisso .t-voci{justify-content:flex-start}
+  .t-nav.fisso .t-voci{justify-content:center}
   .apertura{grid-template-columns:minmax(0,1fr);gap:20px;padding-bottom:30px;margin-bottom:34px}
   .prima,.prima.sola>.pezzo.grande{grid-template-columns:minmax(0,1fr)}
   .prima>.pezzo.grande{padding:0 0 22px;border-right:0;border-bottom:1px solid var(--line)}
@@ -5074,6 +5077,7 @@ const RT_ICO = {
   cit: <path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6" />,
   link: <><path d="M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.6 1.6" /><path d="M14 10.5a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.6-1.6" /></>,
   pulisci: <><path d="M5 6h11M10.5 6 8 18" /><path d="m14 14 6 6M20 14l-6 6" /></>,
+  acapo: <path d="M19 5v6a4 4 0 0 1-4 4H6m4-4-4 4 4 4" />,
   s: <path d="M4 6h16M4 10h10M4 14h16M4 18h10" />,
   c: <path d="M4 6h16M7 10h10M4 14h16M7 18h10" />,
   d: <path d="M4 6h16M10 10h10M4 14h16M10 18h10" />,
@@ -5143,6 +5147,13 @@ function EditorTesto({ valore, onChange, placeholder }) {
     document.execCommand(c, false, v);
     emetti(); aggiorna();
   };
+  // a capo "stretto": nuova riga nello stesso paragrafo, senza lo spazio tra i paragrafi (come Maiusc+Invio)
+  const aCapo = () => {
+    ripristina();
+    let ok = false; try { ok = document.execCommand('insertLineBreak'); } catch (e) {}
+    if (!ok) document.execCommand('insertHTML', false, '<br>');
+    emetti(); aggiorna();
+  };
   const formato = t => cmd('formatBlock', st.bl === t ? '<p>' : t === 'h' ? '<h2>' : '<blockquote>');
   const pulisciFormato = () => { cmd('removeFormat'); cmd('unlink'); if (st.ul) cmd('insertUnorderedList'); if (st.ol) cmd('insertOrderedList'); cmd('formatBlock', '<p>'); };
   const apriLink = () => {
@@ -5200,6 +5211,7 @@ function EditorTesto({ valore, onChange, placeholder }) {
         <B t="Citazione" on={st.bl === 'q'} onClick={() => formato('q')}><RtIco k="cit" /></B>
         <span className="rt-menu" ref={btnAll}><B t="Allineamento del testo" on={allApri} onClick={apriAll}><RtIco k={st.al || 's'} /><span className="rt-giu" aria-hidden="true">▾</span></B></span>
         <B t={st.a ? 'Togli il link' : 'Link'} on={st.a} onClick={apriLink}><RtIco k="link" /></B>
+        <B t="A capo senza spazio (riga attaccata a quella sopra, es. per la firma)" onClick={aCapo}><RtIco k="acapo" /></B>
         <span className="rt-sep" />
         <B t="Togli la formattazione" onClick={pulisciFormato}><RtIco k="pulisci" /></B>
       </div>
@@ -5220,7 +5232,7 @@ function EditorTesto({ valore, onChange, placeholder }) {
           data-ph={placeholder} spellCheck lang="it" onInput={emetti} onBlur={emetti} onPaste={incolla} onKeyDown={tasti} onKeyUp={aggiorna} onMouseUp={aggiorna}
           onFocus={() => { try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {} }} />}
       <div className="rt-piede">
-        <span>{parole ? parole + ' parole · circa ' + Math.max(1, Math.round(parole / 200)) + ' min di lettura' : 'Invio = nuovo paragrafo · puoi incollare il testo dalle Note o da Word'}</span>
+        <span>{parole ? parole + ' parole · circa ' + Math.max(1, Math.round(parole / 200)) + ' min di lettura' : 'Invio = nuovo paragrafo · ↵ = a capo senza spazio · puoi incollare dalle Note o da Word'}</span>
         <button type="button" onClick={() => { setSemplice(!semplice); setLink(null); }}>{semplice ? 'Torna all\'editor normale' : 'Scrivi in testo semplice'}</button>
       </div>
     </div>
