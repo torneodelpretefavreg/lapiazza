@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-21.7">
+<meta name="lp-versione" content="2026-12-21.8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1374,12 +1374,12 @@ a.og-link:hover .og-big{color:var(--bordeaux)}
   .t-menu{background:var(--bordeaux);color:#fff}
   .t-nav{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg);border-top:0;border-bottom:1px solid var(--line)}
   .t-nav>.wrap{padding:0;min-height:0}
-  /* telefono: le sezioni stanno tutte in vista, su due righe, senza scorrere di lato (prima "fluttuavano" trascinandole) */
-  .t-voci{flex-wrap:wrap;justify-content:center;overflow:visible;padding:3px 8px 4px;gap:0 2px}
-  .t-voci a{font-size:11.5px;letter-spacing:.07em;padding:9px 8px}
-  .t-voci a::after{left:8px;right:8px;bottom:2px;height:2.5px}
+  /* telefono: una riga che scorre di lato ma resta "ferma": niente effetto elastico ai bordi né movimenti in diagonale */
+  .t-voci{justify-content:flex-start;padding:0 8px;overscroll-behavior-x:none;touch-action:pan-x;scroll-snap-type:x proximity;-webkit-overflow-scrolling:auto}
+  .t-voci a{font-size:12px;padding:13px 10px;scroll-snap-align:start}
+  .t-voci a::after{left:10px;right:10px}
   .t-nav.fisso .t-nav-logo,.t-nav.fisso .t-nav-cerca{display:none}
-  .t-nav.fisso .t-voci{justify-content:center}
+  .t-nav.fisso .t-voci{justify-content:flex-start}
   .apertura{grid-template-columns:minmax(0,1fr);gap:20px;padding-bottom:30px;margin-bottom:34px}
   .prima,.prima.sola>.pezzo.grande{grid-template-columns:minmax(0,1fr)}
   .prima>.pezzo.grande{padding:0 0 22px;border-right:0;border-bottom:1px solid var(--line)}
