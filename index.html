@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-21.8">
+<meta name="lp-versione" content="2026-12-21.9">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -192,6 +192,17 @@ table.clas tr:last-child td{border-bottom:0}
 table.clas .n{text-align:right;font-variant-numeric:tabular-nums}
 table.clas .pos{width:34px;color:var(--muted);font-weight:700}
 table.clas tr.noi td{background:var(--bordeaux-ch);color:var(--bordeaux);font-weight:700}
+.seguici{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;background:var(--scuro);color:#fff;border-radius:22px;padding:26px 32px;margin:0 0 48px}
+.seguici-t{min-width:0;flex:1 1 300px}
+.seguici-k{font-family:var(--font-t);font-weight:700;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ocra)}
+.seguici h3{font-family:var(--serif);font-weight:700;font-size:clamp(22px,2.4vw,29px);line-height:1.15;margin:6px 0 6px;color:#fff}
+.seguici p{margin:0;color:#E9DFD6;font-size:15.5px}
+.seguici-bt{display:flex;gap:10px;flex-wrap:wrap}
+.seguici-bt a{display:inline-flex;align-items:center;gap:11px;padding:11px 20px 11px 15px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:15px;line-height:1.15;transition:background .15s,color .15s}
+.seguici-bt a:hover{background:#fff;color:var(--scuro)}
+.seguici-bt svg{width:22px;height:22px;flex:none}
+.seguici-bt small{display:block;font-size:12px;font-weight:500;opacity:.75}
+@media(max-width:640px){.seguici{padding:22px 20px;border-radius:20px;margin-bottom:36px}.seguici-bt{width:100%}.seguici-bt a{flex:1 1 140px;justify-content:center}}
 .chips,.sp-tabs,.sq-scelta,.sq-tabs,.fe-par,.fe-filtri,.adm-tabs .in,.bn-scroll,.sport-scroll,.tk-vis{overscroll-behavior-x:contain}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:20px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -1653,7 +1664,7 @@ const META_DEFAULT = {
 };
 const TIPI_BLOCCO = {
   apertura: 'Articolo d\'apertura', riga: 'Riga di articoli scelti', ultimi: 'Ultimi articoli (automatico)',
-  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Scrivi con noi (invito a collaborare)', sponsor: 'Sponsor del giornale', banner: 'Banner sotto il menu (si gestiscono in Sport → Banner)', oggi: 'Fabbrico oggi: meteo, cinema, sport, agenda', archivio: 'Com\'eravamo: la foto storica del giorno', avviso: 'Avviso / banner'
+  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Scrivi con noi (invito a collaborare)', social: 'Seguici sui social', sponsor: 'Sponsor del giornale', banner: 'Banner sotto il menu (si gestiscono in Sport → Banner)', oggi: 'Fabbrico oggi: meteo, cinema, sport, agenda', archivio: 'Com\'eravamo: la foto storica del giorno', avviso: 'Avviso / banner'
 };
 function voceIndice(a) {
   return {
@@ -2070,6 +2081,17 @@ function conOggi(l) {
   return { ...l, blocchi: bl, oggiV1: true };
 }
 /* «Com'eravamo» in fondo alla prima pagina, prima degli sponsor; aggiunto una volta sola */
+// blocco "Seguici sui social" in prima pagina, subito dopo gli ultimi articoli
+function conSocial(l) {
+  if (!l || l.socialV1) return l;
+  const bl = [...(l.blocchi || [])];
+  if (bl.length && !bl.some(b => b.tipo === 'social')) {
+    let i = bl.findIndex(b => b.tipo === 'ultimi');
+    if (i >= 0) i += 1; else { i = bl.findIndex(b => b.tipo === 'sponsor'); if (i < 0) i = bl.findIndex(b => b.tipo === 'invito'); if (i < 0) i = bl.length; }
+    bl.splice(i, 0, { id: 'bsocial', tipo: 'social' });
+  }
+  return { ...l, blocchi: bl, socialV1: true };
+}
 function conArchivio(l) {
   if (!l || l.archivioV1) return l;
   const bl = [...(l.blocchi || [])];
@@ -3221,6 +3243,34 @@ function MiPiace({ a }) {
   );
 }
 
+function nomeSocial(k, v) {
+  v = String(v || '').trim();
+  if (k === 'email') return v.replace(/^mailto:/, '');
+  const m = v.replace(/^https?:\/\/(www\.)?[^/]+\/?/i, '').replace(/[/?#].*$/, '');
+  if (!m) return '';
+  return k === 'instagram' || k === 'tiktok' ? '@' + m.replace(/^@/, '') : m;
+}
+function BloccoSocial({ social }) {
+  const voci = SOCIAL.filter(([k]) => social && String(social[k] || '').trim());
+  if (!voci.length) return null;
+  return (
+    <section className="seguici" aria-label="Seguici sui social">
+      <div className="seguici-t">
+        <span className="seguici-k">Seguici</span>
+        <h3>La Piazza anche sui social</h3>
+        <p>Foto, eventi e novità da Fabbrico, insieme alla Pro Loco.</p>
+      </div>
+      <div className="seguici-bt">
+        {voci.map(([k, l, ico]) => { const n = nomeSocial(k, social[k]); return (
+          <a key={k} href={linkSocial(k, social[k])} target={k === 'email' ? undefined : '_blank'} rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ico}</svg>
+            <span>{l}{n && k === 'instagram' && <small>{n}</small>}</span>
+          </a>); })}
+      </div>
+    </section>
+  );
+}
+
 function BloccoInvito() {
   return (
     <section className="invito collabora">
@@ -3398,6 +3448,7 @@ function Home({ dati, pubblicati, editor }) {
       case 'galleria': return (dati.gallerie.album || []).some(a => (a.foto || []).length) ? <BloccoGalleria key={b.id} gallerie={dati.gallerie} albumId={b.album} /> : null;
       case 'numero': return (dati.numeri.numeri || []).length ? <BloccoNumero key={b.id} numeri={dati.numeri} periodicita={periodicita} /> : null;
       case 'invito': return <BloccoInvito key={b.id} />;
+      case 'social': return <BloccoSocial key={b.id} social={dati.layout.social} />;
       case 'sponsor': return <BloccoSponsor key={b.id} sponsor={dati.sponsor || {}} />;
       case 'banner': { if (!editor) return null; const l = bannerHome(dati.sport); return l.length ? <div key={b.id} className="home-banner fascia"><BannerSport banner={l} /></div> : null; }
       case 'oggi': return <BloccoOggi key={b.id} dati={dati} />;
@@ -5338,7 +5389,8 @@ const DESCR_BLOCCO = {
   galleria: 'Mosaico di foto da un album.',
   numero: 'Copertina e PDF dell\'ultimo numero cartaceo. Si aggiorna dalla sezione Numeri.',
   invito: 'Riquadro che invita i lettori a contattare la redazione.',
-  avviso: 'Una riga in evidenza, ad esempio per un evento o una comunicazione urgente.'
+  avviso: 'Una riga in evidenza, ad esempio per un evento o una comunicazione urgente.',
+  social: 'I pulsanti per seguire La Piazza su Instagram, Facebook… Gli indirizzi si cambiano in Impostazioni generali.'
 };
 const VUOTO_BLOCCO = {
   apertura: 'Apertura: comparirà qui l\'articolo principale',
@@ -5484,7 +5536,7 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     Promise.all([Store.bozzaLayout().catch(() => null), Store.articoliRedazione(utente).catch(() => [])]).then(([b, arts]) => {
       if (!ok) return;
       setPronti(arts.filter(a => a.stato === 'pronto'));
-      if (b) { b = conArchivio(conOggi(conCollabora(conSponsor(conCinema(b))))); setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
+      if (b) { b = conSocial(conArchivio(conOggi(conCollabora(conSponsor(conCinema(b)))))); setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
       else setSalvato(normLayout(dati.layout));
       setPronto(true);
     });
@@ -6270,7 +6322,7 @@ function App() {
     try {
       const nomi = ['indice', 'layout', 'sport', 'gallerie', 'numeri', 'agenda', 'sponsor'];
       const v = await Promise.all(nomi.map(n => Store.meta(n).catch(() => clone(META_DEFAULT[n]))));
-      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conArchivio(conOggi(conCollabora(conSponsor(conCinema(d.layout))))); setDati(d); setErrore('');
+      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conSocial(conArchivio(conOggi(conCollabora(conSponsor(conCinema(d.layout)))))); setDati(d); setErrore('');
     } catch (e) { console.error(e); setErrore('Impossibile caricare i contenuti. Riprova più tardi.'); }
   }, []);
   useEffect(() => { carica(); }, [carica]);
