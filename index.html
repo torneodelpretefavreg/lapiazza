@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-21.3">
+<meta name="lp-versione" content="2026-12-21.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -515,6 +515,10 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.55}
 .rt-link{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line);background:var(--bg)}
 .rt-link .input{flex:1;min-width:0}
 .rt-menu{display:inline-flex}
+.pp-storia{display:inline-flex;gap:6px}
+.pp-storia .btn{gap:6px}
+.pp-storia .btn:disabled{opacity:.4}
+.pp-ico{display:inline-flex}.pp-ico svg{width:17px;height:17px}
 .rt-giu{font-size:10px;margin-left:-3px;opacity:.7}
 .rt-tendina{position:absolute;top:calc(100% + 4px);width:200px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(28,18,20,.18);padding:6px;display:flex;flex-direction:column;gap:2px;z-index:9;animation:tendina .14s ease-out}
 @keyframes tendina{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -579,7 +583,7 @@ a.tk-voce:hover .tk-txt{text-decoration:underline;text-underline-offset:3px}
 .adm.largo{max-width:1520px}
 .pp-barra{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;position:sticky;top:53px;z-index:15;background:rgba(251,248,243,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:8px 0;border-bottom:1px solid var(--line)}
 .pp-layout{display:grid;gap:18px}
-@media(min-width:1000px){.pp-layout.con-lato{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.pp-lato{position:sticky;top:130px;max-height:calc(100vh - 150px);overflow:auto}}
+@media(min-width:1000px){.pp-layout.con-lato{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.pp-lato{position:sticky;top:var(--pp-top,130px);max-height:calc(100vh - var(--pp-top,130px) - 16px);overflow:auto;overscroll-behavior:contain}}
 .pp-schermo{border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--ombra);background:var(--bg);min-width:0}
 .pp-cornice{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#EFE8DD;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .pp-cornice i{width:10px;height:10px;border-radius:50%;background:#D9CFC1;display:inline-block;flex:none}
@@ -618,6 +622,35 @@ a.tk-voce:hover .tk-txt{text-decoration:underline;text-underline-offset:3px}
 .pp-lista{display:flex;flex-direction:column;gap:6px}
 .pp-voce{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;font-size:14.5px;font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;color:var(--ink)}
 .pp-voce:hover{border-color:var(--bordeaux)}
+.pp-riga{display:flex;align-items:center;gap:4px;position:relative;border-radius:12px}
+.pp-riga .pp-voce{flex:1;min-width:0;padding:7px 10px}
+.pp-voce-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-presa{cursor:grab;color:var(--muted);font-size:16px;width:16px;text-align:center;flex:none;user-select:none}
+.pp-riga-az{display:flex;gap:2px;flex:none}
+.pp-riga-az .ico-btn,.pp-ord-az .ico-btn{width:30px;height:30px;font-size:15px;cursor:pointer}
+.pp-riga-az .ico-btn:disabled,.pp-ord-az .ico-btn:disabled{opacity:.3;cursor:default}
+.pp-riga.trascinata{opacity:.45}
+.pp-riga.sopra::before,.pp-riga.sotto::after{content:'';position:absolute;left:0;right:0;height:3px;border-radius:3px;background:var(--bordeaux)}
+.pp-riga.sopra::before{top:-5px}.pp-riga.sotto::after{bottom:-5px}
+.pp-ord{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.pp-ord-hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pp-ord .nota{margin:4px 0 10px!important}
+.pp-ord-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pp-ord-lista li{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:7px 8px}
+.pp-ord-lista li.primo{border-color:var(--bordeaux)}
+.pp-ord-n{width:22px;height:22px;border-radius:7px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.pp-ord-lista li.primo .pp-ord-n{background:var(--bordeaux)}
+.pp-ord-t{flex:1;min-width:0;font-size:13.5px;font-weight:600;line-height:1.3;display:flex;flex-direction:column}
+.pp-ord-t small{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.pp-ord-az{display:flex;gap:2px;flex:none}
+.pp-ord-altri{margin-top:10px;font-size:13.5px}
+.pp-ord-altri summary{cursor:pointer;font-weight:600;color:var(--ink-2)}
+.pp-ord-altri ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.pp-ord-altri li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pp-ord-altri li span{min-width:0;flex:1}
+.pp-ord-nasc{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pp-ord-nasc .chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg-2);border-radius:999px;padding:4px 6px 4px 11px;font-size:12.5px}
+.pp-ord-nasc .chip button{border:0;background:var(--card);border-radius:999px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}
 .pp-voce small{margin-left:auto;color:var(--muted);font-weight:500}
 .pp-num{width:24px;height:24px;border-radius:7px;background:var(--bordeaux);color:#fff;display:grid;place-items:center;font-size:12px;flex:none}
 .spunta{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:500;cursor:pointer}
@@ -3297,7 +3330,8 @@ function Ticker({ dati, pubblicati }) {
   );
 }
 
-function Home({ dati, pubblicati, editor }) {
+/* quali articoli finiscono in ogni blocco della prima pagina (lo usa sia il sito sia l'editor) */
+function distribuisci(dati, pubblicati) {
   const blocchi = dati.layout.blocchi || [];
   const perId = Object.fromEntries(pubblicati.map(a => [a.id, a]));
   const usati = new Set();
@@ -3315,33 +3349,49 @@ function Home({ dati, pubblicati, editor }) {
     }
     return out;
   };
+  const per = {}, pool = {};
   // i blocchi Sport si prendono per primi i loro articoli, così non finiscono negli "Ultimi articoli"
   const squadre = (dati.sport || {}).squadre || [];
-  const artSport = {};
   blocchi.forEach(b => {
     if (b.tipo !== 'sport') return;
     const n = b.nArt == null ? 3 : +b.nArt || 0;
     const sel = String(b.sport || '').trim();
-    artSport[b.id] = n > 0 ? prendi(n, '', a => isArtSport(a) && (!sel || norm(sportArt(a, squadre)) === norm(sel))) : [];
+    per[b.id] = n > 0 ? prendi(n, '', a => isArtSport(a) && (!sel || norm(sportArt(a, squadre)) === norm(sel))) : [];
   });
   // il blocco Cinema si prende le recensioni più recenti
-  const artCinema = {};
-  blocchi.forEach(b => { if (b.tipo === 'cinema') artCinema[b.id] = prendi(b.nRec == null ? 2 : +b.nRec || 0, '', isArtCinema); });
+  blocchi.forEach(b => { if (b.tipo === 'cinema') per[b.id] = prendi(b.nRec == null ? 2 : +b.nRec || 0, '', isArtCinema); });
+  blocchi.forEach(b => {
+    if (b.tipo === 'apertura') { const a = perId[b.articolo] || prendi(1)[0]; per[b.id] = a ? [a] : []; }
+    if (b.tipo === 'ultimi') {
+      // ordine scelto dalla redazione (gli articoli nuovi, non ancora ordinati, vanno in cima) e articoli tolti dal blocco
+      const nasc = new Set(b.nascosti || []), ord = b.ordine || [];
+      const p = pubblicati.filter(a => !usati.has(a.id) && inPrimaPagina(a) && (!b.categoria || a.categoria === b.categoria) && !nasc.has(a.id));
+      if (ord.length) { const pos = new Map(ord.map((id, k) => [id, k])); p.sort((x, y) => (pos.has(x.id) ? pos.get(x.id) : -1) - (pos.has(y.id) ? pos.get(y.id) : -1)); }
+      const l = p.slice(0, +b.n || 6); l.forEach(a => usati.add(a.id));
+      per[b.id] = l; pool[b.id] = p;
+    }
+  });
+  return { perId, per, pool };
+}
+
+function Home({ dati, pubblicati, editor }) {
+  const blocchi = dati.layout.blocchi || [];
+  const { perId, per } = distribuisci(dati, pubblicati);
   const periodicita = (dati.layout.testata || {}).periodicita;
   const el = blocchi.map((b, i) => {
     const x = (() => { switch (b.tipo) {
-      case 'apertura': { const a = perId[b.articolo] || prendi(1)[0]; return a ? <BloccoApertura key={b.id} a={a} /> : null; }
+      case 'apertura': { const a = (per[b.id] || [])[0]; return a ? <BloccoApertura key={b.id} a={a} /> : null; }
       case 'riga': { const l = (b.articoli || []).map(id => perId[id]).filter(Boolean); return l.length ? <div key={b.id} className="riga">{l.map(a => <Card key={a.id} a={a} />)}</div> : null; }
       case 'ultimi': {
-        const l = prendi(+b.n || 6, b.categoria);
+        const l = per[b.id] || [];
         return l.length ? (
           <section key={b.id} className="sez">
             <SezHd t={b.titolo || 'Ultimi articoli'} link={b.categoria ? '#/categoria/' + encodeURIComponent(b.categoria) : '#/archivio'} />
             <PrimaPagina l={l} />
           </section>) : null;
       }
-      case 'sport': return <BloccoSport key={b.id} sport={dati.sport} b={b} articoli={artSport[b.id] || []} />;
-      case 'cinema': return <BloccoCinema key={b.id} b={b} recensioni={artCinema[b.id] || []} />;
+      case 'sport': return <BloccoSport key={b.id} sport={dati.sport} b={b} articoli={per[b.id] || []} />;
+      case 'cinema': return <BloccoCinema key={b.id} b={b} recensioni={per[b.id] || []} />;
       case 'galleria': return (dati.gallerie.album || []).some(a => (a.foto || []).length) ? <BloccoGalleria key={b.id} gallerie={dati.gallerie} albumId={b.album} /> : null;
       case 'numero': return (dati.numeri.numeri || []).length ? <BloccoNumero key={b.id} numeri={dati.numeri} periodicita={periodicita} /> : null;
       case 'invito': return <BloccoInvito key={b.id} />;
@@ -5311,7 +5361,38 @@ function SelArticolo({ v, on, vuoto, pubbl }) {
   );
 }
 
-function CampiBlocco({ b, set, pubbl, album, cats, sports = [] }) {
+function OrdineUltimi({ b, set, mostrati = [], pool = [], tutti = {} }) {
+  const n = +b.n || 6;
+  const fissa = lista => ({ ordine: lista.map(a => a.id) });
+  const muovi = (k, d) => { const l = [...pool]; const j = k + d; if (j < 0 || j >= l.length) return; [l[k], l[j]] = [l[j], l[k]]; set(fissa(l)); };
+  const inCima = k => { const l = [...pool]; const [a] = l.splice(k, 1); l.unshift(a); set(fissa(l)); };
+  const togli = a => set({ nascosti: [...new Set([...(b.nascosti || []), a.id])], ordine: (b.ordine || []).filter(x => x !== a.id) });
+  const nascosti = (b.nascosti || []);
+  const posto = k => k === 0 ? 'In grande' : k <= 5 ? 'A lato' : 'Sotto';
+  return (
+    <div className="pp-ord">
+      <div className="pp-ord-hd"><b>Ordine degli articoli</b>{((b.ordine || []).length > 0 || nascosti.length > 0) && <button className="link-txt" onClick={() => set({ ordine: [], nascosti: [] })}>Torna automatico</button>}</div>
+      <p className="nota">Il primo esce in grande. Con le frecce sposti un articolo più su o più giù; con ✕ lo togli da questo blocco (resta online). Gli articoli nuovi entrano sempre in cima.</p>
+      <ol className="pp-ord-lista">
+        {mostrati.map((a, k) => <li key={a.id} className={k === 0 ? 'primo' : ''}>
+          <span className="pp-ord-n">{k + 1}</span>
+          <span className="pp-ord-t"><small>{posto(k)}</small>{a.titolo}</span>
+          <span className="pp-ord-az">
+            <button className="ico-btn" disabled={k === 0} onClick={() => muovi(k, -1)} title="Più su" aria-label={'Sposta più su: ' + a.titolo}>↑</button>
+            <button className="ico-btn" disabled={k >= pool.length - 1} onClick={() => muovi(k, 1)} title={k === mostrati.length - 1 && pool.length > mostrati.length ? 'Più giù (esce dal blocco)' : 'Più giù'} aria-label={'Sposta più giù: ' + a.titolo}>↓</button>
+            <button className="ico-btn" onClick={() => togli(a)} title="Togli da questo blocco" aria-label={'Togli dal blocco: ' + a.titolo}>✕</button>
+          </span>
+        </li>)}
+      </ol>
+      {pool.length > n && <details className="pp-ord-altri"><summary>Altri {pool.length - n} articoli che non entrano</summary>
+        <ul>{pool.slice(n, n + 30).map((a, z) => <li key={a.id}><span>{a.titolo}</span><button className="btn btn-s" onClick={() => inCima(n + z)}>Metti in cima</button></li>)}</ul></details>}
+      {nascosti.length > 0 && <div className="pp-ord-nasc"><span className="nota">Tolti da questo blocco:</span>
+        {nascosti.map(id => { const a = tutti[id]; return <span key={id} className="chip">{a ? a.titolo : 'articolo'} <button onClick={() => set({ nascosti: nascosti.filter(x => x !== id) })} aria-label="Rimetti">↺ Rimetti</button></span>; })}</div>}
+    </div>
+  );
+}
+
+function CampiBlocco({ b, set, pubbl, album, cats, sports = [], dist }) {
   if (b.tipo === 'sport') return (
     <div className="campi">
       <label className="campo largo"><span>Titolo sezione (facoltativo)</span><input className="input" value={b.titolo || ''} placeholder={b.sport || 'Sport'} onChange={e => set({ titolo: e.target.value })} /></label>
@@ -5336,6 +5417,7 @@ function CampiBlocco({ b, set, pubbl, album, cats, sports = [] }) {
       <label className="campo"><span>Quanti articoli</span><input className="input" type="number" min="1" max="24" value={b.n || 6} onChange={e => set({ n: Math.max(1, Math.min(24, +e.target.value || 6)) })} /></label>
       <label className="campo"><span>Categoria</span><select className="sel" value={b.categoria || ''} onChange={e => set({ categoria: e.target.value })}>
         <option value="">Tutte</option>{cats.map(c => <option key={c}>{c}</option>)}</select></label>
+      {dist && <div className="campo largo"><OrdineUltimi b={b} set={set} mostrati={dist.per[b.id]} pool={dist.pool[b.id]} tutti={dist.perId} /></div>}
     </div>
   );
   if (b.tipo === 'agenda') return (
@@ -5421,6 +5503,38 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     }, 900);
     return () => clearTimeout(t);
   }, [L, catTxt, pronto, salvato]);
+  // Indietro / Avanti nelle modifiche della prima pagina (le parole scritte di fila contano come un solo passo)
+  const storia = useRef({ past: [], future: [], cur: null, t: 0, scrive: false });
+  const [, setVerS] = useState(0);
+  useEffect(() => {
+    if (!pronto) return;
+    const h = storia.current, snap = { L, catTxt };
+    if (!h.cur) { h.cur = snap; return; }
+    if (h.cur.L === L && h.cur.catTxt === catTxt) return;
+    const ae = document.activeElement, ora = Date.now();
+    const scrive = !!ae && (ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && !/checkbox|radio|file|range/.test(ae.type)));
+    if (!(scrive && h.scrive && ora - h.t < 1200 && h.past.length)) { h.past.push(h.cur); if (h.past.length > 80) h.past.shift(); }
+    h.t = ora; h.scrive = scrive; h.future = []; h.cur = snap; setVerS(v => v + 1);
+  }, [L, catTxt, pronto]);
+  const vaiStoria = d => {
+    const h = storia.current, da = d < 0 ? h.past : h.future, a = d < 0 ? h.future : h.past;
+    if (!da.length) return;
+    a.push(h.cur); const s = da.pop(); h.cur = s; h.t = 0; h.scrive = false;
+    setL(s.L); setCatTxt(s.catTxt); setVerS(v => v + 1);
+  };
+  useEffect(() => {
+    if (!admin) return;
+    const tasti = e => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;
+      const k = e.key.toLowerCase();
+      if (k === 'z') { e.preventDefault(); vaiStoria(e.shiftKey ? 1 : -1); }
+      else if (k === 'y') { e.preventDefault(); vaiStoria(1); }
+    };
+    document.addEventListener('keydown', tasti);
+    return () => document.removeEventListener('keydown', tasti);
+  }, [admin]);
   const T = { ...TICKER_DEFAULT, ...(L.ticker || {}) };
   const setT = patch => setL(x => ({ ...x, ticker: { ...TICKER_DEFAULT, ...(x.ticker || {}), ...patch } }));
   const setB = (id, patch) => setL(x => ({ ...x, blocchi: x.blocchi.map(b => b.id === id ? { ...b, ...patch } : b) }));
@@ -5428,6 +5542,19 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     const b = [...x.blocchi]; const i = b.findIndex(y => y.id === id); const j = i + d;
     if (i < 0 || j < 0 || j >= b.length) return x; [b[i], b[j]] = [b[j], b[i]]; return { ...x, blocchi: b };
   });
+  const [trascina, setTrascina] = useState(null), [sopra, setSopra] = useState(null);
+  const spostaA = (id, pos) => setL(x => {
+    const b = [...x.blocchi]; const i = b.findIndex(y => y.id === id); if (i < 0) return x;
+    const [m] = b.splice(i, 1); b.splice(pos > i ? pos - 1 : pos, 0, m); return { ...x, blocchi: b };
+  });
+  // il pannello a destra parte subito sotto la barra in alto (che può andare su più righe)
+  const barraRef = useRef(null);
+  const [topLato, setTopLato] = useState(130);
+  useEffect(() => {
+    const el = barraRef.current; if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => { const tabs = document.querySelector('.adm-tabs'); setTopLato((tabs ? tabs.offsetHeight : 53) + el.offsetHeight + 14); });
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
   const togli = id => { setL(x => ({ ...x, blocchi: x.blocchi.filter(b => b.id !== id) })); setSel(null); };
   const inserisci = (pos, tipo) => {
     const b = nuovoBlocco(tipo);
@@ -5442,6 +5569,7 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     try {
       await Store.pubblicaEdizione(finale, pronti);
       setPronti([]); setSalvato(normLayout(finale)); setSalvataggio('');
+      storia.current.past = []; storia.current.future = []; setVerS(v => v + 1);
       await ricarica(); avvisa('Edizione pubblicata: è online!');
     } catch (e) { avvisa(msgErrore(e), true); }
     setOcc(false);
@@ -5476,6 +5604,7 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
   } : null;
 
   const vista = { ...dati, layout: L };
+  const dist = distribuisci(vista, visibili);
   let lato;
   if (!admin) lato = null;
   else if (!pronto) lato = <div className="nota">Caricamento…</div>;
@@ -5515,7 +5644,7 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     lato = <>
       <div className="pp-pan-hd"><b>{TIPI_BLOCCO[selB.tipo]}</b><button className="ico-btn" onClick={() => setSel(null)} aria-label="Chiudi">✕</button></div>
       <p className="nota">{DESCR_BLOCCO[selB.tipo]}</p>
-      <CampiBlocco b={selB} set={p => setB(selB.id, p)} pubbl={visibili} album={album} cats={cats} sports={sportDi((dati.sport || {}).squadre)} />
+      <CampiBlocco b={selB} set={p => setB(selB.id, p)} pubbl={visibili} album={album} cats={cats} sports={sportDi((dati.sport || {}).squadre)} dist={dist} />
       <div className="azioni" style={{ marginTop: 14 }}>
         <button className="btn btn-s" disabled={i === 0} onClick={() => sposta(selB.id, -1)}>↑ Sposta su</button>
         <button className="btn btn-s" disabled={i === blocchi.length - 1} onClick={() => sposta(selB.id, 1)}>↓ Sposta giù</button>
@@ -5524,10 +5653,21 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     </>;
   } else lato = <>
     <div className="pp-pan-hd"><b>Struttura della pagina</b></div>
-    <p className="nota">Clicca un blocco nell'anteprima, o qui sotto, per modificarlo. Passa col mouse tra due blocchi per aggiungerne uno nuovo.</p>
+    <p className="nota">Clicca un blocco per modificarlo. Per cambiare l'ordine usa le frecce ↑ ↓ o trascinalo con il mouse. Passa col mouse tra due blocchi dell'anteprima per aggiungerne uno nuovo.</p>
     <div className="pp-lista">
       <button className="pp-voce" onClick={() => vaiA('ticker')}><span className="pp-num">≡</span>Barra notizie<small>{T.attivo ? 'attiva' : 'spenta'}</small></button>
-      {blocchi.map((b, k) => <button key={b.id} className="pp-voce" onClick={() => vaiA(b.id)}><span className="pp-num">{k + 1}</span>{TIPI_BLOCCO[b.tipo] || b.tipo}</button>)}
+      {blocchi.map((b, k) => <div key={b.id} className={'pp-riga' + (trascina === b.id ? ' trascinata' : '') + (sopra === k ? ' sopra' : '') + (sopra === k + 1 && k === blocchi.length - 1 ? ' sotto' : '')}
+        draggable onDragStart={e => { setTrascina(b.id); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', b.id); } catch (er) {} }}
+        onDragOver={e => { if (!trascina) return; e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); setSopra(e.clientY < r.top + r.height / 2 ? k : k + 1); }}
+        onDrop={e => { e.preventDefault(); if (trascina && sopra != null) spostaA(trascina, sopra); setTrascina(null); setSopra(null); }}
+        onDragEnd={() => { setTrascina(null); setSopra(null); }}>
+        <span className="pp-presa" aria-hidden="true" title="Trascina per spostare">⠿</span>
+        <button className="pp-voce" onClick={() => vaiA(b.id)} title={TIPI_BLOCCO[b.tipo] || b.tipo}><span className="pp-num">{k + 1}</span><span className="pp-voce-t">{(TIPI_BLOCCO[b.tipo] || b.tipo).replace(/\s*\(.*\)\s*$/, '')}</span></button>
+        <span className="pp-riga-az">
+          <button className="ico-btn" disabled={k === 0} onClick={() => sposta(b.id, -1)} title="Sposta su" aria-label={'Sposta su: ' + (TIPI_BLOCCO[b.tipo] || b.tipo)}>↑</button>
+          <button className="ico-btn" disabled={k === blocchi.length - 1} onClick={() => sposta(b.id, 1)} title="Sposta giù" aria-label={'Sposta giù: ' + (TIPI_BLOCCO[b.tipo] || b.tipo)}>↓</button>
+        </span>
+      </div>)}
     </div>
     <div className="azioni" style={{ marginTop: 12 }}>
       <button className="btn btn-s" onClick={() => setSel('impostazioni')}>Impostazioni generali</button>
@@ -5535,13 +5675,16 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
   </>;
 
   return <>
-    <div className="pp-barra">
+    <div className="pp-barra" ref={barraRef}>
       <div>
         <h2 className="h-adm">Prima pagina</h2>
-        <div className="nota">{admin ? 'Così la vedono i lettori. Clicca un blocco per modificarlo.' : (modificato ? 'Anteprima dell\'edizione in preparazione. Solo gli amministratori possono modificarla e pubblicarla.' : 'Così la vedono i lettori. Solo gli amministratori possono modificarla.')}</div>
-        {admin && <div className="nota pp-nota-lunga" style={{ marginTop: 2 }}>Le modifiche si salvano da sole in bozza e i lettori non le vedono finché non premi <b>Pubblica edizione</b>. Qui puoi usare gli articoli online e quelli <b>pronti per l'uscita</b>.</div>}
+        <div className="nota">{admin ? 'Clicca un blocco per modificarlo. Le modifiche si salvano da sole in bozza: i lettori le vedono solo dopo «Pubblica edizione».' : (modificato ? 'Anteprima dell\'edizione in preparazione. Solo gli amministratori possono modificarla e pubblicarla.' : 'Così la vedono i lettori. Solo gli amministratori possono modificarla.')}</div>
       </div>
       {admin && <div className="azioni">
+        <span className="pp-storia">
+          <button className="btn btn-s" disabled={!storia.current.past.length} onClick={() => vaiStoria(-1)} title="Annulla l'ultima modifica (Ctrl+Z)"><span className="pp-ico"><RtIco k="annulla" /></span>Indietro</button>
+          <button className="btn btn-s" disabled={!storia.current.future.length} onClick={() => vaiStoria(1)} title="Rifai la modifica annullata (Ctrl+Maiusc+Z)">Avanti<span className="pp-ico"><RtIco k="ripeti" /></span></button>
+        </span>
         {salvataggio && <span className="nota">{salvataggio}</span>}
         {modificato ? <span className="badge b-revisione">Edizione in preparazione{pronti.length ? ` · ${pronti.length} articol${pronti.length === 1 ? 'o' : 'i'} da pubblicare` : ''}</span>
           : <span className="badge b-pubblicato">Uguale al sito online</span>}
@@ -5550,7 +5693,7 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
         <button className="btn btn-p" disabled={occ || !modificato || !pronto} onClick={salva}>{occ ? 'Pubblicazione…' : 'Pubblica edizione'}</button>
       </div>}
     </div>
-    <div className={'pp-layout' + (admin ? ' con-lato' : '')}>
+    <div className={'pp-layout' + (admin ? ' con-lato' : '')} style={{ '--pp-top': topLato + 'px' }}>
       <div className="pp-schermo">
         <div className="pp-cornice"><i /><i /><i /><span>La Piazza di Fabbrico · {modificato ? 'anteprima della prossima edizione' : 'come è online adesso'}</span></div>
         <div className="pp-sito" onClickCapture={bloccaLink}>
