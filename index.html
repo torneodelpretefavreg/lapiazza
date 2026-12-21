@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-21.9">
+<meta name="lp-versione" content="2026-12-21.10">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3173,7 +3173,7 @@ function BloccoSponsor({ sponsor }) {
       <SezHd t="Sostengono La Piazza" sub="I nostri sponsor" link="#/sponsor" label={l.length ? 'Tutti gli sponsor' : 'Diventa sponsor'} />
       {l.length > 0 && <div className="sp-fila">{pr.map(x => <LogoSponsor key={x.id} x={x} grande />)}{al.map(x => <LogoSponsor key={x.id} x={x} />)}</div>}
       <div className="sp-invito">
-        <p><b>Vuoi sostenere il giornale del paese?</b> Metti il tuo marchio su La Piazza: c'è posto anche per la tua attività. Chiama la Pro Loco al <a className="sp-tel" href={telLink(contattiSp(sponsor).tel)}>{contattiSp(sponsor).tel}</a>.</p>
+        <p><b>Vuoi sostenere il giornale del paese?</b> Metti il tuo marchio su La Piazza: c'è posto anche per la tua attività. Contatta la Pro Loco al <a className="sp-tel" href={telLink(contattiSp(sponsor).tel)}>{contattiSp(sponsor).tel}</a>.</p>
         <a className="btn btn-p" href="#/sponsor">Diventa sponsor</a>
       </div>
     </section>
@@ -3204,7 +3204,7 @@ function PaginaSponsor({ sponsor }) {
         </div>
         <div className="sp-contatti">
           <a className="btn btn-p" href={mailSponsor(sponsor)}>Scrivici: {c.email}</a>
-          {c.tel && <a className="btn" href={telLink(c.tel)}>Chiama la Pro Loco · {c.tel}</a>}
+          {c.tel && <a className="btn" href={telLink(c.tel)}>Contatta la Pro Loco · {c.tel}</a>}
         </div>
       </section>
     </div>
@@ -3281,7 +3281,7 @@ function BloccoInvito() {
       </div>
       <div className="coll-azioni">
         <a className="btn btn-ocra" href="#/collabora">Compila il modulo</a>
-        <a className="btn btn-chiaro" href={telLink(CONTATTI.telProLoco)}>Chiama la Pro Loco · {CONTATTI.telProLoco}</a>
+        <a className="btn btn-chiaro" href={telLink(CONTATTI.telProLoco)}>Contatta la Pro Loco · {CONTATTI.telProLoco}</a>
         {CONTATTI.emailRedazione && <a className="btn btn-chiaro" href={'mailto:' + CONTATTI.emailRedazione + '?subject=' + encodeURIComponent('Vorrei collaborare con La Piazza')}>Scrivi alla redazione</a>}
       </div>
     </section>
@@ -3305,7 +3305,7 @@ function PaginaCollabora() {
       await Store.inviaCandidatura({ nome: f.nome.trim().slice(0, 80), contatto: f.contatto.trim().slice(0, 120), interessi: f.interessi.slice(0, 8), messaggio: f.messaggio.trim().slice(0, 2000) });
       try { localStorage.setItem('lp_coll', String(Date.now())); } catch (x) { }
       setStato('inviato');
-    } catch (x) { console.error(x); setStato(''); setErr('Non siamo riusciti a inviare il modulo. Riprova, oppure chiama la Pro Loco al ' + CONTATTI.telProLoco + '.'); }
+    } catch (x) { console.error(x); setStato(''); setErr('Non siamo riusciti a inviare il modulo. Riprova, oppure contatta la Pro Loco al ' + CONTATTI.telProLoco + '.'); }
   };
   return (
     <div className="coll-pag">
@@ -3328,7 +3328,7 @@ function PaginaCollabora() {
         </form>
         <aside className="coll-lato">
           <h3>Preferisci parlarne a voce?</h3>
-          <p>Chiama la Pro Loco: ti mettiamo in contatto con la redazione.</p>
+          <p>Contatta la Pro Loco: ti mettiamo in contatto con la redazione.</p>
           <a className="btn btn-p" href={telLink(CONTATTI.telProLoco)}>{CONTATTI.telProLoco}</a>
           {CONTATTI.emailRedazione && <><p>Oppure scrivi alla redazione:</p><a className="btn" href={'mailto:' + CONTATTI.emailRedazione}>{CONTATTI.emailRedazione}</a></>}
           <p className="nota">La Piazza è il giornale della Pro Loco di Fabbrico: lo scrivono volontari, persone del paese come te.</p>
