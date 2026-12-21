@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-21.2">
+<meta name="lp-versione" content="2026-12-21.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -503,7 +503,8 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.55}
 .corpo ol li::marker{color:var(--bordeaux);font-weight:700}
 /* editor del testo, come le Note */
 .rt{border:1px solid var(--line);border-radius:14px;background:#fff}
-.rt-barra{display:flex;gap:3px;align-items:center;padding:6px;border-bottom:1px solid var(--line);background:var(--bg);border-radius:14px 14px 0 0;position:sticky;top:108px;z-index:8;flex-wrap:wrap}
+.rt-barra{display:flex;gap:3px;align-items:center;padding:6px;border-bottom:1px solid var(--line);background:var(--bg);border-radius:14px 14px 0 0;flex-wrap:wrap}
+.rt-testa{position:sticky;top:108px;z-index:8}
 .rt-b{flex:none;min-width:40px;height:40px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-family:var(--font-t);font-weight:600;font-size:15px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent}
 .rt-b:hover{background:var(--bg-2)}
 .rt-b.on{background:var(--ink);color:#fff}
@@ -513,10 +514,12 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.55}
 .rt-sep{flex:none;width:1px;height:24px;background:var(--line);margin:0 4px}
 .rt-link{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line);background:var(--bg)}
 .rt-link .input{flex:1;min-width:0}
-.rt-all{flex-wrap:wrap;gap:4px}
+.rt-menu{display:inline-flex}
+.rt-giu{font-size:10px;margin-left:-3px;opacity:.7}
+.rt-tendina{position:absolute;top:calc(100% + 4px);width:200px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(28,18,20,.18);padding:6px;display:flex;flex-direction:column;gap:2px;z-index:9;animation:tendina .14s ease-out}
+@keyframes tendina{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.rt-tendina .rt-b{justify-content:flex-start;width:100%;height:44px;gap:12px;font-size:15px}
 .corpo [style*="justify"]{-webkit-hyphens:auto;hyphens:auto}
-.rt-all .rt-b{font-size:13.5px;border:1px solid var(--line);background:#fff}
-.rt-all .rt-b.on{background:var(--ink);border-color:var(--ink)}
 .rt-area{min-height:380px;padding:18px 20px;outline:0;position:relative;font-size:17.5px!important;line-height:1.7!important;overflow-wrap:anywhere}
 .rt-area>:first-child{margin-top:0}
 .rt-area.corpo>p:first-child::first-letter{all:unset}
@@ -726,7 +729,8 @@ a.tk-voce:hover .tk-txt{text-decoration:underline;text-underline-offset:3px}
   .adm-tabs button{padding:8px 4px;font-size:14px;text-align:center;border-radius:12px;background:var(--card);border:1px solid var(--line)}
   .adm-tabs button.on{border-color:var(--ink)}
   .ed-head{top:0}
-  .rt-barra{top:0;border-radius:0;gap:2px;padding:5px}
+  .rt-testa{top:0}
+  .rt-barra{border-radius:0;gap:2px;padding:5px}
   .rt-b{min-width:38px;padding:0 8px}
   .rt-sep{margin:0 2px}
   .rt-area{padding:14px 14px;min-height:300px}
@@ -5033,6 +5037,23 @@ function EditorTesto({ valore, onChange, placeholder }) {
   const [semplice, setSemplice] = useState(false);
   const [link, setLink] = useState(null);
   const [allApri, setAllApri] = useState(false);
+  const [posAll, setPosAll] = useState(0);
+  const testa = useRef(null), btnAll = useRef(null);
+  // tendina dell'allineamento: si apre sotto il suo tasto, dentro la barra che resta sempre in vista
+  const apriAll = () => {
+    if (allApri) { setAllApri(false); return; }
+    setLink(null);
+    const t = testa.current, b = btnAll.current;
+    if (t && b) { const rt = t.getBoundingClientRect(), rb = b.getBoundingClientRect(); setPosAll(Math.max(6, Math.min(rb.left - rt.left, rt.width - 206))); }
+    setAllApri(true);
+  };
+  useEffect(() => {
+    if (!allApri) return;
+    const fuori = e => { if (testa.current && !testa.current.contains(e.target)) setAllApri(false); };
+    const esc = e => { if (e.key === 'Escape') setAllApri(false); };
+    document.addEventListener('pointerdown', fuori); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', fuori); document.removeEventListener('keydown', esc); };
+  }, [allApri]);
   const [vuoto, setVuoto] = useState(!String(valore || '').trim());
   const nascondiPh = () => { if (el.current) setVuoto(!el.current.textContent.trim() && !el.current.querySelector('li')); };
   // il contenuto si scrive nel riquadro solo all'inizio (o se cambia da fuori): così Annulla/Ripeti funzionano
@@ -5113,6 +5134,7 @@ function EditorTesto({ valore, onChange, placeholder }) {
   const parole = testoPiano(valore).split(' ').filter(Boolean).length;
   return (
     <div className="rt">
+      <div className="rt-testa" ref={testa}>
       <div className="rt-barra" role="toolbar" aria-label="Formattazione del testo">
         <B t="Annulla" onClick={() => cmd('undo')}><RtIco k="annulla" /></B>
         <B t="Ripeti" onClick={() => cmd('redo')}><RtIco k="ripeti" /></B>
@@ -5126,14 +5148,14 @@ function EditorTesto({ valore, onChange, placeholder }) {
         <B t="Elenco puntato" on={st.ul} onClick={() => cmd('insertUnorderedList')}><RtIco k="punti" /></B>
         <B t="Elenco numerato" on={st.ol} onClick={() => cmd('insertOrderedList')}><RtIco k="numeri" /></B>
         <B t="Citazione" on={st.bl === 'q'} onClick={() => formato('q')}><RtIco k="cit" /></B>
-        <B t="Allineamento del testo" on={allApri} onClick={() => { setAllApri(!allApri); setLink(null); }}><RtIco k={st.al || 's'} /></B>
+        <span className="rt-menu" ref={btnAll}><B t="Allineamento del testo" on={allApri} onClick={apriAll}><RtIco k={st.al || 's'} /><span className="rt-giu" aria-hidden="true">▾</span></B></span>
         <B t={st.a ? 'Togli il link' : 'Link'} on={st.a} onClick={apriLink}><RtIco k="link" /></B>
         <span className="rt-sep" />
         <B t="Togli la formattazione" onClick={pulisciFormato}><RtIco k="pulisci" /></B>
       </div>
-      {allApri && !semplice && <div className="rt-link rt-all" role="group" aria-label="Allineamento del testo">
+      {allApri && !semplice && <div className="rt-tendina" role="menu" aria-label="Allineamento del testo" style={{ left: posAll }}>
         {[['s', 'A sinistra', 'justifyLeft'], ['c', 'Al centro', 'justifyCenter'], ['d', 'A destra', 'justifyRight'], ['g', 'Giustificato', 'justifyFull']].map(([k, t, c]) =>
-          <B key={k} t={t} on={(st.al || 's') === k} onClick={() => cmd(c)}><RtIco k={k} /><span>{t}</span></B>)}
+          <B key={k} t={t} on={(st.al || 's') === k} onClick={() => { cmd(c); setAllApri(false); }}><RtIco k={k} /><span>{t}</span></B>)}
       </div>}
       {link !== null && !semplice && <div className="rt-link">
         <input ref={linkIn} className="input" type="url" inputMode="url" placeholder="Incolla il link, es. https://www.prolocofabbrico.it" value={link}
@@ -5141,6 +5163,7 @@ function EditorTesto({ valore, onChange, placeholder }) {
         <button type="button" className="btn btn-s btn-p" onClick={metiLink}>Aggiungi</button>
         <button type="button" className="btn btn-s" onClick={() => { setLink(null); ripristina(); }}>Annulla</button>
       </div>}
+      </div>
       {semplice
         ? <textarea className="input ed-testo" value={valore} onChange={e => onChange(e.target.value)} placeholder={placeholder} />
         : <div ref={el} className={'rt-area corpo' + (vuoto ? ' vuoto' : '')} contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label="Testo dell'articolo"
