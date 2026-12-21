@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-20.1">
+<meta name="lp-versione" content="2026-12-21.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -499,6 +499,28 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.55}
 .ed-testo{min-height:380px!important;font-size:17px!important;line-height:1.7!important}
 .titolo-input{font-family:var(--font-t);font-size:24px!important;font-weight:700;letter-spacing:-.02em}
 .toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.corpo ol{margin:0 0 1.15em;padding-left:1.5em}
+.corpo ol li::marker{color:var(--bordeaux);font-weight:700}
+/* editor del testo, come le Note */
+.rt{border:1px solid var(--line);border-radius:14px;background:#fff}
+.rt-barra{display:flex;gap:3px;align-items:center;padding:6px;border-bottom:1px solid var(--line);background:var(--bg);border-radius:14px 14px 0 0;position:sticky;top:108px;z-index:8;flex-wrap:wrap}
+.rt-b{flex:none;min-width:40px;height:40px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-family:var(--font-t);font-weight:600;font-size:15px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent}
+.rt-b:hover{background:var(--bg-2)}
+.rt-b.on{background:var(--ink);color:#fff}
+.rt-b:disabled{opacity:.35;cursor:default}
+.rt-b svg{width:20px;height:20px;flex:none}
+.rt-b .ser{font-family:var(--serif);font-size:18px}
+.rt-sep{flex:none;width:1px;height:24px;background:var(--line);margin:0 4px}
+.rt-link{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line);background:var(--bg)}
+.rt-link .input{flex:1;min-width:0}
+.rt-area{min-height:380px;padding:18px 20px;outline:0;position:relative;font-size:17.5px!important;line-height:1.7!important;overflow-wrap:anywhere}
+.rt-area>:first-child{margin-top:0}
+.rt-area.corpo>p:first-child::first-letter{all:unset}
+.rt-area>:last-child{margin-bottom:0}
+.rt-area.vuoto::before{content:attr(data-ph);position:absolute;left:20px;right:20px;top:18px;color:var(--muted);pointer-events:none}
+.rt-piede{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.rt-piede button{background:none;border:0;padding:4px 0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer}
+.rt textarea.ed-testo{border:0;border-radius:0;box-shadow:none}
 .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em;vertical-align:1px}
 .b-bozza{background:#EEE9E2;color:#5F574F}.b-pronto{background:#E3E0F7;color:#463A99}.b-revisione{background:#FDECC8;color:#8A5A00}.b-pubblicato{background:#DCF2E0;color:#1F6B30}.b-programmato{background:#E1E9FA;color:#284C8F}
 .riga-adm{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -700,6 +722,11 @@ a.tk-voce:hover .tk-txt{text-decoration:underline;text-underline-offset:3px}
   .adm-tabs button{padding:8px 4px;font-size:14px;text-align:center;border-radius:12px;background:var(--card);border:1px solid var(--line)}
   .adm-tabs button.on{border-color:var(--ink)}
   .ed-head{top:0}
+  .rt-barra{top:0;border-radius:0;gap:2px;padding:5px}
+  .rt-b{min-width:38px;padding:0 8px}
+  .rt-sep{margin:0 2px}
+  .rt-area{padding:14px 14px;min-height:300px}
+  .rt-area.vuoto::before{left:14px;top:14px}
   .input,.sel,textarea.input,.thumb .input{font-size:16px!important}
 }
 .st-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
@@ -1428,6 +1455,8 @@ function inline(s) {
   return esc(s)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/__(.+?)__/g, '<u>$1</u>')
+    .replace(/~~(.+?)~~/g, '<s>$1</s>')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 }
 /* Formattazione semplice: riga vuota = nuovo paragrafo, ## intertitolo, > citazione, - elenco, **grassetto**, *corsivo*, [testo](link) */
@@ -1438,10 +1467,11 @@ function md(t) {
     if (b.startsWith('## ')) return '<h2>' + inline(b.slice(3)) + '</h2>';
     if (righe.every(l => l.startsWith('>'))) return '<blockquote>' + righe.map(l => inline(l.replace(/^>\s?/, ''))).join('<br>') + '</blockquote>';
     if (righe.every(l => /^[-•]\s/.test(l))) return '<ul>' + righe.map(l => '<li>' + inline(l.replace(/^[-•]\s/, '')) + '</li>').join('') + '</ul>';
+    if (righe.every(l => /^\d+[.)]\s/.test(l))) return '<ol>' + righe.map(l => '<li>' + inline(l.replace(/^\d+[.)]\s/, '')) + '</li>').join('') + '</ol>';
     return '<p>' + righe.map(inline).join('<br>') + '</p>';
   }).join('');
 }
-function testoPiano(t) { return String(t || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[#>*_]/g, '').replace(/^\s*-\s/gm, '').replace(/\s+/g, ' ').trim(); }
+function testoPiano(t) { return String(t || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^\s*(-|\d+[.)])\s/gm, '').replace(/[#>*_~]/g, '').replace(/\s+/g, ' ').trim(); }
 function riassunto(t, n = 220) { const s = testoPiano(t); return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s; }
 
 /* Immagini: ottimizzazione automatica se ospitate su Cloudinary */
@@ -4883,22 +4913,225 @@ function CampoGalleria({ foto, onChange, avvisa }) {
   );
 }
 
+/* ---------- editor del testo "come le Note": i comandi classici, ma si salva sempre nel formato semplice del giornale ---------- */
+function mdDaHtml(radice) {
+  const blocchi = [];
+  const avvolgi = (t, a, b = a) => t.split('\n').map(r => { const x = r.match(/^(\s*)([\s\S]*?)(\s*)$/); return x[2] ? x[1] + a + x[2] + b + x[3] : r; }).join('\n');
+  const inl = (n, st = {}) => {
+    if (n.nodeType === 3) return n.nodeValue.replace(/[\s\u00a0]+/g, ' ');
+    if (n.nodeType !== 1) return '';
+    const tag = n.tagName;
+    if (tag === 'BR') return '\n';
+    if (/^(SCRIPT|STYLE|META|TITLE|HEAD|IMG|SVG|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(tag)) return '';
+    const css = n.style || {};
+    const fw = css.fontWeight || '', fs = css.fontStyle || '', td = (css.textDecorationLine || '') + ' ' + (css.textDecoration || '');
+    const noB = fw === 'normal' || fw === 'lighter' || (+fw > 0 && +fw < 600);
+    const b = !st.b && (((tag === 'B' || tag === 'STRONG') && !noB) || fw === 'bold' || fw === 'bolder' || +fw >= 600);
+    const i = !st.i && (((tag === 'I' || tag === 'EM') && fs !== 'normal') || fs === 'italic' || fs === 'oblique');
+    const u = !st.u && tag !== 'A' && (tag === 'U' || td.includes('underline'));
+    const s = !st.s && (tag === 'S' || tag === 'STRIKE' || tag === 'DEL' || td.includes('line-through'));
+    const h = tag === 'A' ? (n.getAttribute('href') || '').trim() : '';
+    const href = !st.a && /^https?:\/\/\S+$/i.test(h) ? h : '';
+    const st2 = { b: st.b || b, i: st.i || i, u: st.u || u, s: st.s || s, a: st.a || !!href };
+    let t = [...n.childNodes].map(c => inl(c, st2)).join('');
+    if (s) t = avvolgi(t, '~~');
+    if (u) t = avvolgi(t, '__');
+    if (i) t = avvolgi(t, '*');
+    if (b) t = avvolgi(t, '**');
+    if (href) { const x = t.replace(/\n/g, ' ').match(/^(\s*)([\s\S]*?)(\s*)$/); t = x[2] ? x[1] + '[' + x[2].replace(/[\[\]]/g, '') + '](' + href.replace(/[()\s]/g, encodeURIComponent) + ')' + x[3] : t; }
+    return t;
+  };
+  const pulisci = t => t.split('\n').map(r => r.replace(/^ +| +$/g, '')).join('\n').replace(/\n{2,}/g, '\n').trim();
+  const BLOCCO = /^(P|DIV|H[1-6]|BLOCKQUOTE|UL|OL|LI|PRE|SECTION|ARTICLE|HEADER|FOOTER|ASIDE|MAIN|NAV|TABLE|THEAD|TBODY|TFOOT|TR|TD|TH|FIGURE|FIGCAPTION|HR|DL|DT|DD|ADDRESS)$/;
+  const haBlocchi = n => [...n.children].some(c => BLOCCO.test(c.tagName));
+  let sciolti = [];
+  const chiudi = () => { if (sciolti.length) { const t = pulisci(sciolti.map(c => inl(c)).join('')); if (t) blocchi.push(t); sciolti = []; } };
+  const lista = (n, num) => {
+    const voci = []; let k = 0;
+    const giro = el => [...el.childNodes].forEach(c => {
+      if (c.nodeType !== 1) { const t = pulisci(inl(c)); if (t) voci.push((num ? ++k + '. ' : '- ') + t.replace(/\n/g, ' ')); return; }
+      if (c.tagName === 'UL' || c.tagName === 'OL') { giro(c); return; }
+      const dentro = [...c.childNodes].filter(x => !(x.nodeType === 1 && (x.tagName === 'UL' || x.tagName === 'OL')));
+      const t = pulisci(dentro.map(x => inl(x)).join('')).replace(/\n/g, ' ');
+      if (t) voci.push((num ? ++k + '. ' : '- ') + t);
+      [...c.children].filter(x => x.tagName === 'UL' || x.tagName === 'OL').forEach(giro);
+    });
+    giro(n);
+    if (voci.length) blocchi.push(voci.join('\n'));
+  };
+  const blocco = n => {
+    const tag = n.tagName;
+    if (tag === 'HR') return;
+    if (/^H[1-6]$/.test(tag)) { const t = pulisci(inl(n, { b: true })).replace(/\n/g, ' '); if (t) blocchi.push('## ' + t); return; }
+    if (tag === 'UL' || tag === 'OL') { lista(n, tag === 'OL'); return; }
+    if (tag === 'BLOCKQUOTE') {
+      const r = mdDaHtml(n).split('\n').map(x => x.replace(/^(## |> |- |\d+[.)] )/, '').trim()).filter(Boolean);
+      if (r.length) blocchi.push(r.map(x => '> ' + x).join('\n'));
+      return;
+    }
+    if (haBlocchi(n)) { [...n.childNodes].forEach(visita); chiudi(); return; }
+    const t = pulisci(inl(n)); if (t) blocchi.push(t);
+  };
+  const visita = c => { if (c.nodeType === 1 && BLOCCO.test(c.tagName)) { chiudi(); blocco(c); } else sciolti.push(c); };
+  [...radice.childNodes].forEach(visita);
+  chiudi();
+  return blocchi.join('\n\n');
+}
+// testo semplice incollato (senza formattazione): ogni riga è un paragrafo, le righe con il trattino o il numero diventano elenchi
+function mdDaTesto(t) {
+  const out = []; let el = null;
+  String(t || '').replace(/\r/g, '').split('\n').forEach(r0 => {
+    const r = r0.trim();
+    if (!r) { el = null; return; }
+    const pt = r.match(/^[-•◦▪*–]\s+(.*)$/), nu = r.match(/^(\d+)[.)]\s+(.*)$/);
+    if (pt || nu) {
+      const tipo = pt ? 'p' : 'n', v = pt ? '- ' + pt[1] : nu[1] + '. ' + nu[2];
+      if (el && el.tipo === tipo) el.voci.push(v); else { el = { tipo, voci: [v] }; out.push(el); }
+    } else { el = null; out.push(r); }
+  });
+  return out.map(x => typeof x === 'string' ? x : x.voci.join('\n')).join('\n\n');
+}
+function htmlDaMd(t) { return md(t) || '<p><br></p>'; }
+
+const RT_ICO = {
+  annulla: <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />,
+  ripeti: <path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />,
+  punti: <><circle cx="4.5" cy="6.5" r="1.3" fill="currentColor" stroke="none" /><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none" /><circle cx="4.5" cy="17.5" r="1.3" fill="currentColor" stroke="none" /><path d="M9 6.5h11M9 12h11M9 17.5h11" /></>,
+  numeri: <><path d="M9 6.5h11M9 12h11M9 17.5h11" /><path d="M3.5 5 5 4v5M3.4 14.2c.2-.7.8-1.1 1.5-1.1.8 0 1.4.6 1.4 1.3 0 1.1-2.9 2-2.9 3.6h3" strokeWidth="1.5" /></>,
+  cit: <path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6" />,
+  link: <><path d="M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.6 1.6" /><path d="M14 10.5a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.6-1.6" /></>,
+  pulisci: <><path d="M5 6h11M10.5 6 8 18" /><path d="m14 14 6 6M20 14l-6 6" /></>,
+};
+const RtIco = ({ k }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{RT_ICO[k]}</svg>;
+
+function EditorTesto({ valore, onChange, placeholder }) {
+  const el = useRef(null), ultimo = useRef(null), sel = useRef(null), linkIn = useRef(null);
+  const [st, setSt] = useState({});
+  const [semplice, setSemplice] = useState(false);
+  const [link, setLink] = useState(null);
+  const [vuoto, setVuoto] = useState(!String(valore || '').trim());
+  const nascondiPh = () => { if (el.current) setVuoto(!el.current.textContent.trim() && !el.current.querySelector('li')); };
+  // il contenuto si scrive nel riquadro solo all'inizio (o se cambia da fuori): così Annulla/Ripeti funzionano
+  useEffect(() => {
+    if (semplice || !el.current) return;
+    if (valore !== ultimo.current || !el.current.innerHTML) { el.current.innerHTML = htmlDaMd(valore); ultimo.current = valore; nascondiPh(); }
+  }, [valore, semplice]);
+  const emetti = () => { if (!el.current) return; const m = mdDaHtml(el.current); ultimo.current = m; nascondiPh(); if (m !== valore) onChange(m); };
+  const dentro = n => el.current && n && el.current.contains(n);
+  const aggiorna = () => {
+    const s = window.getSelection(); if (!s || !s.rangeCount || !dentro(s.anchorNode)) return;
+    sel.current = s.getRangeAt(0).cloneRange();
+    let n = s.anchorNode, bl = 'p', a = false;
+    for (; n && n !== el.current; n = n.parentNode) {
+      if (n.nodeType !== 1) continue;
+      if (n.tagName === 'A') a = true;
+      if (/^H[1-6]$/.test(n.tagName)) bl = 'h';
+      if (n.tagName === 'BLOCKQUOTE') bl = 'q';
+    }
+    const q = c => { try { return document.queryCommandState(c); } catch (e) { return false; } };
+    setSt({ b: q('bold'), i: q('italic'), u: q('underline'), s: q('strikeThrough'), ul: q('insertUnorderedList'), ol: q('insertOrderedList'), bl, a });
+  };
+  useEffect(() => { document.addEventListener('selectionchange', aggiorna); return () => document.removeEventListener('selectionchange', aggiorna); }, []);
+  const ripristina = () => {
+    const e = el.current; if (!e) return;
+    const s = window.getSelection();
+    // se si sta già scrivendo nel riquadro non si tocca la selezione (altrimenti si perde il grassetto "in attesa")
+    if (document.activeElement === e && s.rangeCount && dentro(s.anchorNode)) return;
+    e.focus({ preventScroll: true });
+    if (sel.current && dentro(sel.current.startContainer)) { s.removeAllRanges(); s.addRange(sel.current); }
+    else if (!s.rangeCount || !dentro(s.anchorNode)) { const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
+  };
+  const cmd = (c, v = null) => {
+    ripristina();
+    try { document.execCommand('defaultParagraphSeparator', false, 'p'); document.execCommand('styleWithCSS', false, false); } catch (e) {}
+    document.execCommand(c, false, v);
+    emetti(); aggiorna();
+  };
+  const formato = t => cmd('formatBlock', st.bl === t ? '<p>' : t === 'h' ? '<h2>' : '<blockquote>');
+  const pulisciFormato = () => { cmd('removeFormat'); cmd('unlink'); if (st.ul) cmd('insertUnorderedList'); if (st.ol) cmd('insertOrderedList'); cmd('formatBlock', '<p>'); };
+  const apriLink = () => {
+    aggiorna();
+    if (st.a) { cmd('unlink'); return; }
+    setLink(''); setTimeout(() => linkIn.current && linkIn.current.focus(), 30);
+  };
+  const metiLink = () => {
+    let u = (link || '').trim(); setLink(null);
+    if (!u) { ripristina(); return; }
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u.replace(/^\/+/, '');
+    ripristina();
+    const s = window.getSelection();
+    if (s.rangeCount && s.getRangeAt(0).collapsed) cmd('insertHTML', '<a href="' + esc(u) + '">' + esc(u.replace(/^https?:\/\/(www\.)?/, '')) + '</a>&nbsp;');
+    else cmd('createLink', u);
+  };
+  const incolla = e => {
+    const cd = e.clipboardData; if (!cd) return;
+    e.preventDefault();
+    const html = cd.getData('text/html'), txt = cd.getData('text/plain');
+    let m = '';
+    if (html && html.trim()) { try { m = mdDaHtml(new DOMParser().parseFromString(html, 'text/html').body); } catch (er) { m = ''; } }
+    if (!m) m = mdDaTesto(txt);
+    if (!m) return;
+    let h = md(m);
+    const unico = h.match(/^<p>([\s\S]*)<\/p>$/);
+    if (unico && !unico[1].includes('<p>')) h = unico[1];
+    cmd('insertHTML', h);
+  };
+  const tasti = e => {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'k') { e.preventDefault(); apriLink(); }
+      else if (k === 'b' || k === 'i' || k === 'u') { e.preventDefault(); cmd(k === 'b' ? 'bold' : k === 'i' ? 'italic' : 'underline'); }
+    }
+  };
+  const B = ({ on, t, onClick, children, cls }) => <button type="button" className={'rt-b' + (on ? ' on' : '') + (cls ? ' ' + cls : '')} title={t} aria-label={t} aria-pressed={on === undefined ? undefined : !!on}
+    onMouseDown={e => e.preventDefault()} onClick={onClick} disabled={semplice}>{children}</button>;
+  const parole = testoPiano(valore).split(' ').filter(Boolean).length;
+  return (
+    <div className="rt">
+      <div className="rt-barra" role="toolbar" aria-label="Formattazione del testo">
+        <B t="Annulla" onClick={() => cmd('undo')}><RtIco k="annulla" /></B>
+        <B t="Ripeti" onClick={() => cmd('redo')}><RtIco k="ripeti" /></B>
+        <span className="rt-sep" />
+        <B t="Titoletto (intertitolo)" on={st.bl === 'h'} onClick={() => formato('h')}><span className="ser">Titoletto</span></B>
+        <B t="Grassetto" on={st.b} onClick={() => cmd('bold')}><b>G</b></B>
+        <B t="Corsivo" on={st.i} onClick={() => cmd('italic')}><i className="ser">C</i></B>
+        <B t="Sottolineato" on={st.u} onClick={() => cmd('underline')}><u>S</u></B>
+        <B t="Barrato" on={st.s} onClick={() => cmd('strikeThrough')}><s>ab</s></B>
+        <span className="rt-sep" />
+        <B t="Elenco puntato" on={st.ul} onClick={() => cmd('insertUnorderedList')}><RtIco k="punti" /></B>
+        <B t="Elenco numerato" on={st.ol} onClick={() => cmd('insertOrderedList')}><RtIco k="numeri" /></B>
+        <B t="Citazione" on={st.bl === 'q'} onClick={() => formato('q')}><RtIco k="cit" /></B>
+        <B t={st.a ? 'Togli il link' : 'Link'} on={st.a} onClick={apriLink}><RtIco k="link" /></B>
+        <span className="rt-sep" />
+        <B t="Togli la formattazione" onClick={pulisciFormato}><RtIco k="pulisci" /></B>
+      </div>
+      {link !== null && !semplice && <div className="rt-link">
+        <input ref={linkIn} className="input" type="url" inputMode="url" placeholder="Incolla il link, es. https://www.prolocofabbrico.it" value={link}
+          onChange={e => setLink(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); metiLink(); } if (e.key === 'Escape') { setLink(null); ripristina(); } }} />
+        <button type="button" className="btn btn-s btn-p" onClick={metiLink}>Aggiungi</button>
+        <button type="button" className="btn btn-s" onClick={() => { setLink(null); ripristina(); }}>Annulla</button>
+      </div>}
+      {semplice
+        ? <textarea className="input ed-testo" value={valore} onChange={e => onChange(e.target.value)} placeholder={placeholder} />
+        : <div ref={el} className={'rt-area corpo' + (vuoto ? ' vuoto' : '')} contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label="Testo dell'articolo"
+          data-ph={placeholder} spellCheck lang="it" onInput={emetti} onBlur={emetti} onPaste={incolla} onKeyDown={tasti} onKeyUp={aggiorna} onMouseUp={aggiorna}
+          onFocus={() => { try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {} }} />}
+      <div className="rt-piede">
+        <span>{parole ? parole + ' parole · circa ' + Math.max(1, Math.round(parole / 200)) + ' min di lettura' : 'Invio = nuovo paragrafo · puoi incollare il testo dalle Note o da Word'}</span>
+        <button type="button" onClick={() => { setSemplice(!semplice); setLink(null); }}>{semplice ? 'Torna all\'editor normale' : 'Scrivi in testo semplice'}</button>
+      </div>
+    </div>
+  );
+}
+
 function Editor({ iniziale, utente, categorie, avvisa, chiudi, sport }) {
   const base = useMemo(() => ({ galleria: [], ...iniziale }), [iniziale]);
   const [a, setA] = useState(base);
   const [anteprima, setAnteprima] = useState(false);
   const [occ, setOcc] = useState(false);
-  const ref = useRef(null);
   const admin = utente.ruolo === 'admin';
   const sola = !admin && (iniziale.stato === 'pubblicato' || iniziale.autoreUid !== utente.uid);
   const set = (k, v) => setA(x => ({ ...x, [k]: v }));
-  const ins = (prima, dopo = '', seg = '') => {
-    const t = ref.current; if (!t) return;
-    const s = t.selectionStart, e = t.selectionEnd; const sel = a.testo.slice(s, e) || seg;
-    set('testo', a.testo.slice(0, s) + prima + sel + dopo + a.testo.slice(e));
-    requestAnimationFrame(() => { t.focus(); t.selectionStart = s + prima.length; t.selectionEnd = s + prima.length + sel.length; });
-  };
-  const link = () => { const u = prompt('Indirizzo del link (https://…)'); if (u && /^https?:\/\//.test(u.trim())) ins('[', `](${u.trim()})`, 'testo del link'); };
   const salva = async statoForzato => {
     if (!a.titolo.trim()) { avvisa('Il titolo è obbligatorio', true); return; }
     setOcc(true);
@@ -4963,16 +5196,8 @@ function Editor({ iniziale, utente, categorie, avvisa, chiudi, sport }) {
           </div></div>
           <div className="pannello">
             <div className="campo"><span>Testo</span>
-              <div className="toolbar">
-                <button type="button" className="btn btn-s" onClick={() => ins('**', '**', 'grassetto')}><b>G</b></button>
-                <button type="button" className="btn btn-s" onClick={() => ins('*', '*', 'corsivo')}><i>C</i></button>
-                <button type="button" className="btn btn-s" onClick={() => ins('\n\n## ', '\n\n', 'Intertitolo')}>Intertitolo</button>
-                <button type="button" className="btn btn-s" onClick={() => ins('\n\n> ', '\n\n', 'Citazione')}>Citazione</button>
-                <button type="button" className="btn btn-s" onClick={() => ins('\n\n- ', '\n\n', 'voce elenco')}>Elenco</button>
-                <button type="button" className="btn btn-s" onClick={link}>Link</button>
-              </div>
-              <textarea ref={ref} className="input ed-testo" value={a.testo} onChange={e => set('testo', e.target.value)} placeholder="Scrivi qui l'articolo. Lascia una riga vuota tra un paragrafo e l'altro." />
-              <span className="nota">Riga vuota = nuovo paragrafo · **grassetto** · *corsivo* · ## intertitolo · &gt; citazione · - elenco</span>
+              {sola ? <div className="rt"><div className="rt-area corpo" dangerouslySetInnerHTML={{ __html: md(a.testo) }} /></div>
+                : <EditorTesto valore={a.testo || ''} onChange={v => set('testo', v)} placeholder="Scrivi qui l'articolo…" />}
             </div>
           </div>
           <div className="pannello"><div className="campi"><CampoGalleria foto={a.galleria} onChange={v => set('galleria', v)} avvisa={avvisa} /></div></div>
