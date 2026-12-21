@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-21.1">
+<meta name="lp-versione" content="2026-12-21.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -513,6 +513,10 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.55}
 .rt-sep{flex:none;width:1px;height:24px;background:var(--line);margin:0 4px}
 .rt-link{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line);background:var(--bg)}
 .rt-link .input{flex:1;min-width:0}
+.rt-all{flex-wrap:wrap;gap:4px}
+.corpo [style*="justify"]{-webkit-hyphens:auto;hyphens:auto}
+.rt-all .rt-b{font-size:13.5px;border:1px solid var(--line);background:#fff}
+.rt-all .rt-b.on{background:var(--ink);border-color:var(--ink)}
 .rt-area{min-height:380px;padding:18px 20px;outline:0;position:relative;font-size:17.5px!important;line-height:1.7!important;overflow-wrap:anywhere}
 .rt-area>:first-child{margin-top:0}
 .rt-area.corpo>p:first-child::first-letter{all:unset}
@@ -1460,18 +1464,28 @@ function inline(s) {
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 }
 /* Formattazione semplice: riga vuota = nuovo paragrafo, ## intertitolo, > citazione, - elenco, **grassetto**, *corsivo*, [testo](link) */
+const ALLINEA = { s: 'left', c: 'center', d: 'right', g: 'justify' };
 function md(t) {
   return String(t || '').replace(/\r/g, '').split(/\n\s*\n/).map(b => {
     b = b.trim(); if (!b) return '';
+    // {c} all'inizio del blocco = centrato, {d} = a destra, {g} = giustificato
+    const al = b.match(/^\{([sdcg])\}[ \t]*/); if (al) b = b.slice(al[0].length).trim();
+    const h = mdBlocco(b);
+    return al && h ? h.replace(/^<(p|h2|blockquote|ul|ol)/, '<$1 style="text-align:' + ALLINEA[al[1]] + '"') : h;
+  }).join('');
+}
+function mdBlocco(b) {
+  {
+    if (!b) return '';
     const righe = b.split('\n');
     if (b.startsWith('## ')) return '<h2>' + inline(b.slice(3)) + '</h2>';
     if (righe.every(l => l.startsWith('>'))) return '<blockquote>' + righe.map(l => inline(l.replace(/^>\s?/, ''))).join('<br>') + '</blockquote>';
     if (righe.every(l => /^[-•]\s/.test(l))) return '<ul>' + righe.map(l => '<li>' + inline(l.replace(/^[-•]\s/, '')) + '</li>').join('') + '</ul>';
     if (righe.every(l => /^\d+[.)]\s/.test(l))) return '<ol>' + righe.map(l => '<li>' + inline(l.replace(/^\d+[.)]\s/, '')) + '</li>').join('') + '</ol>';
     return '<p>' + righe.map(inline).join('<br>') + '</p>';
-  }).join('');
+  }
 }
-function testoPiano(t) { return String(t || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^\s*(-|\d+[.)])\s/gm, '').replace(/[#>*_~]/g, '').replace(/\s+/g, ' ').trim(); }
+function testoPiano(t) { return String(t || '').replace(/^\{[sdcg]\}[ \t]*/gm, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^\s*(-|\d+[.)])\s/gm, '').replace(/[#>*_~]/g, '').replace(/\s+/g, ' ').trim(); }
 function riassunto(t, n = 220) { const s = testoPiano(t); return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s; }
 
 /* Immagini: ottimizzazione automatica se ospitate su Cloudinary */
@@ -4944,8 +4958,11 @@ function mdDaHtml(radice) {
   const pulisci = t => t.split('\n').map(r => r.replace(/^ +| +$/g, '')).join('\n').replace(/\n{2,}/g, '\n').trim();
   const BLOCCO = /^(P|DIV|H[1-6]|BLOCKQUOTE|UL|OL|LI|PRE|SECTION|ARTICLE|HEADER|FOOTER|ASIDE|MAIN|NAV|TABLE|THEAD|TBODY|TFOOT|TR|TD|TH|FIGURE|FIGCAPTION|HR|DL|DT|DD|ADDRESS)$/;
   const haBlocchi = n => [...n.children].some(c => BLOCCO.test(c.tagName));
+  const allin = n => { const a = String((n.style && n.style.textAlign) || (n.getAttribute && n.getAttribute('align')) || '').toLowerCase(); return a === 'center' ? 'c' : a === 'right' || a === 'end' ? 'd' : a === 'justify' ? 'g' : a === 'left' || a === 'start' ? 's' : ''; };
+  let alCorr = '';
+  const pre = a => a && a !== 's' ? '{' + a + '} ' : '';
   let sciolti = [];
-  const chiudi = () => { if (sciolti.length) { const t = pulisci(sciolti.map(c => inl(c)).join('')); if (t) blocchi.push(t); sciolti = []; } };
+  const chiudi = () => { if (sciolti.length) { const t = pulisci(sciolti.map(c => inl(c)).join('')); if (t) blocchi.push(pre(alCorr) + t); sciolti = []; } };
   const lista = (n, num) => {
     const voci = []; let k = 0;
     const giro = el => [...el.childNodes].forEach(c => {
@@ -4957,20 +4974,22 @@ function mdDaHtml(radice) {
       [...c.children].filter(x => x.tagName === 'UL' || x.tagName === 'OL').forEach(giro);
     });
     giro(n);
-    if (voci.length) blocchi.push(voci.join('\n'));
+    const li = n.querySelector('li');
+    if (voci.length) blocchi.push(pre(allin(n) || (li && allin(li)) || alCorr) + voci.join('\n'));
   };
   const blocco = n => {
     const tag = n.tagName;
     if (tag === 'HR') return;
-    if (/^H[1-6]$/.test(tag)) { const t = pulisci(inl(n, { b: true })).replace(/\n/g, ' '); if (t) blocchi.push('## ' + t); return; }
+    const a = allin(n) || alCorr;
+    if (/^H[1-6]$/.test(tag)) { const t = pulisci(inl(n, { b: true })).replace(/\n/g, ' '); if (t) blocchi.push(pre(a) + '## ' + t); return; }
     if (tag === 'UL' || tag === 'OL') { lista(n, tag === 'OL'); return; }
     if (tag === 'BLOCKQUOTE') {
-      const r = mdDaHtml(n).split('\n').map(x => x.replace(/^(## |> |- |\d+[.)] )/, '').trim()).filter(Boolean);
-      if (r.length) blocchi.push(r.map(x => '> ' + x).join('\n'));
+      const r = mdDaHtml(n).split('\n').map(x => x.replace(/^\{[sdcg]\}\s*/, '').replace(/^(## |> |- |\d+[.)] )/, '').trim()).filter(Boolean);
+      if (r.length) blocchi.push(pre(a) + r.map(x => '> ' + x).join('\n'));
       return;
     }
-    if (haBlocchi(n)) { [...n.childNodes].forEach(visita); chiudi(); return; }
-    const t = pulisci(inl(n)); if (t) blocchi.push(t);
+    if (haBlocchi(n)) { const prima = alCorr; alCorr = a; [...n.childNodes].forEach(visita); chiudi(); alCorr = prima; return; }
+    const t = pulisci(inl(n)); if (t) blocchi.push(pre(a) + t);
   };
   const visita = c => { if (c.nodeType === 1 && BLOCCO.test(c.tagName)) { chiudi(); blocco(c); } else sciolti.push(c); };
   [...radice.childNodes].forEach(visita);
@@ -5001,6 +5020,10 @@ const RT_ICO = {
   cit: <path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6" />,
   link: <><path d="M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.6 1.6" /><path d="M14 10.5a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.6-1.6" /></>,
   pulisci: <><path d="M5 6h11M10.5 6 8 18" /><path d="m14 14 6 6M20 14l-6 6" /></>,
+  s: <path d="M4 6h16M4 10h10M4 14h16M4 18h10" />,
+  c: <path d="M4 6h16M7 10h10M4 14h16M7 18h10" />,
+  d: <path d="M4 6h16M10 10h10M4 14h16M10 18h10" />,
+  g: <path d="M4 6h16M4 10h16M4 14h16M4 18h16" />,
 };
 const RtIco = ({ k }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{RT_ICO[k]}</svg>;
 
@@ -5009,6 +5032,7 @@ function EditorTesto({ valore, onChange, placeholder }) {
   const [st, setSt] = useState({});
   const [semplice, setSemplice] = useState(false);
   const [link, setLink] = useState(null);
+  const [allApri, setAllApri] = useState(false);
   const [vuoto, setVuoto] = useState(!String(valore || '').trim());
   const nascondiPh = () => { if (el.current) setVuoto(!el.current.textContent.trim() && !el.current.querySelector('li')); };
   // il contenuto si scrive nel riquadro solo all'inizio (o se cambia da fuori): così Annulla/Ripeti funzionano
@@ -5029,7 +5053,8 @@ function EditorTesto({ valore, onChange, placeholder }) {
       if (n.tagName === 'BLOCKQUOTE') bl = 'q';
     }
     const q = c => { try { return document.queryCommandState(c); } catch (e) { return false; } };
-    setSt({ b: q('bold'), i: q('italic'), u: q('underline'), s: q('strikeThrough'), ul: q('insertUnorderedList'), ol: q('insertOrderedList'), bl, a });
+    setSt({ b: q('bold'), i: q('italic'), u: q('underline'), s: q('strikeThrough'), ul: q('insertUnorderedList'), ol: q('insertOrderedList'), bl, a,
+      al: q('justifyCenter') ? 'c' : q('justifyRight') ? 'd' : q('justifyFull') ? 'g' : 's' });
   };
   useEffect(() => { document.addEventListener('selectionchange', aggiorna); return () => document.removeEventListener('selectionchange', aggiorna); }, []);
   const ripristina = () => {
@@ -5050,7 +5075,7 @@ function EditorTesto({ valore, onChange, placeholder }) {
   const formato = t => cmd('formatBlock', st.bl === t ? '<p>' : t === 'h' ? '<h2>' : '<blockquote>');
   const pulisciFormato = () => { cmd('removeFormat'); cmd('unlink'); if (st.ul) cmd('insertUnorderedList'); if (st.ol) cmd('insertOrderedList'); cmd('formatBlock', '<p>'); };
   const apriLink = () => {
-    aggiorna();
+    aggiorna(); setAllApri(false);
     if (st.a) { cmd('unlink'); return; }
     setLink(''); setTimeout(() => linkIn.current && linkIn.current.focus(), 30);
   };
@@ -5101,10 +5126,15 @@ function EditorTesto({ valore, onChange, placeholder }) {
         <B t="Elenco puntato" on={st.ul} onClick={() => cmd('insertUnorderedList')}><RtIco k="punti" /></B>
         <B t="Elenco numerato" on={st.ol} onClick={() => cmd('insertOrderedList')}><RtIco k="numeri" /></B>
         <B t="Citazione" on={st.bl === 'q'} onClick={() => formato('q')}><RtIco k="cit" /></B>
+        <B t="Allineamento del testo" on={allApri} onClick={() => { setAllApri(!allApri); setLink(null); }}><RtIco k={st.al || 's'} /></B>
         <B t={st.a ? 'Togli il link' : 'Link'} on={st.a} onClick={apriLink}><RtIco k="link" /></B>
         <span className="rt-sep" />
         <B t="Togli la formattazione" onClick={pulisciFormato}><RtIco k="pulisci" /></B>
       </div>
+      {allApri && !semplice && <div className="rt-link rt-all" role="group" aria-label="Allineamento del testo">
+        {[['s', 'A sinistra', 'justifyLeft'], ['c', 'Al centro', 'justifyCenter'], ['d', 'A destra', 'justifyRight'], ['g', 'Giustificato', 'justifyFull']].map(([k, t, c]) =>
+          <B key={k} t={t} on={(st.al || 's') === k} onClick={() => cmd(c)}><RtIco k={k} /><span>{t}</span></B>)}
+      </div>}
       {link !== null && !semplice && <div className="rt-link">
         <input ref={linkIn} className="input" type="url" inputMode="url" placeholder="Incolla il link, es. https://www.prolocofabbrico.it" value={link}
           onChange={e => setLink(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); metiLink(); } if (e.key === 'Escape') { setLink(null); ripristina(); } }} />
