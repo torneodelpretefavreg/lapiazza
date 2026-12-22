@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-22.1">
+<meta name="lp-versione" content="2026-12-22.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -527,6 +527,24 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.55}
 .rt-link{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line);background:var(--bg)}
 .rt-link .input{flex:1;min-width:0}
 .rt-menu{display:inline-flex}
+.perm-lista{display:grid;gap:14px;margin-bottom:14px}
+.perm-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;transition:opacity .15s}
+.perm-card.occ{opacity:.6}
+.perm-hd{display:flex;align-items:center;gap:12px}
+.perm-hd .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.perm-hd .sel{width:auto;min-width:170px}
+.perm-tutto{margin:10px 0 0 50px!important}
+.perm-sez{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:14px}
+.perm-op{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s}
+.perm-op input{margin-top:3px;width:18px;height:18px;accent-color:var(--bordeaux);flex:none}
+.perm-op span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.perm-op b{font-size:14.5px}
+.perm-op small{font-size:12.5px;color:var(--muted);line-height:1.35}
+.perm-op.on{border-color:var(--bordeaux);background:#fff}
+.perm-pubb{margin-top:8px}
+.perm-piede{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.perm-piede .nota{margin:0!important}
+@media(max-width:640px){.perm-hd{flex-wrap:wrap}.perm-hd .sel{width:100%}.perm-sez{grid-template-columns:1fr}.perm-tutto{margin-left:0!important}}
 .pp-storia{display:inline-flex;gap:6px}
 .pp-storia .btn{gap:6px}
 .pp-storia .btn:disabled{opacity:.4}
@@ -1478,6 +1496,27 @@ const emailDa = u => pulisciUtente(u) + '@' + DOMINIO_UTENTI;
 const pwFirebase = p => 'LaPiazza#' + p;
 const UTENTE_VALIDO = /^[a-z0-9][a-z0-9._-]{1,29}$/;
 const PW_MIN = 4;
+/* ---------- ruoli e permessi ----------
+   admin: tutto. redattore: tutte le sezioni della redazione ma non pubblica da solo.
+   collaboratore (esterno al giornale): vede solo le sezioni a cui è abilitato e solo i propri articoli.
+   L'amministratore può cambiare i permessi di ciascuno nella scheda "Permessi". */
+const SEZIONI_PERM = [['home', 'Prima pagina', 'vede l\'edizione in preparazione (senza modificarla)'], ['articoli', 'Articoli', 'scrive articoli e li invia in revisione'], ['agenda', 'Agenda', 'aggiunge e modifica gli appuntamenti'], ['sport', 'Sport', 'squadre, risultati e classifiche'], ['foto', 'Foto', 'gallerie fotografiche'], ['stat', 'Statistiche', 'vede le visite del sito']];
+const PERMESSI_DEF = {
+  redattore: { sezioni: ['home', 'articoli', 'agenda', 'sport', 'foto', 'stat'], pubblica: false },
+  collaboratore: { sezioni: ['articoli'], pubblica: false }
+};
+const RUOLI_NOME = { admin: 'Amministratore', redattore: 'Redattore', collaboratore: 'Collaboratore', disattivato: 'Disattivato' };
+const RUOLI_ATTIVI = ['admin', 'redattore', 'collaboratore'];
+function permessiDi(u) {
+  if (!u) return { sezioni: [], pubblica: false };
+  if (u.ruolo === 'admin') return { sezioni: SEZIONI_PERM.map(x => x[0]), pubblica: true };
+  const d = PERMESSI_DEF[u.ruolo] || { sezioni: [], pubblica: false }, p = u.permessi || {};
+  return { sezioni: Array.isArray(p.sezioni) ? p.sezioni.filter(k => SEZIONI_PERM.some(x => x[0] === k)) : d.sezioni, pubblica: typeof p.pubblica === 'boolean' ? p.pubblica : d.pubblica };
+}
+const puoSez = (u, k) => !!u && (u.ruolo === 'admin' || permessiDi(u).sezioni.includes(k));
+const puoPubblicare = u => !!u && (u.ruolo === 'admin' || permessiDi(u).pubblica);
+// chi vede tutti gli articoli della redazione (il collaboratore vede solo i suoi)
+const vedeTutti = u => !!u && (u.ruolo === 'admin' || (u.ruolo === 'redattore' && puoSez(u, 'articoli')));
 let authSecondaria = null;
 function appSecondaria() {
   // seconda istanza: crea nuovi utenti senza far uscire l'amministratore
@@ -2236,8 +2275,9 @@ const Store = {
     catch (e) { return null; }
   },
   async articoliRedazione(u) {
-    if (DEMO) return Object.values(demoLoad().articoli).map(clone);
-    const s = await FB.db.collection('articoli').get(); return s.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (DEMO) return Object.values(demoLoad().articoli).map(clone).filter(a => vedeTutti(u) || a.autoreUid === u.uid);
+    const q = vedeTutti(u) ? FB.db.collection('articoli') : FB.db.collection('articoli').where('autoreUid', '==', u.uid);
+    const s = await q.get(); return s.docs.map(d => ({ id: d.id, ...d.data() }));
   },
   nuovoId() { return DEMO ? uid() : FB.db.collection('articoli').doc().id; },
   async salvaArticolo(a, u) {
@@ -2245,7 +2285,7 @@ const Store = {
     a.modificato = Date.now();
     if (DEMO) { demoLoad().articoli[a.id] = a; demoSave(); }
     else await FB.db.collection('articoli').doc(a.id).set(a);
-    if (u.ruolo === 'admin') {
+    if (u.ruolo === 'admin' || (puoPubblicare(u) && (a.stato === 'pubblicato' || a.stato === 'pronto'))) {
       await Store.aggiornaMeta('indice', ix => {
         const l = (ix.articoli || []).filter(x => x.id !== a.id);
         if (a.stato === 'pubblicato') l.push(voceIndice(a));
@@ -2356,8 +2396,10 @@ const Store = {
     await FB.db.collection('utenti').doc(nuovo).set({ nome, utente: u, ruolo, creato: Date.now() });
   },
   async aggiornaUtente(id, campi) {
-    if (DEMO) { Object.assign(demoLoad().utenti[id], campi); demoSave(); return; }
-    await FB.db.collection('utenti').doc(id).update(campi);
+    // un valore null toglie il campo (es. permessi: null = torna ai permessi predefiniti del ruolo)
+    if (DEMO) { const u = demoLoad().utenti[id]; Object.entries(campi).forEach(([k, v]) => { if (v === null) delete u[k]; else u[k] = v; }); demoSave(); return; }
+    const c = {}; Object.entries(campi).forEach(([k, v]) => { c[k] = v === null ? firebase.firestore.FieldValue.delete() : v; });
+    await FB.db.collection('utenti').doc(id).update(c);
   },
   /* toglie il profilo: l'utente non può più entrare in redazione (i suoi articoli restano) */
   async eliminaUtente(id) {
@@ -4314,7 +4356,7 @@ function CambiaPassword({ chiudi, avvisa }) {
 function Redazione({ dati, ricarica }) {
   const [authU, setAuthU] = useState(undefined);
   const [utente, setUtente] = useState(null);
-  const [tab, setTab] = useState('home');
+  const [tabScelta, setTab] = useState('home');
   const [toast, setToast] = useState(null);
   const [cambioPw, setCambioPw] = useState(false);
   const timer = useRef(null);
@@ -4338,7 +4380,7 @@ function Redazione({ dati, ricarica }) {
   let corpo;
   if (authU === undefined || (authU && (!utente || utente === 'carico'))) corpo = <div className="vuoto">Caricamento…</div>;
   else if (!authU) corpo = <Accesso onEntrato={u => setAuthU({ ...u })} />;
-  else if (!['admin', 'redattore'].includes(utente.ruolo)) corpo = (
+  else if (!RUOLI_ATTIVI.includes(utente.ruolo)) corpo = (
     <div className="login">
       <h2>Account non attivo</h2>
       <p style={{ margin: 0 }}>{utente.ruolo === 'disattivato' ? 'Il tuo account è stato disattivato. Contatta l\'amministratore.' : 'Profilo non trovato: contatta l\'amministratore.'}</p>
@@ -4348,11 +4390,15 @@ function Redazione({ dati, ricarica }) {
   else if (cambioPw) corpo = <CambiaPassword chiudi={() => setCambioPw(false)} avvisa={avvisa} />;
   else {
     const admin = utente.ruolo === 'admin';
-    const tabs = [['home', 'Prima pagina'], ['articoli', 'Articoli'], ['agenda', 'Agenda'], ['sport', 'Sport'], ['foto', 'Foto'], ['stat', 'Statistiche'], ...(admin ? [['numeri', 'Numeri'], ['sponsor', 'Sponsor'], ['candidature', 'Candidature'], ['utenti', 'Utenti']] : [])];
+    const tabs = [['home', 'Prima pagina'], ['articoli', 'Articoli'], ['agenda', 'Agenda'], ['sport', 'Sport'], ['foto', 'Foto'], ['stat', 'Statistiche']].filter(([k]) => puoSez(utente, k))
+      .concat(admin ? [['numeri', 'Numeri'], ['sponsor', 'Sponsor'], ['candidature', 'Candidature'], ['utenti', 'Utenti'], ['permessi', 'Permessi']] : []);
+    // se la scheda scelta non è tra quelle abilitate si apre la prima disponibile
+    const tab = tabs.some(([k]) => k === tabScelta) ? tabScelta : (tabs[0] || [''])[0];
     const p = { utente, dati, ricarica, avvisa };
     corpo = <>
       <div className="adm-tabs"><div className="in">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div></div>
       <div className={'adm' + (tab === 'home' ? ' largo' : '')}>
+        {!tabs.length && <div className="vuoto">Il tuo account non ha ancora sezioni abilitate: chiedi all'amministratore.</div>}
         {tab === 'articoli' && <GestioneArticoli {...p} />}
         {tab === 'home' && <GestionePrimaPagina key={'pp-' + utente.uid} {...p} />}
         {tab === 'sport' && <GestioneSport {...p} />}
@@ -4363,6 +4409,7 @@ function Redazione({ dati, ricarica }) {
         {tab === 'sponsor' && admin && <GestioneSponsor {...p} />}
         {tab === 'candidature' && admin && <GestioneCandidature {...p} />}
         {tab === 'utenti' && admin && <GestioneUtenti {...p} />}
+        {tab === 'permessi' && admin && <GestionePermessi {...p} />}
       </div>
     </>;
   }
@@ -4372,8 +4419,8 @@ function Redazione({ dati, ricarica }) {
       <div className="adm-top"><div className="in">
         <a href="#/" className="adm-logo"><Marchio chiaro /><span className="adm-tag">Redazione</span></a>
         <div className="azioni">
-          {utente && utente !== 'carico' && <span className="adm-utente" style={{ fontSize: 14, opacity: .9 }}>{utente.nome || utente.utente}{utente.ruolo === 'admin' ? ' · amministratore' : ''}</span>}
-          {authU && utente && utente !== 'carico' && ['admin', 'redattore'].includes(utente.ruolo) && <button className="btn btn-s" onClick={() => setCambioPw(true)}><span className="solo-pc">Cambia password</span><span className="solo-tel">Password</span></button>}
+          {utente && utente !== 'carico' && <span className="adm-utente" style={{ fontSize: 14, opacity: .9 }}>{utente.nome || utente.utente}{utente.ruolo === 'admin' ? ' · amministratore' : utente.ruolo === 'collaboratore' ? ' · collaboratore' : ''}</span>}
+          {authU && utente && utente !== 'carico' && RUOLI_ATTIVI.includes(utente.ruolo) && <button className="btn btn-s" onClick={() => setCambioPw(true)}><span className="solo-pc">Cambia password</span><span className="solo-tel">Password</span></button>}
           <a className="btn btn-s" href="#/"><span className="solo-pc">Vai al sito</span><span className="solo-tel">Sito</span></a>
           {authU && <button className="btn btn-s" onClick={esci}>Esci</button>}
         </div>
@@ -4667,7 +4714,7 @@ function GestioneArticoli({ utente, dati, ricarica, avvisa }) {
     <div className="pannello" style={{ padding: '0 16px' }}>
       {lista === null ? <div className="vuoto">Caricamento…</div> : !vis.length ? <div className="vuoto">Nessun articolo.</div> :
         vis.map(a => {
-          const puo = admin || (a.autoreUid === utente.uid && a.stato !== 'pubblicato');
+          const puo = admin || (a.autoreUid === utente.uid && (a.stato !== 'pubblicato' || puoPubblicare(utente)));
           return (
             <div className="riga-adm" key={a.id}>
               {a.immagine ? <img src={imgUrl(a.immagine, 200)} style={posFoto(a.immagine)} alt="" /> : <div className="ph" />}
@@ -5314,8 +5361,9 @@ function Editor({ iniziale, utente, categorie, avvisa, chiudi, sport }) {
   const [a, setA] = useState(base);
   const [anteprima, setAnteprima] = useState(false);
   const [occ, setOcc] = useState(false);
-  const admin = utente.ruolo === 'admin';
-  const sola = !admin && (iniziale.stato === 'pubblicato' || iniziale.autoreUid !== utente.uid);
+  // "admin" qui vuol dire: può pubblicare (l'amministratore, o chi ha il permesso di pubblicare da solo)
+  const admin = puoPubblicare(utente);
+  const sola = utente.ruolo !== 'admin' && (iniziale.autoreUid !== utente.uid || (iniziale.stato === 'pubblicato' && !admin));
   const set = (k, v) => setA(x => ({ ...x, [k]: v }));
   const salva = async statoForzato => {
     if (!a.titolo.trim()) { avvisa('Il titolo è obbligatorio', true); return; }
@@ -5341,7 +5389,7 @@ function Editor({ iniziale, utente, categorie, avvisa, chiudi, sport }) {
           </>}
         </div>
       </div>
-      {sola && <div className="avviso-adm">Articolo già pubblicato: può modificarlo solo un amministratore.</div>}
+      {sola && <div className="avviso-adm">Puoi solo leggerlo: è già pubblicato, o è di un altro autore. Può modificarlo un amministratore.</div>}
       {!sola && admin && a.stato === 'pubblicato' && <div className="avviso-adm">Questo articolo è già online: salvando, le modifiche si vedono subito sul sito.</div>}
       {!sola && admin && a.stato !== 'pubblicato' && <div className="nota" style={{ marginBottom: 10 }}>Quando è a posto premi <b>Pronto per l'uscita</b>: andrà online insieme alla prossima edizione, dalla scheda Prima pagina.</div>}
       <div className={'ed-grid' + (anteprima ? ' mostra-prev' : '')}>
@@ -6300,14 +6348,14 @@ function GestioneUtenti({ utente, avvisa }) {
   return <>
     <div className="testa-adm"><h2 className="h-adm">Utenti</h2>
       {!form && <button className="btn btn-p" onClick={() => setForm({ nome: '', utente: '', password: '', ruolo: 'redattore' })}>+ Nuovo utente</button>}</div>
-    <p className="nota" style={{ marginTop: -6 }}>Crea qui gli accessi e comunica a ciascuno nome utente e password. I <b>redattori</b> scrivono articoli e li inviano in revisione, aggiornano sport e foto. Gli <b>amministratori</b> pubblicano e gestiscono tutto. Ognuno può cambiare la propria password con "Cambia password" in alto.</p>
+    <p className="nota" style={{ marginTop: -6 }}>Crea qui gli accessi e comunica a ciascuno nome utente e password. I <b>redattori</b> usano tutte le sezioni ma non pubblicano da soli; i <b>collaboratori</b> (esterni al giornale) vedono solo le sezioni a cui li abiliti e solo i propri articoli; gli <b>amministratori</b> pubblicano e gestiscono tutto. I permessi di ciascuno si cambiano nella scheda <b>Permessi</b>. Ognuno può cambiare la propria password con "Cambia password" in alto.</p>
     {form && <div className="pannello"><h3>Nuovo utente</h3>
       <div className="campi">
         <label className="campo"><span>Nome e cognome *</span><input className="input" value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} /></label>
         <label className="campo"><span>Nome utente *</span><input className="input" autoCapitalize="none" autoCorrect="off" spellCheck="false" value={form.utente} placeholder={suggerito || 'es. mario.rossi'} onChange={e => setForm({ ...form, utente: e.target.value })} /></label>
         <label className="campo"><span>Password * (almeno {PW_MIN} caratteri)</span><input className="input" autoComplete="off" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} /></label>
         <label className="campo"><span>Ruolo</span><select className="sel" value={form.ruolo} onChange={e => setForm({ ...form, ruolo: e.target.value })}>
-          <option value="redattore">Redattore</option><option value="admin">Amministratore</option></select></label>
+          <option value="redattore">Redattore</option><option value="collaboratore">Collaboratore (esterno)</option><option value="admin">Amministratore</option></select></label>
       </div>
       <div className="azioni" style={{ marginTop: 12 }}>
         <button className="btn btn-p" disabled={occ} onClick={crea}>{occ ? 'Creazione…' : 'Crea utente'}</button>
@@ -6320,13 +6368,74 @@ function GestioneUtenti({ utente, avvisa }) {
           <span className="avatar" style={{ width: 38, height: 38, fontSize: 14 }}>{iniziali(u.nome)}</span>
           <div className="t"><b>{u.nome || '(senza nome)'}{u.uid === utente.uid ? ' (tu)' : ''}</b><span className="nota">Utente: {u.utente || u.email || '—'}</span></div>
           <select className="sel" value={u.ruolo} disabled={u.uid === utente.uid} onChange={e => cambia(u, e.target.value)}>
-            <option value="redattore">Redattore</option><option value="admin">Amministratore</option><option value="disattivato">Disattivato</option>
-            {!['redattore', 'admin', 'disattivato'].includes(u.ruolo) && <option value={u.ruolo}>{u.ruolo}</option>}
+            <option value="redattore">Redattore</option><option value="collaboratore">Collaboratore</option><option value="admin">Amministratore</option><option value="disattivato">Disattivato</option>
+            {!['redattore', 'collaboratore', 'admin', 'disattivato'].includes(u.ruolo) && <option value={u.ruolo}>{u.ruolo}</option>}
           </select>
           {u.uid !== utente.uid && <button className="btn btn-s btn-d" onClick={() => elimina(u)}>Elimina</button>}
         </div>))}
     </div>
     <p className="nota"><b>Disattivato</b> blocca l'accesso ma tiene l'utente in elenco, per riattivarlo quando serve; <b>Elimina</b> lo toglie del tutto. In entrambi i casi i suoi articoli restano online. Un nome utente eliminato non si può riusare: per ridare l'accesso alla stessa persona (o se dimentica la password) creane uno nuovo con un nome diverso, es. mario.rossi2.</p>
+  </>;
+}
+
+/* ---------- permessi degli utenti (solo amministratori) ---------- */
+function GestionePermessi({ utente, avvisa }) {
+  const [l, setL] = useState(null);
+  const [occ, setOcc] = useState('');
+  const carica = useCallback(() => Store.utenti().then(x => setL(x.sort((a, b) => (RUOLI_ATTIVI.indexOf(a.ruolo) - RUOLI_ATTIVI.indexOf(b.ruolo)) || (a.nome || '').localeCompare(b.nome || ''))))
+    .catch(e => { avvisa(msgErrore(e), true); setL([]); }), [avvisa]);
+  useEffect(() => { carica(); }, [carica]);
+  const salva = async (u, permessi, msg) => {
+    setOcc(u.uid);
+    try { await Store.aggiornaUtente(u.uid, { permessi }); setL(x => x.map(y => y.uid === u.uid ? { ...y, permessi: permessi || undefined } : y)); avvisa(msg || 'Permessi aggiornati'); }
+    catch (e) { avvisa(msgErrore(e), true); }
+    setOcc('');
+  };
+  const sez = (u, k, on) => { const p = permessiDi(u); const sezioni = on ? [...new Set([...p.sezioni, k])] : p.sezioni.filter(x => x !== k); salva(u, { ...p, sezioni: SEZIONI_PERM.map(x => x[0]).filter(x => sezioni.includes(x)) }); };
+  const pubb = (u, on) => { const p = permessiDi(u); salva(u, { ...p, pubblica: on }); };
+  const ruolo = async (u, r) => {
+    setOcc(u.uid);
+    try { await Store.aggiornaUtente(u.uid, { ruolo: r, permessi: null }); avvisa('Ruolo aggiornato: permessi predefiniti del ' + RUOLI_NOME[r].toLowerCase()); carica(); }
+    catch (e) { avvisa(msgErrore(e), true); }
+    setOcc('');
+  };
+  const attivi = (l || []).filter(u => RUOLI_ATTIVI.includes(u.ruolo));
+  return <>
+    <div className="testa-adm"><h2 className="h-adm">Permessi</h2></div>
+    <p className="nota" style={{ marginTop: -6 }}>Scegli cosa può fare ogni persona. Gli <b>amministratori</b> possono tutto. Il <b>redattore</b> parte con tutte le sezioni ma non pubblica da solo; il <b>collaboratore</b>, esterno al giornale, parte solo con gli articoli e vede soltanto i propri. Le modifiche valgono dal prossimo accesso della persona.</p>
+    {l === null ? <div className="vuoto">Caricamento…</div> : <div className="perm-lista">
+      {attivi.map(u => {
+        const p = permessiDi(u), adm = u.ruolo === 'admin', pers = !!u.permessi && !adm;
+        return (
+          <div className={'perm-card' + (occ === u.uid ? ' occ' : '')} key={u.uid}>
+            <div className="perm-hd">
+              <span className="avatar" style={{ width: 38, height: 38, fontSize: 14 }}>{iniziali(u.nome)}</span>
+              <div className="t"><b>{u.nome || u.utente}{u.uid === utente.uid ? ' (tu)' : ''}</b><span className="nota">Utente: {u.utente || '—'}</span></div>
+              <select className="sel" value={u.ruolo} disabled={u.uid === utente.uid || !!occ} onChange={e => ruolo(u, e.target.value)} aria-label={'Ruolo di ' + (u.nome || u.utente)}>
+                {RUOLI_ATTIVI.map(r => <option key={r} value={r}>{RUOLI_NOME[r]}</option>)}
+              </select>
+            </div>
+            {adm ? <p className="nota perm-tutto">Può usare tutte le sezioni e pubblicare.</p> : <>
+              <div className="perm-sez">
+                {SEZIONI_PERM.map(([k, nome, descr]) => (
+                  <label key={k} className={'perm-op' + (p.sezioni.includes(k) ? ' on' : '')}>
+                    <input type="checkbox" checked={p.sezioni.includes(k)} disabled={!!occ} onChange={e => sez(u, k, e.target.checked)} />
+                    <span><b>{nome}</b><small>{descr}</small></span>
+                  </label>))}
+              </div>
+              <label className={'perm-op perm-pubb' + (p.pubblica ? ' on' : '')}>
+                <input type="checkbox" checked={p.pubblica} disabled={!!occ || !p.sezioni.includes('articoli')} onChange={e => pubb(u, e.target.checked)} />
+                <span><b>Può pubblicare da solo</b><small>i suoi articoli vanno online senza la revisione di un amministratore</small></span>
+              </label>
+              <div className="perm-piede">
+                <span className="nota">{pers ? 'Permessi personalizzati' : 'Permessi predefiniti del ' + RUOLI_NOME[u.ruolo].toLowerCase()}</span>
+                {pers && <button className="link-txt" disabled={!!occ} onClick={() => salva(u, null, 'Tornato ai permessi predefiniti')}>Torna ai predefiniti</button>}
+              </div>
+            </>}
+          </div>);
+      })}
+    </div>}
+    <p className="nota">Per aggiungere o togliere persone usa la scheda <b>Utenti</b>. Chi è disattivato non compare qui.</p>
   </>;
 }
 
