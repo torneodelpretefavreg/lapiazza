@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-22.3">
+<meta name="lp-versione" content="2026-12-22.4">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -400,10 +400,12 @@ table.clas tr.noi td{background:var(--bordeaux-ch);color:var(--bordeaux);font-we
 .riga-adm .ev-data{width:48px}
 .piu-letti{margin-bottom:14px}
 .pl-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.piu-letti ol{margin:0;padding-left:22px}
-.piu-letti li{padding:6px 0;border-bottom:1px solid var(--line);display:list-item}
-.piu-letti li a{font-weight:600}
-.piu-letti li span{float:right;font-weight:800;color:var(--bordeaux);margin-left:10px}
+.piu-letti ol{margin:0;padding:0;list-style:none;counter-reset:pl}
+.piu-letti li{counter-increment:pl;display:flex;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.piu-letti li:last-child{border-bottom:0}
+.piu-letti li::before{content:counter(pl) ".";flex:0 0 22px;font-weight:600;color:var(--muted)}
+.piu-letti li a{flex:1;min-width:0;font-weight:600}
+.piu-letti li span{flex:none;font-weight:800;color:var(--bordeaux)}
 /* editor foto */
 .fe-ov{position:fixed;inset:0;z-index:200;background:#141012;display:flex;flex-direction:column;color:#fff}
 .fe-testa{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid rgba(255,255,255,.08)}
