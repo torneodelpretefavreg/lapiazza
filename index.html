@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-22.4">
+<meta name="lp-versione" content="2026-12-22.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1581,10 +1581,10 @@ const ALLINEA = { s: 'left', c: 'center', d: 'right', g: 'justify' };
 function md(t) {
   return String(t || '').replace(/\r/g, '').split(/\n\s*\n/).map(b => {
     b = b.trim(); if (!b) return '';
-    // {c} all'inizio del blocco = centrato, {d} = a destra, {g} = giustificato
+    // {c} all'inizio del blocco = centrato, {d} = a destra; {s} e {g} (vecchio giustificato) = a sinistra, come tutti gli articoli
     const al = b.match(/^\{([sdcg])\}[ \t]*/); if (al) b = b.slice(al[0].length).trim();
     const h = mdBlocco(b);
-    return al && h ? h.replace(/^<(p|h2|blockquote|ul|ol)/, '<$1 style="text-align:' + ALLINEA[al[1]] + '"') : h;
+    return al && (al[1] === 'c' || al[1] === 'd') && h ? h.replace(/^<(p|h2|blockquote|ul|ol)/, '<$1 style="text-align:' + ALLINEA[al[1]] + '"') : h;
   }).join('');
 }
 function mdBlocco(b) {
@@ -5158,7 +5158,7 @@ function mdDaHtml(radice) {
   const pulisci = t => t.split('\n').map(r => r.replace(/^ +| +$/g, '')).join('\n').replace(/\n{2,}/g, '\n').trim();
   const BLOCCO = /^(P|DIV|H[1-6]|BLOCKQUOTE|UL|OL|LI|PRE|SECTION|ARTICLE|HEADER|FOOTER|ASIDE|MAIN|NAV|TABLE|THEAD|TBODY|TFOOT|TR|TD|TH|FIGURE|FIGCAPTION|HR|DL|DT|DD|ADDRESS)$/;
   const haBlocchi = n => [...n.children].some(c => BLOCCO.test(c.tagName));
-  const allin = n => { const a = String((n.style && n.style.textAlign) || (n.getAttribute && n.getAttribute('align')) || '').toLowerCase(); return a === 'center' ? 'c' : a === 'right' || a === 'end' ? 'd' : a === 'justify' ? 'g' : a === 'left' || a === 'start' ? 's' : ''; };
+  const allin = n => { const a = String((n.style && n.style.textAlign) || (n.getAttribute && n.getAttribute('align')) || '').toLowerCase(); return a === 'center' ? 'c' : a === 'right' || a === 'end' ? 'd' : a === 'justify' ? '' : a === 'left' || a === 'start' ? 's' : ''; };
   let alCorr = '';
   const pre = a => a && a !== 's' ? '{' + a + '} ' : '';
   let sciolti = [];
@@ -5359,7 +5359,7 @@ function EditorTesto({ valore, onChange, placeholder }) {
         <B t="Togli la formattazione" onClick={pulisciFormato}><RtIco k="pulisci" /></B>
       </div>
       {allApri && !semplice && <div className="rt-tendina" role="menu" aria-label="Allineamento del testo" style={{ left: posAll }}>
-        {[['s', 'A sinistra', 'justifyLeft'], ['c', 'Al centro', 'justifyCenter'], ['d', 'A destra', 'justifyRight'], ['g', 'Giustificato', 'justifyFull']].map(([k, t, c]) =>
+        {[['s', 'A sinistra', 'justifyLeft'], ['c', 'Al centro', 'justifyCenter'], ['d', 'A destra', 'justifyRight']].map(([k, t, c]) =>
           <B key={k} t={t} on={(st.al || 's') === k} onClick={() => { cmd(c); setAllApri(false); }}><RtIco k={k} /><span>{t}</span></B>)}
       </div>}
       {link !== null && !semplice && <div className="rt-link">
