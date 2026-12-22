@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-22.2">
+<meta name="lp-versione" content="2026-12-22.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -527,6 +527,26 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.55}
 .rt-link{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line);background:var(--bg)}
 .rt-link .input{flex:1;min-width:0}
 .rt-menu{display:inline-flex}
+.cat-nuova{display:flex;gap:8px;align-items:center}
+.cat-nuova .input{flex:1;min-width:0}
+.cat-lista{padding:4px 16px}
+.cat-riga{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line);transition:opacity .15s}
+.cat-riga:last-child{border-bottom:0}
+.cat-riga.occ{opacity:.55}
+.cat-ord{display:flex;gap:2px;flex:none}
+.cat-ord .ico-btn{width:30px;height:30px;cursor:pointer}
+.cat-ord .ico-btn:disabled{opacity:.3;cursor:default}
+.cat-col{position:relative;width:30px;height:30px;border-radius:50%;flex:none;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 0 0 1px var(--line);overflow:hidden}
+.cat-col input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:0;padding:0}
+.cat-t{flex:1;min-width:140px;display:flex;flex-direction:column}
+.cat-t b{font-size:16.5px}
+.cat-t small{font-size:12.5px;color:var(--muted)}
+.cat-rin{flex:1;display:flex;gap:6px;align-items:center;min-width:220px}
+.cat-rin .input{flex:1;min-width:0}
+.cat-az{display:flex;gap:6px;flex:none}
+.cat-elim{flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#FBEFEF;border:1px solid #EFC9C9;border-radius:12px;padding:10px 12px;font-size:14px}
+.cat-elim .sel{width:auto}
+@media(max-width:640px){.cat-az{width:100%;justify-content:flex-end}}
 .perm-lista{display:grid;gap:14px;margin-bottom:14px}
 .perm-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;transition:opacity .15s}
 .perm-card.occ{opacity:.6}
@@ -2644,7 +2664,10 @@ function Social({ social, chiaro }) {
     </div>
   );
 }
+// colori scelti dalla redazione nella scheda Categorie (hanno la precedenza su quelli predefiniti)
+let COLORI_UTENTE = {};
 function coloreCat(c) {
+  if (COLORI_UTENTE[c]) return COLORI_UTENTE[c];
   if (COLORI_CAT[c]) return COLORI_CAT[c];
   let h = 0; for (const ch of String(c || '')) h = (h * 31 + ch.charCodeAt(0)) % 360;
   return `hsl(${h} 55% 40%)`;
@@ -4391,7 +4414,7 @@ function Redazione({ dati, ricarica }) {
   else {
     const admin = utente.ruolo === 'admin';
     const tabs = [['home', 'Prima pagina'], ['articoli', 'Articoli'], ['agenda', 'Agenda'], ['sport', 'Sport'], ['foto', 'Foto'], ['stat', 'Statistiche']].filter(([k]) => puoSez(utente, k))
-      .concat(admin ? [['numeri', 'Numeri'], ['sponsor', 'Sponsor'], ['candidature', 'Candidature'], ['utenti', 'Utenti'], ['permessi', 'Permessi']] : []);
+      .concat(admin ? [['categorie', 'Categorie'], ['numeri', 'Numeri'], ['sponsor', 'Sponsor'], ['candidature', 'Candidature'], ['utenti', 'Utenti'], ['permessi', 'Permessi']] : []);
     // se la scheda scelta non è tra quelle abilitate si apre la prima disponibile
     const tab = tabs.some(([k]) => k === tabScelta) ? tabScelta : (tabs[0] || [''])[0];
     const p = { utente, dati, ricarica, avvisa };
@@ -4410,6 +4433,7 @@ function Redazione({ dati, ricarica }) {
         {tab === 'candidature' && admin && <GestioneCandidature {...p} />}
         {tab === 'utenti' && admin && <GestioneUtenti {...p} />}
         {tab === 'permessi' && admin && <GestionePermessi {...p} />}
+        {tab === 'categorie' && admin && <GestioneCategorie {...p} />}
       </div>
     </>;
   }
@@ -5757,7 +5781,7 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     <div className="pp-pan-hd"><b>Impostazioni generali</b><button className="ico-btn" onClick={() => setSel(null)} aria-label="Chiudi">✕</button></div>
     <div className="campi" style={{ gridTemplateColumns: '1fr' }}>
       <label className="campo"><span>Periodicità del cartaceo</span><input className="input" value={(L.testata || {}).periodicita || ''} placeholder="Bimestrale" onChange={e => setL(x => ({ ...x, testata: { ...(x.testata || {}), periodicita: e.target.value } }))} /></label>
-      <label className="campo"><span>Categorie (separate da virgola)</span><textarea className="input" style={{ minHeight: 70 }} value={catTxt} onChange={e => setCatTxt(e.target.value)} /></label>
+      <div className="campo"><span>Categorie</span><p className="nota" style={{ margin: 0 }}>Si aggiungono, rinominano, colorano e tolgono nella scheda <b>Categorie</b> della redazione.</p></div>
       <label className="campo"><span>Testo a piè di pagina</span><input className="input" value={L.footer || ''} onChange={e => setL(x => ({ ...x, footer: e.target.value }))} /></label>
     </div>
     <fieldset className="fs" style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
@@ -6378,6 +6402,121 @@ function GestioneUtenti({ utente, avvisa }) {
   </>;
 }
 
+/* ---------- categorie degli articoli (solo amministratori) ---------- */
+const CAT_BLOCCATE = { Sport: 'usata dalla sezione Sport', Cinema: 'usata dalla sezione Cinema' };
+async function aggiornaLayoutCategorie(fn) {
+  await Store.aggiornaMeta('layout', l => fn(l));
+  const b = await Store.bozzaLayout().catch(() => null);
+  if (b) await Store.salvaBozzaLayout(fn(b));
+}
+function GestioneCategorie({ utente, dati, ricarica, avvisa }) {
+  const iniz = dati.layout.categorie && dati.layout.categorie.length ? dati.layout.categorie : CATEGORIE_DEFAULT;
+  const [lista, setLista] = useState(iniz);
+  const [colori, setColori] = useState(dati.layout.coloriCat || {});
+  const [arts, setArts] = useState(null);
+  const [nuova, setNuova] = useState('');
+  const [rin, setRin] = useState(null);     // { vecchio, nome }
+  const [elim, setElim] = useState(null);   // { nome, verso }
+  const [occ, setOcc] = useState('');
+  const caricaArt = useCallback(() => Store.articoliRedazione(utente).then(setArts).catch(() => setArts([])), [utente]);
+  useEffect(() => { caricaArt(); }, [caricaArt]);
+  const conta = c => (arts || []).filter(a => a.categoria === c).length;
+  const esiste = (n, tranne) => lista.some(x => x !== tranne && norm(x) === norm(n));
+  const salvaLista = async (l, col, msg) => {
+    await aggiornaLayoutCategorie(x => ({ ...x, categorie: l, coloriCat: col }));
+    setLista(l); setColori(col); COLORI_UTENTE = col; if (msg) avvisa(msg); ricarica();
+  };
+  const esegui = async (chi, f) => { setOcc(chi); try { await f(); } catch (e) { avvisa(msgErrore(e), true); } setOcc(''); };
+  // sposta gli articoli (e i blocchi "Ultimi articoli" filtrati) da una categoria a un'altra
+  const spostaArticoli = async (da, a) => {
+    const l = (arts || []).filter(x => x.categoria === da);
+    for (const x of l) await Store.salvaArticolo({ ...x, categoria: a }, utente);
+    return l.length;
+  };
+  const aggiungi = () => {
+    const n = nuova.trim().replace(/\s+/g, ' ');
+    if (!n) return;
+    if (n.length > 30) { avvisa('Nome troppo lungo (massimo 30 caratteri)', true); return; }
+    if (esiste(n)) { avvisa('Questa categoria c\'è già', true); return; }
+    esegui('+', async () => { await salvaLista([...lista, n], colori, `Categoria "${n}" aggiunta`); setNuova(''); });
+  };
+  const muovi = (i, d) => { const l = [...lista]; const j = i + d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; esegui(lista[i], () => salvaLista(l, colori)); };
+  const colore = (c, v) => esegui(c, () => salvaLista(lista, { ...colori, [c]: v }));
+  const coloreDefault = c => { const col = { ...colori }; delete col[c]; esegui(c, () => salvaLista(lista, col, 'Colore predefinito')); };
+  const rinomina = () => {
+    const { vecchio } = rin, n = rin.nome.trim().replace(/\s+/g, ' ');
+    if (!n || n === vecchio) { setRin(null); return; }
+    if (n.length > 30) { avvisa('Nome troppo lungo (massimo 30 caratteri)', true); return; }
+    if (esiste(n, vecchio)) { avvisa('Esiste già una categoria con questo nome', true); return; }
+    esegui(vecchio, async () => {
+      const k = await spostaArticoli(vecchio, n);
+      const col = { ...colori }; col[n] = coloreCat(vecchio); delete col[vecchio]; // il colore resta quello di prima
+      const l = lista.map(x => x === vecchio ? n : x);
+      await aggiornaLayoutCategorie(x => ({ ...x, categorie: l, coloriCat: col, blocchi: (x.blocchi || []).map(b => b.categoria === vecchio ? { ...b, categoria: n } : b) }));
+      setLista(l); setColori(col); COLORI_UTENTE = col; setRin(null);
+      avvisa(`Rinominata in "${n}"` + (k ? ` (${k} articol${k === 1 ? 'o aggiornato' : 'i aggiornati'})` : ''));
+      await caricaArt(); ricarica();
+    });
+  };
+  const elimina = () => {
+    const { nome, verso } = elim, k = conta(nome);
+    if (k && !verso) { avvisa('Scegli dove spostare gli articoli', true); return; }
+    esegui(nome, async () => {
+      if (k) await spostaArticoli(nome, verso);
+      const col = { ...colori }; delete col[nome];
+      const l = lista.filter(x => x !== nome);
+      await aggiornaLayoutCategorie(x => ({ ...x, categorie: l, coloriCat: col, blocchi: (x.blocchi || []).map(b => b.categoria === nome ? { ...b, categoria: k ? verso : '' } : b) }));
+      setLista(l); setColori(col); COLORI_UTENTE = col; setElim(null);
+      avvisa(`Categoria "${nome}" tolta` + (k ? `: ${k} articol${k === 1 ? 'o spostato' : 'i spostati'} in "${verso}"` : ''));
+      await caricaArt(); ricarica();
+    });
+  };
+  return <>
+    <div className="testa-adm"><h2 className="h-adm">Categorie</h2></div>
+    <p className="nota" style={{ marginTop: -6 }}>Le sezioni in cui si dividono gli articoli: compaiono nell'editor, nell'archivio e nella ricerca, nell'ordine scelto qui. Le modifiche valgono subito sul sito. Se rinomini una categoria, i suoi articoli si aggiornano da soli; se la togli, scegli dove spostarli.</p>
+    <div className="pannello cat-nuova">
+      <input className="input" value={nuova} maxLength={30} placeholder="Nuova categoria, es. Scuola" onChange={e => setNuova(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') aggiungi(); }} />
+      <button className="btn btn-p" disabled={!nuova.trim() || !!occ} onClick={aggiungi}>+ Aggiungi</button>
+    </div>
+    <div className="pannello cat-lista">
+      {lista.map((c, i) => {
+        const k = conta(c), blocc = CAT_BLOCCATE[c];
+        return (
+          <div className={'cat-riga' + (occ === c ? ' occ' : '')} key={c}>
+            <span className="cat-ord">
+              <button className="ico-btn" disabled={i === 0 || !!occ} onClick={() => muovi(i, -1)} aria-label={'Sposta su: ' + c}>↑</button>
+              <button className="ico-btn" disabled={i === lista.length - 1 || !!occ} onClick={() => muovi(i, 1)} aria-label={'Sposta giù: ' + c}>↓</button>
+            </span>
+            <label className="cat-col" title="Cambia colore" style={{ background: coloreCat(c) }}>
+              <input type="color" value={/^#[0-9a-f]{6}$/i.test(coloreCat(c)) ? coloreCat(c) : '#8e1b2c'} disabled={!!occ} onChange={e => colore(c, e.target.value)} aria-label={'Colore di ' + c} />
+            </label>
+            {rin && rin.vecchio === c
+              ? <span className="cat-rin">
+                  <input className="input" autoFocus value={rin.nome} maxLength={30} onChange={e => setRin({ ...rin, nome: e.target.value })} onKeyDown={e => { if (e.key === 'Enter') rinomina(); if (e.key === 'Escape') setRin(null); }} />
+                  <button className="btn btn-s btn-p" disabled={!!occ} onClick={rinomina}>Salva</button>
+                  <button className="btn btn-s" onClick={() => setRin(null)}>Annulla</button>
+                </span>
+              : <span className="cat-t"><b style={{ color: coloreCat(c) }}>{c}</b><small>{arts === null ? '…' : k + (k === 1 ? ' articolo' : ' articoli')}{blocc ? ' · ' + blocc : ''}{colori[c] ? <> · <button className="link-txt" onClick={() => coloreDefault(c)}>colore predefinito</button></> : null}</small></span>}
+            {!(rin && rin.vecchio === c) && <span className="cat-az">
+              <button className="btn btn-s" disabled={!!blocc || !!occ} title={blocc ? 'Non si può rinominare: ' + blocc : ''} onClick={() => { setElim(null); setRin({ vecchio: c, nome: c }); }}>Rinomina</button>
+              <button className="btn btn-s btn-d" disabled={!!blocc || !!occ || lista.length <= 1} title={blocc ? 'Non si può togliere: ' + blocc : ''} onClick={() => { setRin(null); setElim({ nome: c, verso: '' }); }}>Togli</button>
+            </span>}
+            {elim && elim.nome === c && <div className="cat-elim">
+              {k ? <>
+                <span>Ha <b>{k}</b> articol{k === 1 ? 'o' : 'i'}: spostal{k === 1 ? 'o' : 'i'} in</span>
+                <select className="sel" value={elim.verso} onChange={e => setElim({ ...elim, verso: e.target.value })}>
+                  <option value="">scegli…</option>{lista.filter(x => x !== c).map(x => <option key={x}>{x}</option>)}
+                </select>
+              </> : <span>Nessun articolo in questa categoria.</span>}
+              <button className="btn btn-s btn-d" disabled={!!occ || (k > 0 && !elim.verso)} onClick={elimina}>Togli «{c}»</button>
+              <button className="btn btn-s" onClick={() => setElim(null)}>Annulla</button>
+            </div>}
+          </div>);
+      })}
+    </div>
+  </>;
+}
+
 /* ---------- permessi degli utenti (solo amministratori) ---------- */
 function GestionePermessi({ utente, avvisa }) {
   const [l, setL] = useState(null);
@@ -6450,7 +6589,7 @@ function App() {
     try {
       const nomi = ['indice', 'layout', 'sport', 'gallerie', 'numeri', 'agenda', 'sponsor'];
       const v = await Promise.all(nomi.map(n => Store.meta(n).catch(() => clone(META_DEFAULT[n]))));
-      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conSocial(conArchivio(conOggi(conCollabora(conSponsor(conCinema(d.layout)))))); setDati(d); setErrore('');
+      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conSocial(conArchivio(conOggi(conCollabora(conSponsor(conCinema(d.layout)))))); COLORI_UTENTE = d.layout.coloriCat || {}; setDati(d); setErrore('');
     } catch (e) { console.error(e); setErrore('Impossibile caricare i contenuti. Riprova più tardi.'); }
   }, []);
   useEffect(() => { carica(); }, [carica]);
