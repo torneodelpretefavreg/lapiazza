@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-26.2">
+<meta name="lp-versione" content="2026-12-26.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1368,6 +1368,16 @@ a.og-link:hover .og-big{color:var(--bordeaux)}
 .arch-th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--bg-2);filter:sepia(.12)}
 .arch-th span{font-size:13px;line-height:1.3;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .arch-cred{margin-top:28px;max-width:760px}
+.ev-alb{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.ev-alb a{color:var(--ink);display:block;min-width:0}
+.ev-alb-f{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr .5fr;gap:4px;aspect-ratio:1;border-radius:14px;overflow:hidden;margin-bottom:12px;background:var(--bg-2)}
+.ev-alb-f img{width:100%;height:100%;object-fit:cover;min-height:0;transition:filter .2s}
+.ev-alb-f img:first-child{grid-column:1/-1}
+.ev-alb a:hover img{filter:brightness(1.07)}
+.ev-alb a:hover b{color:var(--bordeaux)}
+.ev-alb b{display:block;font-family:var(--font-t);font-weight:800;font-size:17px;letter-spacing:-.02em;line-height:1.2}
+.ev-alb small{color:var(--muted);font-size:13.5px}
+@media(max-width:860px){.ev-alb{grid-template-columns:1fr 1fr;gap:20px 12px}.ev-alb b{font-size:15px}}
 .arch-cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .arch-cat-v{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:var(--scuro);color:#fff;display:block}
 .arch-cat-v img{width:100%;height:100%;object-fit:cover;opacity:.75;filter:sepia(.2);transition:transform .3s,opacity .3s}
@@ -1749,7 +1759,7 @@ const META_DEFAULT = {
 };
 const TIPI_BLOCCO = {
   apertura: 'Articolo d\'apertura', riga: 'Riga di articoli scelti', ultimi: 'Ultimi articoli (automatico)',
-  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Scrivi con noi (invito a collaborare)', social: 'Seguici sui social', sponsor: 'Sponsor del giornale', banner: 'Banner sotto il menu (si gestiscono in Sport → Banner)', oggi: 'Fabbrico oggi: meteo, cinema, sport, agenda', archivio: 'Com\'eravamo: la foto storica del giorno', avviso: 'Avviso / banner'
+  agenda: 'Prossimi appuntamenti (Agenda)', sport: 'Sport: risultati e articoli', cinema: 'Cinema Castello: in sala e recensioni', galleria: 'Galleria fotografica', numero: 'Ultimo numero cartaceo', invito: 'Scrivi con noi (invito a collaborare)', social: 'Seguici sui social', sponsor: 'Sponsor del giornale', banner: 'Banner sotto il menu (si gestiscono in Sport → Banner)', oggi: 'Fabbrico oggi: meteo, cinema, sport, agenda', archivio: 'Com\'eravamo: la foto storica del giorno', eventi: 'Foto degli eventi (dal sito della Pro Loco)', avviso: 'Avviso / banner'
 };
 function voceIndice(a) {
   return {
@@ -2243,6 +2253,17 @@ function conArchivio(l) {
     bl.splice(i, 0, { id: 'barchivio', tipo: 'archivio' });
   }
   return { ...l, blocchi: bl, archivioV1: true };
+}
+// "Com'è andata" (foto degli eventi) subito sotto "Com'eravamo"; aggiunto una volta sola
+function conEventi(l) {
+  if (!l || l.eventiV1) return l;
+  const bl = [...(l.blocchi || [])];
+  if (bl.length && !bl.some(b => b.tipo === 'eventi')) {
+    let i = bl.findIndex(b => b.tipo === 'archivio');
+    if (i >= 0) i += 1; else { i = bl.findIndex(b => b.tipo === 'sponsor'); if (i < 0) i = bl.findIndex(b => b.tipo === 'invito'); if (i < 0) i = bl.length; }
+    bl.splice(i, 0, { id: 'beventi', tipo: 'eventi' });
+  }
+  return { ...l, blocchi: bl, eventiV1: true };
 }
 function conCollabora(l) {
   if (!l || l.collaboraV1) return l;
@@ -3602,6 +3623,7 @@ function Home({ dati, pubblicati, editor }) {
       case 'banner': { if (!editor) return null; const l = bannerHome(dati.sport); return l.length ? <div key={b.id} className="home-banner fascia"><BannerSport banner={l} /></div> : null; }
       case 'oggi': return <BloccoOggi key={b.id} dati={dati} />;
       case 'archivio': return <BloccoArchivio key={b.id} />;
+      case 'eventi': return <BloccoEventi key={b.id} />;
       case 'agenda': return evProssimi(dati.agenda).length ? <BloccoAgenda key={b.id} agenda={dati.agenda} n={b.n} /> : null;
       case 'avviso': return b.testo ? (b.link ? <a key={b.id} className="avviso" href={b.link}>{b.testo}</a> : <div key={b.id} className="avviso">{b.testo}</div>) : null;
       default: return null;
@@ -4123,6 +4145,43 @@ function PaginaArchivio({ cat }) {
     </div>
   );
 }
+/* ---------- foto degli eventi: stesso elenco del sito della Pro Loco (archivio-storico/dati/eventi.json) ---------- */
+let evFotoMem = null, evFotoProm = null;
+function albumDaEventi(j) {
+  const cat = j.categorie || [], foto = j.foto || [];
+  return cat.filter(c => foto.some(f => f.c === c.k)).map(c => {
+    const pa = cat.find(x => x.k === c.padre), [anno, ...ed] = String(c.nome || '').split(' · ');
+    const l = foto.filter(f => f.c === c.k), cop = (c.cover || []).map(id => l.find(f => f.id === id)).filter(Boolean);
+    const m = /^(\d{4})-(\d\d)/.exec(c.data || '');
+    const una = f => ({ id: f.id, url: ARCH_FOTO + 'eventi/foto/' + f.id + '.jpg', mini: ARCH_FOTO + 'eventi/mini/' + f.id + '.jpg', didascalia: f.t || '' });
+    return { id: String(c.k).replace(/\//g, '-'), titolo: pa ? pa.nome + ' ' + anno : c.nome, data: c.data || '', quando: m ? MESI[+m[2] - 1] + ' ' + m[1] : '', descrizione: [...ed, c.desc].filter(Boolean).join(' · '), foto: l.map(una), cop: (cop.length ? cop : l).map(una), daProLoco: true };
+  });
+}
+function useFotoEventi() {
+  const [a, setA] = useState(evFotoMem);
+  useEffect(() => {
+    if (evFotoMem) return;
+    if (!evFotoProm) evFotoProm = fetch(ARCH_FOTO + 'dati/eventi.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => (evFotoMem = ordinaAlbum(albumDaEventi(j)))).catch(e => { evFotoProm = null; throw e; });
+    let vivo = true; evFotoProm.then(x => vivo && setA(x)).catch(() => vivo && setA([]));
+    return () => { vivo = false; };
+  }, []);
+  return a;
+}
+function BloccoEventi() {
+  const al = useFotoEventi();
+  if (!al || !al.length) return null;
+  const tot = al.reduce((n, a) => n + a.foto.length, 0);
+  return (
+    <section className="sez">
+      <SezHd t="Com'è andata" sub="Le foto degli eventi del paese" link="#/foto" label={'Tutte le ' + tot + ' foto'} />
+      <div className="ev-alb">{al.slice(0, 4).map(a => (
+        <a key={a.id} href={'#/foto/' + a.id}>
+          <div className="ev-alb-f">{a.cop.slice(0, 3).map((f, i) => <img key={f.id} src={i ? f.mini : f.url} alt={i ? '' : f.didascalia} loading="lazy" />)}</div>
+          <b>{a.titolo}</b><small>{[a.quando, a.foto.length + ' foto'].filter(Boolean).join(' · ')}</small>
+        </a>))}</div>
+    </section>
+  );
+}
 function AnteprimaArchivio() {
   const a = useArchivioFoto();
   if (!a || a.errore || !a.foto.length) return null;
@@ -4142,16 +4201,18 @@ function PaginaFoto(p) {
 }
 function PaginaAlbum({ gallerie, albumId }) {
   const [lb, setLb] = useState(null);
-  const al = ordinaAlbum(gallerie.album);
+  const ev = useFotoEventi();
+  const al = ordinaAlbum([...(gallerie.album || []), ...(ev || [])]);
   if (albumId) {
     const a = al.find(x => x.id === albumId);
+    if (!a && !ev) return <div className="vuoto">Caricamento…</div>;
     if (!a) return <div className="vuoto">Album non trovato.</div>;
     const f = a.foto || [];
     return (
       <div>
         <a href="#/foto" className="indietro"><IcoIndietro /> Tutti gli album</a>
-        <div className="pag-hd" style={{ marginTop: 14 }}><h1>{a.titolo}</h1><p>{[fmtGiornoLungo(a.data), f.length + ' foto', a.descrizione].filter(Boolean).join(' · ')}</p></div>
-        {f.length ? <div className="strip">{f.map((x, i) => <img key={i} src={imgUrl(x.url, 500)} style={posFoto(x.url)} alt={x.didascalia || ''} loading="lazy" onClick={() => setLb(i)} />)}</div>
+        <div className="pag-hd" style={{ marginTop: 14 }}><h1>{a.titolo}</h1><p>{[a.daProLoco ? (a.descrizione ? '' : a.quando) : fmtGiornoLungo(a.data), f.length + ' foto', a.descrizione].filter(Boolean).join(' · ')}</p></div>
+        {f.length ? <div className="strip">{f.map((x, i) => <img key={i} src={x.mini || imgUrl(x.url, 500)} style={posFoto(x.url)} alt={x.didascalia || ''} loading="lazy" onClick={() => setLb(i)} />)}</div>
           : <div className="vuoto">Nessuna foto in questo album.</div>}
         {lb != null && <Lightbox foto={f} i={lb} chiudi={() => setLb(null)} />}
       </div>
@@ -4160,11 +4221,11 @@ function PaginaAlbum({ gallerie, albumId }) {
   return (
     <div>
       <div className="pag-hd"><h1>Foto</h1><p>Gli eventi e la vita del paese per immagini, di oggi e di ieri</p></div>
-      {!al.length ? <div className="vuoto">Presto qui gli album degli eventi del paese.</div> :
+      {!al.length ? <div className="vuoto">{ev ? 'Presto qui gli album degli eventi del paese.' : 'Caricamento…'}</div> :
         <div className="album-gr">{al.map(a => (
           <a key={a.id} href={'#/foto/' + a.id} className="card">
-            {a.foto && a.foto[0] ? <img className="card-img" src={imgUrl(a.foto[0].url, 600)} style={posFoto(a.foto[0].url)} alt="" loading="lazy" /> : <div className="card-img" />}
-            <div className="card-c"><h3>{a.titolo}</h3><div className="meta">{fmtGiornoLungo(a.data)} · {(a.foto || []).length} foto</div></div>
+            {a.cop ? <img className="card-img" src={a.cop[0].url} alt="" loading="lazy" /> : a.foto && a.foto[0] ? <img className="card-img" src={imgUrl(a.foto[0].url, 600)} style={posFoto(a.foto[0].url)} alt="" loading="lazy" /> : <div className="card-img" />}
+            <div className="card-c"><h3>{a.titolo}</h3><div className="meta">{a.quando || fmtGiornoLungo(a.data)} · {(a.foto || []).length} foto</div></div>
           </a>))}
         </div>}
       <AnteprimaArchivio />
@@ -5703,7 +5764,7 @@ function GestionePrimaPagina({ utente, dati, ricarica, avvisa }) {
     Promise.all([Store.bozzaLayout().catch(() => null), Store.articoliRedazione(utente).catch(() => [])]).then(([b, arts]) => {
       if (!ok) return;
       setPronti(arts.filter(a => a.stato === 'pronto'));
-      if (b) { b = conSocial(conArchivio(conOggi(conCollabora(conSponsor(conCinema(b)))))); setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
+      if (b) { b = conSocial(conEventi(conArchivio(conOggi(conCollabora(conSponsor(conCinema(b))))))); setL(b); setCatTxt((b.categorie || CATEGORIE_DEFAULT).join(', ')); setSalvato(normLayout(b)); }
       else setSalvato(normLayout(dati.layout));
       setPronto(true);
     });
@@ -6667,7 +6728,7 @@ function App() {
     try {
       const nomi = ['indice', 'layout', 'sport', 'gallerie', 'numeri', 'agenda', 'sponsor'];
       const v = await Promise.all(nomi.map(n => Store.meta(n).catch(() => clone(META_DEFAULT[n]))));
-      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conSocial(conArchivio(conOggi(conCollabora(conSponsor(conCinema(d.layout)))))); COLORI_UTENTE = d.layout.coloriCat || {}; setDati(d); setErrore('');
+      const d = {}; nomi.forEach((n, i) => { d[n] = v[i]; }); d.layout = conSocial(conEventi(conArchivio(conOggi(conCollabora(conSponsor(conCinema(d.layout))))))); COLORI_UTENTE = d.layout.coloriCat || {}; setDati(d); setErrore('');
     } catch (e) { console.error(e); setErrore('Impossibile caricare i contenuti. Riprova più tardi.'); }
   }, []);
   useEffect(() => { carica(); }, [carica]);
