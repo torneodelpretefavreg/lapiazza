@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-26.1">
+<meta name="lp-versione" content="2026-12-26.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1151,6 +1151,11 @@ a.t-orecchio:hover b{color:var(--bordeaux)}
 .sq-scelta a:hover{border-color:var(--ink-2)}
 .sq-scelta a.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .sq-scelta a.on small{color:var(--ocra)}
+.sq-gruppo{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;margin:-14px 0 24px;padding:2px}
+.sq-gruppo::-webkit-scrollbar{display:none}
+.sq-gruppo a{flex:none;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14.5px;white-space:nowrap}
+.sq-gruppo a:hover{border-color:var(--ink-2)}
+.sq-gruppo a.on{background:var(--bordeaux);border-color:var(--bordeaux);color:#fff}
 .sq-sez{margin-bottom:60px}
 .sq-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:3px solid var(--ink);padding-top:14px;margin-bottom:22px}
 .sq-hd h2{font-family:var(--font-t);font-weight:800;font-size:clamp(30px,4vw,44px);letter-spacing:-.04em;line-height:1.02;margin:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -1888,9 +1893,9 @@ function leggiGareFipav(html) {
 }
 /* Pos, Squadra, Punti, PG, PV, PP, SF, SS… */
 const leggiClassificaFipav = html => righeFipav(html).filter(c => c.length >= 8 && /^\d+$/.test(cellaF(c[0])) && /^-?\d+$/.test(cellaF(c[2]))).map(c => [1, 2, 3, 4, 5, 6, 7].map(i => cellaF(c[i])));
-function useFipav(sport) {
+function useFipav(sport, anche) {
   const [st, setSt] = useState(() => { try { return JSON.parse(localStorage.getItem('lp_fipav')) || {}; } catch (e) { return {}; } });
-  const rif = ((sport && sport.squadre) || []).map(rifFipav).filter(Boolean);
+  const rif = ((sport && sport.squadre) || []).filter(s => anche || !s.soloSezione).map(rifFipav).filter(Boolean);
   const chiave = rif.map(x => x.k).join(',');
   useEffect(() => {
     let vivo = true;
@@ -1923,7 +1928,7 @@ function unisciFipav(sport, st) {
 }
 
 const linkSq = s => { const u = String((s && s.link) || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; };
-const nomeSitoSq = u => { try { if (/torneodelpretefavreg\.github\.io\/tdp/i.test(u)) return 'sito della squadra'; if (/portalefipav\.net/i.test(u)) return 'sito della FIPAV'; const h = new URL(u).hostname.replace(/^www\./, ''); return /centrosportivoitaliano|csi/i.test(h) ? 'sito del CSI' : h; } catch (e) { return 'sito ufficiale'; } };
+const nomeSitoSq = u => { try { if (/torneodelpretefavreg\.github\.io\/tdp/i.test(u)) return 'sito della squadra'; if (/portalefipav\.net/i.test(u)) return 'sito della FIPAV'; if (/tuttocampo\.it/i.test(u)) return 'sito di Tuttocampo'; const h = new URL(u).hostname.replace(/^www\./, ''); return /centrosportivoitaliano|csi/i.test(h) ? 'sito del CSI' : h; } catch (e) { return 'sito ufficiale'; } };
 function sportDi(sq) { const l = []; (sq || []).forEach(s => { const k = sportSq(s); if (!l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
 function categorieDi(sq) { const l = []; (sq || []).forEach(s => { const k = String(s.categoria || '').trim(); if (k && !l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
 function sportArt(a, sq) { const t = a.squadraId && (sq || []).find(s => s.id === a.squadraId); return String(a.sport || (t ? sportSq(t) : '')).trim(); }
@@ -3094,7 +3099,7 @@ function BloccoSport({ sport, b = {}, articoli = [] }) {
     <section className="sez">
       <SezHd t={b.titolo || sel || 'Sport'} sub={sel ? 'Risultati e notizie' : 'Le squadre del paese'} link={sel ? '#/sport/' + slugSport(sel) : '#/sport'} label="Risultati e classifiche" />
       {banner.length > 0 && <BannerSport banner={banner} />}
-      {sq.length > 0 && <div className="sport-scroll">{sq.map(s => <Tabellino key={s.id} s={s} partite={sport.partite || []} tutte={sport.squadre} />)}</div>}
+      {inVista(sq).length > 0 && <div className="sport-scroll">{inVista(sq).map(s => <Tabellino key={s.id} s={s} partite={sport.partite || []} tutte={sport.squadre} />)}</div>}
       {articoli.length > 0 && <div className="griglia sport-art">{articoli.map(a => <Card key={a.id} a={a} />)}</div>}
     </section>
   );
@@ -3251,7 +3256,7 @@ function BloccoOggi({ dati }) {
   const { prog } = useCinema();
   const oggi = oggiISO();
   const film = filmInSala(prog).filter(f => f.prossimi.length)[0];
-  const sp = dati.sport || {}, sq = sp.squadre || [];
+  const sp = dati.sport || {}, sq = inVista(sp.squadre);
   const partita = (sp.partite || []).filter(p => !giocata(p) && p.data >= oggi && sq.some(s => s.id === p.squadraId)).sort(perDataAsc)[0];
   const sqP = partita && sq.find(s => s.id === partita.squadraId);
   const ev = evProssimi(dati.agenda)[0];
@@ -3277,7 +3282,7 @@ function BloccoOggi({ dati }) {
     </a>);
   }
   if (partita) {
-    schede.push(<a key="sport" className="og-sch og-link" href={'#/sport/' + slugSq(sqP, sq)}>
+    schede.push(<a key="sport" className="og-sch og-link" href={'#/sport/' + slugSq(sqP, sp.squadre)}>
       <span className="og-tit">Prossima partita · {sportSq(sqP)}</span>
       <b className="og-big">{partita.casa} – {partita.ospite}</b>
       <span>{quando(partita.data)}{partita.ora ? ' · ' + partita.ora : ''}{partita.competizione ? ' · ' + partita.competizione : ''}</span>
@@ -3489,15 +3494,15 @@ function vociTicker(dati, pubblicati) {
   if (!T.attivo) return [];
   const voci = [];
   if (T.testo && T.testo.trim()) voci.push({ k: 'u', tag: 'Ultim\'ora', cls: 'tk-ult', testo: T.testo.trim(), link: T.link || '' });
-  const sq = (dati.sport || {}).squadre || [], pt = (dati.sport || {}).partite || [];
+  const tutteSq = (dati.sport || {}).squadre || [], sq = inVista(tutteSq), pt = (dati.sport || {}).partite || [];
   const oggi = oggiISO();
   if (T.risultati) sq.forEach(s => {
     const u = pt.filter(p => p.squadraId === s.id && giocata(p)).sort(perDataDesc)[0];
-    if (u) voci.push({ k: 'r' + s.id, tag: [s.sport, s.categoria].filter(Boolean).join(' ') || 'Sport', testo: `${u.casa} ${u.gc}–${u.go} ${u.ospite}`, link: '#/sport/' + slugSq(s, sq), esito: esito(u, s.nome) });
+    if (u) voci.push({ k: 'r' + s.id, tag: [s.sport, s.categoria].filter(Boolean).join(' ') || 'Sport', testo: `${u.casa} ${u.gc}–${u.go} ${u.ospite}`, link: '#/sport/' + slugSq(s, tutteSq), esito: esito(u, s.nome) });
   });
   if (T.prossime) sq.forEach(s => {
     const n = pt.filter(p => p.squadraId === s.id && !giocata(p) && p.data >= oggi).sort(perDataAsc)[0];
-    if (n) voci.push({ k: 'p' + s.id, tag: 'Prossima' + (s.categoria ? ' ' + s.categoria : ''), testo: `${n.casa} – ${n.ospite} · ${fmtGiorno(n.data)}${n.ora ? ' ' + n.ora : ''}`, link: '#/sport/' + slugSq(s, sq) });
+    if (n) voci.push({ k: 'p' + s.id, tag: 'Prossima' + (s.categoria ? ' ' + s.categoria : ''), testo: `${n.casa} – ${n.ospite} · ${fmtGiorno(n.data)}${n.ora ? ' ' + n.ora : ''}`, link: '#/sport/' + slugSq(s, tutteSq) });
   });
   if (T.eventi) { const lim = isoDa(new Date(Date.now() + 14 * 864e5)); evProssimi(dati.agenda).filter(e => e.data <= lim).slice(0, 3).forEach(e => voci.push({ k: 'e' + e.id, tag: 'Agenda', testo: `${e.titolo} · ${fmtGiorno(e.data)}${e.ora ? ' ' + e.ora : ''}`, link: '#/agenda' })); }
   if (T.articoli) pubblicati.slice(0, +T.nArticoli || 4).forEach(a => voci.push({ k: 'a' + a.id, tag: a.categoria || 'Articolo', testo: a.titolo, link: '#/articolo/' + a.id, col: coloreCat(a.categoria) }));
@@ -3868,6 +3873,11 @@ function Archivio({ pubblicati, categorie, cat0 }) {
 }
 
 /* ---------- pagina Sport: una sezione per ogni squadra ---------- */
+/* squadre della stessa società (stesso nome e sport) stanno in una scheda sola */
+const stessaSoc = (a, b) => norm(a.nome) === norm(b.nome) && norm(sportSq(a)) === norm(sportSq(b));
+const societaDi = sq => { const l = []; (sq || []).forEach(s => { const g = l.find(x => stessaSoc(x[0], s)); if (g) g.push(s); else l.push([s]); }); return l; };
+/* «solo in Sport»: giovanili e simili, fuori da prima pagina e striscia */
+const inVista = sq => (sq || []).filter(s => !s.soloSezione);
 const slugSq = (s, tutte) => { const b = slugSport(s.nome); return (tutte || []).filter(x => slugSport(x.nome) === b).length > 1 ? b + '-' + slugSport(s.categoria || s.id) : b; };
 const sigla = n => String(n || '').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(w => w && !/^(a\.?s\.?d\.?|s\.?s\.?d\.?|us|ac|fc|asd|ssd)$/i.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
 /* classifica: Squadra ; Pt ; G ; V ; N ; P ; GF ; GS (le ultime colonne sono facoltative) */
@@ -3952,7 +3962,7 @@ function SezioneSquadra({ s, partite, articoli }) {
           <span className="occhiello-sez" style={{ color: coloreCat(sportSq(s)) }}>{[sportSq(s), s.campionato].filter(Boolean).join(' · ')}</span>
           <h2>{s.nome}{s.categoria && <span className="sq-cat">{s.categoria}</span>}</h2>
         </div>
-        {link && <a className="btn btn-s" href={link} target="_blank" rel="noopener">{/centrosportivoitaliano|csi/i.test(link) ? 'Sito del campionato' : /portalefipav\.net/i.test(link) ? 'Sito FIPAV' : 'Sito della squadra'} <IcoFreccia /></a>}
+        {link && <a className="btn btn-s" href={link} target="_blank" rel="noopener">{/centrosportivoitaliano|csi/i.test(link) ? 'Sito del campionato' : /portalefipav\.net/i.test(link) ? 'Sito FIPAV' : /tuttocampo\.it/i.test(link) ? 'Vedi su Tuttocampo' : 'Sito della squadra'} <IcoFreccia /></a>}
       </header>
       {ult && <a className={'sq-ult' + (ult.immagine ? '' : ' senza-img')} href={'#/articolo/' + ult.id}>
         {ult.immagine && <div className="sq-ult-foto"><img src={imgUrl(ult.immagine, 900)} style={posFoto(ult.immagine)} alt="" /></div>}
@@ -4004,7 +4014,8 @@ function PaginaSport({ sport, pubblicati, sportSel }) {
     || (sportSel && squadre.find(x => slugSport(sportSq(x)) === sportSel))
     || squadre[0] || null;
   const selId = sel ? sel.id : '';
-  useEffect(() => { const x = document.querySelector('.sq-scelta a.on'), n = x && x.parentNode; if (n) n.scrollLeft = Math.max(0, x.offsetLeft - n.offsetLeft - (n.clientWidth - x.offsetWidth) / 2); }, [selId]);
+  const gruppo = sel ? squadre.filter(x => stessaSoc(x, sel)) : [];
+  useEffect(() => { document.querySelectorAll('.sq-scelta a.on, .sq-gruppo a.on').forEach(x => { const n = x.parentNode; n.scrollLeft = Math.max(0, x.offsetLeft - n.offsetLeft - (n.clientWidth - x.offsetWidth) / 2); }); }, [selId]);
   const nomeSport = sel ? sportSq(sel) : '';
   const unicaDelloSport = sel && squadre.filter(x => norm(sportSq(x)) === norm(nomeSport)).length === 1;
   const artSq = sel ? artSport.filter(a => a.squadraId === sel.id || (!a.squadraId && unicaDelloSport && norm(sportArt(a, squadre)) === norm(nomeSport))) : [];
@@ -4015,10 +4026,12 @@ function PaginaSport({ sport, pubblicati, sportSel }) {
     <div>
       <div className="pag-hd"><h1>Sport</h1><p>Risultati, calendario, classifiche e notizie delle squadre di Fabbrico</p></div>
       <BannerSport key={nomeSport} banner={banner} />
-      {squadre.length > 1 && <nav className="sq-scelta" aria-label="Squadre">{squadre.map(x => (
-        <a key={x.id} href={'#/sport/' + slugSq(x, squadre)} className={sel && sel.id === x.id ? 'on' : ''} aria-current={sel && sel.id === x.id ? 'page' : undefined} style={{ '--c': coloreCat(sportSq(x)) }}>
-          <small>{sportSq(x)}{x.categoria ? ' · ' + x.categoria : ''}</small><b>{x.nome}</b>
-        </a>))}</nav>}
+      {societaDi(squadre).length > 1 && <nav className="sq-scelta" aria-label="Società">{societaDi(squadre).map(g => { const x = g[0], on = sel && stessaSoc(sel, x); return (
+        <a key={x.id} href={'#/sport/' + slugSq(x, squadre)} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} style={{ '--c': coloreCat(sportSq(x)) }}>
+          <small>{sportSq(x)}{g.length > 1 ? ' · ' + g.length + ' squadre' : x.categoria ? ' · ' + x.categoria : ''}</small><b>{x.nome}</b>
+        </a>); })}</nav>}
+      {sel && gruppo.length > 1 && <nav className="sq-gruppo" aria-label={'Squadre: ' + sel.nome}>{gruppo.map(x => (
+        <a key={x.id} href={'#/sport/' + slugSq(x, squadre)} className={sel.id === x.id ? 'on' : ''} aria-current={sel.id === x.id ? 'page' : undefined}>{x.categoria || x.campionato || x.nome}</a>))}</nav>}
       {sel && <SezioneSquadra key={sel.id} s={sel} partite={partite} articoli={artSq} />}
       {altri.length > 0 && <section className="sez">
         <SezHd t={sel ? 'Altre notizie di sport' : 'Notizie'} sub="Dalla sezione Sport" />
@@ -6070,7 +6083,8 @@ function GestioneSport({ ricarica, avvisa, dati }) {
             <textarea className="input" style={{ minHeight: 80, fontFamily: 'monospace', fontSize: 13 }} value={formSq.tcTesto != null ? formSq.tcTesto : (formSq.tuttocampo || []).join('\n')} placeholder={"<iframe src='https://www.tuttocampo.it/WidgetV2/Classifica/…'></iframe>"} onChange={e => setFormSq({ ...formSq, tcTesto: e.target.value })} />
             <span className="nota">{(() => { const l = widgetTuttocampo(formSq.tcTesto != null ? formSq.tcTesto : (formSq.tuttocampo || []).join('\n')); return l.length ? 'Riconosciuti: ' + l.map(u => TC_NOME[tipoTC(u)] || tipoTC(u)).join(', ') : <>Crea i widget gratis su <a className="link-txt" href="https://www.tuttocampo.it/WidgetApi" target="_blank" rel="noopener">tuttocampo.it/WidgetApi</a> (serve un account), scegli il girone e copia il codice qui.</>; })()}</span></label>
         </div>
-        <p className="nota">Le squadre con lo stesso sport finiscono nella stessa scheda (Calcio, Pallavolo…); la categoria serve a distinguere, ad esempio, il calcio maschile da quello femminile o dalle giovanili.</p>
+        <p className="nota">Le squadre con lo stesso nome e lo stesso sport finiscono nella stessa scheda (es. Pallavolo Fabbrico); la categoria serve a distinguerle: prima squadra maschile, femminile, Under 17…</p>
+        <label className="spunta"><input type="checkbox" checked={!!formSq.soloSezione} onChange={e => setFormSq({ ...formSq, soloSezione: e.target.checked })} /> Mostra solo nella sezione Sport (non in prima pagina e nella striscia «Le ultime»): utile per le giovanili</label>
         <div className="azioni" style={{ marginTop: 12 }}><button className="btn btn-p" onClick={salvaSq}>Salva</button><button className="btn" onClick={() => setFormSq(null)}>Annulla</button></div>
       </div>}
 
@@ -6673,7 +6687,7 @@ function App() {
   useEffect(() => Auth.osserva(u => setLoggato(!!u)), [inRedazione]);
   const numeriPL = useNumeriProLoco();
   const sportEst = useSportEsterno(dati && dati.sport);
-  const fipav = useFipav(dati && dati.sport);
+  const fipav = useFipav(dati && dati.sport, r[0] === 'sport');
   const datiV = useMemo(() => dati && { ...dati, sport: unisciFipav(unisciSport(dati.sport, sportEst), fipav), numeri: { ...(dati.numeri || {}), numeri: unisciNumeri((dati.numeri || {}).numeri, numeriPL, !!(dati.numeri || {}).mostraUltimoPL) } }, [dati, numeriPL, sportEst, fipav]);
   const pubblicati = useMemo(() => {
     if (!dati) return [];
