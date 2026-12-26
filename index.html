@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-26.4">
+<meta name="lp-versione" content="2026-12-26.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -394,7 +394,23 @@ table.clas tr.noi td{background:var(--bordeaux-ch);color:var(--bordeaux);font-we
 .ev-org{font-size:13px;color:var(--muted);margin-top:2px}
 .ev-c p{margin:8px 0 0;font-size:15px;line-height:1.55;color:var(--ink-2)}
 .ev-azioni{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.ev-griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ev-c h3 a{color:inherit}.ev-c h3 a:hover{color:var(--bordeaux)}
+.ev-foto-l{flex:none;display:block}
+.ev-foto{flex:none;display:block;width:128px;height:128px;object-fit:cover;border-radius:12px;background:var(--bg-2)}
+.compatto .ev-foto{width:76px;height:76px;border-radius:10px}
+@media(max-width:560px){.ev-foto{width:84px;height:84px}.compatto .ev-foto{width:72px;height:72px}}
+.ev-pag{max-width:720px;margin:0 auto}
+.ev-pag-k{font-family:var(--font-t);font-weight:700;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--bordeaux)}
+.ev-pag h1{font-family:var(--serif);font-weight:700;font-size:clamp(30px,5vw,46px);line-height:1.12;margin:8px 0 20px}
+.ev-pag-d{display:flex;gap:16px;align-items:center;margin-bottom:24px}
+.ev-pag-d>div:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ev-pag-d b{font-size:17px}.ev-pag-d .ev-data b{font-size:24px}
+.ev-pag-d span{color:var(--ink-2)}.ev-pag-d>div:last-child small{color:var(--muted);font-size:14px}
+.ev-pag-f{display:block;max-width:100%;max-height:78vh;margin:0 auto 24px;border-radius:14px;cursor:zoom-in}
+.ev-pag-t{font-size:18px;line-height:1.65;white-space:pre-line;margin:0 0 20px}
+.ev-pag .ev-azioni{margin:0 0 30px}.ev-pag .ev-azioni .btn{display:inline-flex;align-items:center;gap:7px}
+.ev-pag-ind{font-weight:600;font-size:15px}
+.ev-griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
 .ev-link{display:block}
 .ev-passati{margin-top:14px;opacity:.75}
 .riga-adm .ev-data{width:48px}
@@ -1323,6 +1339,8 @@ a.og-link:hover .og-big{color:var(--bordeaux)}
 .og-tit{font-family:var(--font-t);font-weight:700;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .og-big{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.2;transition:color .15s}
 .og-sch>span:not(.og-tit):not(.og-vai):not(.og-sole){font-size:14px;color:var(--ink-2)}
+.og-sch.con-foto{position:relative;padding-right:118px;min-height:118px}
+.og-foto{position:absolute;right:14px;top:14px;width:92px;height:92px;object-fit:cover;border-radius:12px;background:var(--bg-2)}
 .og-vai{margin-top:auto;padding-top:6px;display:inline-flex;align-items:center;gap:6px;font-family:var(--font-t);font-weight:700;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--bordeaux)}
 .og-meteo{background:linear-gradient(160deg,#FFFFFF,#F3EEE6)}
 .og-meteo-ora{display:flex;align-items:center;gap:10px}
@@ -1403,6 +1421,7 @@ a.og-link:hover .og-big{color:var(--bordeaux)}
   .og-gr::-webkit-scrollbar{display:none}
   .og-gr.n1{display:grid}
   .og-sch{flex:0 0 72%;scroll-snap-align:start;padding:12px 14px;gap:4px;border-radius:14px}
+  .og-sch.con-foto{padding-right:96px;min-height:0}.og-foto{width:72px;height:72px;right:12px;top:12px}
   .og-big{font-size:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .og-sch>span:not(.og-tit):not(.og-vai):not(.og-sole){font-size:13px}
   .og-vai,.og-giorni,.og-sole{display:none}
@@ -3329,11 +3348,12 @@ function BloccoOggi({ dati }) {
     </a>);
   }
   if (ev) {
-    schede.push(<a key="ev" className="og-sch og-link" href="#/agenda">
+    schede.push(<a key="ev" className={'og-sch og-link' + (ev.immagine ? ' con-foto' : '')} href={'#/agenda/' + ev.id}>
+      {ev.immagine && <img className="og-foto" src={imgUrl(ev.immagine, 400)} style={posFoto(ev.immagine)} alt="" />}
       <span className="og-tit">In agenda</span>
       <b className="og-big">{ev.titolo}</b>
       <span>{quando(ev.data)}{ev.ora ? ' · ' + ev.ora : ''}{ev.luogo ? ' · ' + ev.luogo : ''}</span>
-      <span className="og-vai">Tutti gli appuntamenti <IcoFreccia /></span>
+      <span className="og-vai">Scopri l'evento <IcoFreccia /></span>
     </a>);
   }
   if (!schede.length) return null;
@@ -3543,7 +3563,7 @@ function vociTicker(dati, pubblicati) {
     const n = pt.filter(p => p.squadraId === s.id && !giocata(p) && p.data >= oggi).sort(perDataAsc)[0];
     if (n) voci.push({ k: 'p' + s.id, tag: 'Prossima' + (s.categoria ? ' ' + s.categoria : ''), testo: `${n.casa} – ${n.ospite} · ${fmtGiorno(n.data)}${n.ora ? ' ' + n.ora : ''}`, link: '#/sport/' + slugSq(s, tutteSq) });
   });
-  if (T.eventi) { const lim = isoDa(new Date(Date.now() + 14 * 864e5)); evProssimi(dati.agenda).filter(e => e.data <= lim).slice(0, 3).forEach(e => voci.push({ k: 'e' + e.id, tag: 'Agenda', testo: `${e.titolo} · ${fmtGiorno(e.data)}${e.ora ? ' ' + e.ora : ''}`, link: '#/agenda' })); }
+  if (T.eventi) { const lim = isoDa(new Date(Date.now() + 14 * 864e5)); evProssimi(dati.agenda).filter(e => e.data <= lim).slice(0, 3).forEach(e => voci.push({ k: 'e' + e.id, tag: 'Agenda', testo: `${e.titolo} · ${fmtGiorno(e.data)}${e.ora ? ' ' + e.ora : ''}`, link: '#/agenda/' + e.id })); }
   if (T.articoli) pubblicati.slice(0, +T.nArticoli || 4).forEach(a => voci.push({ k: 'a' + a.id, tag: a.categoria || 'Articolo', testo: a.titolo, link: '#/articolo/' + a.id, col: coloreCat(a.categoria) }));
   return voci;
 }
@@ -4374,7 +4394,7 @@ function Evento({ e, compatto }) {
     <div className={'evento' + (compatto ? ' compatto' : '')}>
       <DataEvento e={e} />
       <div className="ev-c">
-        <h3>{e.titolo}</h3>
+        <h3>{compatto ? e.titolo : <a href={'#/agenda/' + e.id}>{e.titolo}</a>}</h3>
         <div className="ev-meta">{[quando, e.luogo].filter(Boolean).join(' · ')}</div>
         {e.organizzatore && <div className="ev-org">{e.organizzatore}</div>}
         {!compatto && e.descrizione && (aperto || e.descrizione.length < 160 ? <p>{e.descrizione}</p>
@@ -4384,6 +4404,8 @@ function Evento({ e, compatto }) {
           {e.link && <a className="btn btn-s" href={e.link} target={e.link.startsWith('#') ? undefined : '_blank'} rel="noopener">Dettagli</a>}
         </div>}
       </div>
+      {e.immagine && (compatto ? <img className="ev-foto" src={imgUrl(e.immagine, 400)} style={posFoto(e.immagine)} alt="" loading="lazy" />
+        : <a className="ev-foto-l" href={'#/agenda/' + e.id} aria-label={'Apri: ' + e.titolo}><img className="ev-foto" src={imgUrl(e.immagine, 500)} style={posFoto(e.immagine)} alt="" loading="lazy" /></a>)}
     </div>
   );
 }
@@ -4393,11 +4415,40 @@ function BloccoAgenda({ agenda, n }) {
   return (
     <section className="sez">
       <SezHd t="Prossimi appuntamenti" sub="Cosa succede in paese" link="#/agenda" label="Tutta l'agenda" />
-      <div className="ev-griglia">{l.map(e => <a key={e.id} href="#/agenda" className="ev-link"><Evento e={e} compatto /></a>)}</div>
+      <div className="ev-griglia">{l.map(e => <a key={e.id} href={'#/agenda/' + e.id} className="ev-link"><Evento e={e} compatto /></a>)}</div>
     </section>
   );
 }
-function PaginaAgenda({ agenda }) {
+/* pagina di un singolo appuntamento: la foto si vede intera, così vanno bene anche le locandine */
+function PaginaEvento({ e }) {
+  const [lb, setLb] = useState(false);
+  useEffect(() => { document.title = e.titolo + ' — La Piazza di Fabbrico'; return () => { document.title = 'La Piazza di Fabbrico'; }; }, [e.titolo]);
+  const passato = (e.fine || e.data) < oggiISO();
+  return (
+    <article className="ev-pag">
+      <span className="ev-pag-k">{passato ? 'Evento passato' : 'In agenda'}</span>
+      <h1>{e.titolo}</h1>
+      <div className="ev-pag-d"><DataEvento e={e} />
+        <div><b>{cap(fmtGiornoLungo(e.data))}{e.fine && e.fine !== e.data ? ' – ' + fmtGiornoLungo(e.fine) : ''}</b>
+          <span>{[e.ora ? 'ore ' + e.ora : '', e.luogo].filter(Boolean).join(' · ')}</span>
+          {e.organizzatore && <small>Organizza: {e.organizzatore}</small>}</div></div>
+      {e.immagine && <img className="ev-pag-f" src={imgUrl(e.immagine, 1600)} alt={e.titolo} onClick={() => setLb(true)} />}
+      {e.descrizione && <p className="ev-pag-t">{e.descrizione}</p>}
+      <div className="ev-azioni">
+        {!passato && <a className="btn btn-p" href={fileIcs(e)} download={'evento-' + e.data + '.ics'}>+ Calendario</a>}
+        {e.link && <a className="btn" href={e.link} target={e.link.startsWith('#') ? undefined : '_blank'} rel="noopener">Dettagli</a>}
+        <a className="btn" href={linkWhatsApp(e)} target="_blank" rel="noopener"><IcoWhatsApp s={17} /> Condividi</a>
+      </div>
+      <a className="ev-pag-ind" href="#/agenda">← Tutta l'agenda</a>
+      {lb && <Lightbox foto={[{ url: e.immagine, didascalia: e.titolo }]} i={0} chiudi={() => setLb(false)} />}
+    </article>
+  );
+}
+function PaginaAgenda({ agenda, evId }) {
+  const uno = evId && (agenda.eventi || []).find(e => e.id === evId);
+  return uno ? <PaginaEvento key={uno.id} e={uno} /> : <ElencoAgenda agenda={agenda} />;
+}
+function ElencoAgenda({ agenda }) {
   const [passati, setPassati] = useState(false);
   const prossimi = evProssimi(agenda);
   const vecchi = evOrdina(agenda.eventi).filter(e => !prossimi.includes(e)).reverse().slice(0, 20);
@@ -6479,6 +6530,7 @@ function GestioneAgenda({ dati, ricarica, avvisa }) {
         <label className="campo"><span>Luogo</span><input className="input" value={form.luogo} placeholder="Piazza Vittorio Veneto" onChange={e => set('luogo', e.target.value)} /></label>
         <label className="campo largo"><span>Organizzato da</span><input className="input" value={form.organizzatore} placeholder="Pro Loco Fabbrico" onChange={e => set('organizzatore', e.target.value)} /></label>
         <label className="campo largo"><span>Descrizione</span><textarea className="input" style={{ minHeight: 90 }} value={form.descrizione} onChange={e => set('descrizione', e.target.value)} /></label>
+        <CampoImmagine etichetta="Foto o locandina (facoltativa)" valore={form.immagine} onChange={v => set('immagine', v)} avvisa={avvisa} />
         <label className="campo largo"><span>Link (facoltativo)</span><input className="input" value={form.link} placeholder="https://…  oppure  #/articolo/…" onChange={e => set('link', e.target.value)} /></label>
       </div>
       <p className="nota">L'evento va online subito, senza aspettare l'edizione.</p>
@@ -6490,14 +6542,14 @@ function GestioneAgenda({ dati, ricarica, avvisa }) {
       <DataEvento e={e} />
       <div className="t"><b>{e.titolo}</b><span className="nota">{[e.ora, e.luogo, e.organizzatore].filter(Boolean).join(' · ')}</span></div>
       <div className="azioni">
-        <button className="btn btn-s" onClick={() => setForm({ ora: '', fine: '', luogo: '', organizzatore: '', descrizione: '', link: '', ...clone(e) })}>Modifica</button>
-        <button className="btn btn-s" onClick={() => setForm({ ora: '', fine: '', luogo: '', organizzatore: '', descrizione: '', link: '', ...clone(e), id: uid(), data: '' })}>Duplica</button>
+        <button className="btn btn-s" onClick={() => setForm({ ora: '', fine: '', luogo: '', organizzatore: '', descrizione: '', immagine: '', link: '', ...clone(e) })}>Modifica</button>
+        <button className="btn btn-s" onClick={() => setForm({ ora: '', fine: '', luogo: '', organizzatore: '', descrizione: '', immagine: '', link: '', ...clone(e), id: uid(), data: '' })}>Duplica</button>
         <button className="btn btn-s btn-d" onClick={() => { if (confirm(`Eliminare "${e.titolo}"?`)) agg(x => ({ eventi: (x.eventi || []).filter(y => y.id !== e.id) }), 'Evento eliminato'); }}>Elimina</button>
       </div>
     </div>);
   return <>
     <div className="testa-adm"><h2 className="h-adm">Agenda</h2>
-      <button className="btn btn-p" onClick={() => setForm({ id: uid(), titolo: '', data: oggiISO(), ora: '', fine: '', luogo: '', organizzatore: '', descrizione: '', link: '' })}>+ Nuovo evento</button></div>
+      <button className="btn btn-p" onClick={() => setForm({ id: uid(), titolo: '', data: oggiISO(), ora: '', fine: '', luogo: '', organizzatore: '', descrizione: '', immagine: '', link: '' })}>+ Nuovo evento</button></div>
     <p className="nota" style={{ marginTop: -6 }}>Gli eventi compaiono nella pagina Agenda, nel blocco "Prossimi appuntamenti" della prima pagina e nella barra notizie.</p>
     {!prossimi.length ? <div className="vuoto">Nessun evento in programma.</div> : <div className="pannello" style={{ padding: '0 16px' }}>{prossimi.map(riga)}</div>}
     {passati.length > 0 && <div className="centro" style={{ marginTop: 16 }}><button className="btn btn-s" onClick={() => setVecchi(!vecchi)}>{vecchi ? 'Nascondi' : 'Mostra'} gli eventi passati ({passati.length})</button></div>}
@@ -6802,7 +6854,7 @@ function App() {
     case 'foto': pagina = <PaginaFoto gallerie={dati.gallerie} albumId={r[1]} sotto={r.slice(2).join('/')} />; break;
     case 'numeri': pagina = <PaginaNumeri numeri={datiV.numeri} />; break;
     case 'sfoglia': pagina = <Sfoglia numeri={datiV.numeri} id={r[1]} />; break;
-    case 'agenda': pagina = <PaginaAgenda agenda={dati.agenda} />; break;
+    case 'agenda': pagina = <PaginaAgenda agenda={dati.agenda} evId={r[1]} />; break;
     case 'sponsor': pagina = <PaginaSponsor sponsor={dati.sponsor || {}} />; break;
     case 'collabora': pagina = <PaginaCollabora />; break;
     default: pagina = <Home dati={datiV} pubblicati={pubblicati} />;
