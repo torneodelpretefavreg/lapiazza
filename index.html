@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-26.3">
+<meta name="lp-versione" content="2026-12-26.4">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1368,6 +1368,16 @@ a.og-link:hover .og-big{color:var(--bordeaux)}
 .arch-th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--bg-2);filter:sepia(.12)}
 .arch-th span{font-size:13px;line-height:1.3;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .arch-cred{margin-top:28px;max-width:760px}
+.sez-riga .riga{margin-bottom:0}
+.picc-gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 28px}
+.picc{display:flex;gap:14px;align-items:flex-start;color:var(--ink);min-width:0}
+.picc>img{width:92px;height:92px;flex:none;object-fit:cover;border-radius:10px;background:var(--bg-2)}
+.picc>div{min-width:0;flex:1}
+.picc h3{font-family:var(--serif);font-weight:700;font-size:17.5px;line-height:1.22;margin:4px 0 5px;overflow-wrap:break-word}
+.picc:hover h3{color:var(--bordeaux)}
+.picc .meta{font-size:12.5px;color:var(--muted)}
+@media(max-width:960px){.picc-gr{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.picc-gr{grid-template-columns:minmax(0,1fr);gap:0}.picc{padding:12px 0;border-top:1px solid var(--line)}.picc:first-child{border-top:0;padding-top:0}.picc>img{width:76px;height:76px}}
 .ev-alb{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .ev-alb a{color:var(--ink);display:block;min-width:0}
 .ev-alb-f{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr .5fr;gap:4px;aspect-ratio:1;border-radius:14px;overflow:hidden;margin-bottom:12px;background:var(--bg-2)}
@@ -3111,17 +3121,25 @@ function BannerSport({ banner }) {
   );
 }
 
+/* articoli in formato piccolo: miniatura, titolo e data (per i blocchi della prima pagina) */
+function ArticoliPiccoli({ l }) {
+  return <div className="picc-gr">{l.map(a => (
+    <a key={a.id} className="picc" href={'#/articolo/' + a.id}>
+      {a.immagine && <img src={imgUrl(a.immagine, 320)} style={posFoto(a.immagine)} alt="" loading="lazy" />}
+      <div><Etichette a={a} /><h3>{a.titolo}</h3><div className="meta">{metaArticolo(a)}</div></div>
+    </a>))}</div>;
+}
 function BloccoSport({ sport, b = {}, articoli = [] }) {
   const sel = String(b.sport || '').trim();
   const sq = (sport.squadre || []).filter(s => !sel || norm(sportSq(s)) === norm(sel));
   const banner = b.banner ? bannerAttivi(sport, sel) : [];
-  if (!sq.length && !articoli.length && !banner.length) return null;
+  if ((!sq.length || b.senzaSquadre) && !articoli.length && !banner.length) return null;
   return (
     <section className="sez">
-      <SezHd t={b.titolo || sel || 'Sport'} sub={sel ? 'Risultati e notizie' : 'Le squadre del paese'} link={sel ? '#/sport/' + slugSport(sel) : '#/sport'} label="Risultati e classifiche" />
+      <SezHd t={b.titolo || sel || 'Sport'} sub={b.senzaSquadre ? '' : sel ? 'Risultati e notizie' : 'Le squadre del paese'} link={sel ? '#/sport/' + slugSport(sel) : '#/sport'} label="Risultati e classifiche" />
       {banner.length > 0 && <BannerSport banner={banner} />}
-      {inVista(sq).length > 0 && <div className="sport-scroll">{inVista(sq).map(s => <Tabellino key={s.id} s={s} partite={sport.partite || []} tutte={sport.squadre} />)}</div>}
-      {articoli.length > 0 && <div className="griglia sport-art">{articoli.map(a => <Card key={a.id} a={a} />)}</div>}
+      {!b.senzaSquadre && inVista(sq).length > 0 && <div className="sport-scroll">{inVista(sq).map(s => <Tabellino key={s.id} s={s} partite={sport.partite || []} tutte={sport.squadre} />)}</div>}
+      {articoli.length > 0 && (b.formato === 'piccolo' ? <div className={b.senzaSquadre ? '' : 'sport-art'}><ArticoliPiccoli l={articoli} /></div> : <div className="griglia sport-art">{articoli.map(a => <Card key={a.id} a={a} />)}</div>)}
     </section>
   );
 }
@@ -3604,13 +3622,15 @@ function Home({ dati, pubblicati, editor }) {
   const el = blocchi.map((b, i) => {
     const x = (() => { switch (b.tipo) {
       case 'apertura': { const a = (per[b.id] || [])[0]; return a ? <BloccoApertura key={b.id} a={a} /> : null; }
-      case 'riga': { const l = (b.articoli || []).map(id => perId[id]).filter(Boolean); return l.length ? <div key={b.id} className="riga">{l.map(a => <Card key={a.id} a={a} />)}</div> : null; }
+      case 'riga': { const l = (b.articoli || []).map(id => perId[id]).filter(Boolean); if (!l.length) return null;
+        const corpo = b.formato === 'piccolo' ? <ArticoliPiccoli l={l} /> : <div className="riga">{l.map(a => <Card key={a.id} a={a} />)}</div>;
+        return (b.titolo || b.formato === 'piccolo') ? <section key={b.id} className={'sez' + (b.formato === 'piccolo' ? '' : ' sez-riga')}>{b.titolo && <SezHd t={b.titolo} />}{corpo}</section> : <React.Fragment key={b.id}>{corpo}</React.Fragment>; }
       case 'ultimi': {
         const l = per[b.id] || [];
         return l.length ? (
           <section key={b.id} className="sez">
             <SezHd t={b.titolo || 'Ultimi articoli'} link={b.categoria ? '#/categoria/' + encodeURIComponent(b.categoria) : '#/archivio'} />
-            <PrimaPagina l={l} />
+            {b.formato === 'piccolo' ? <ArticoliPiccoli l={l} /> : <PrimaPagina l={l} />}
           </section>) : null;
       }
       case 'sport': return <BloccoSport key={b.id} sport={dati.sport} b={b} articoli={per[b.id] || []} />;
@@ -5637,7 +5657,7 @@ function nuovoBlocco(tipo) {
   if (tipo === 'ultimi') Object.assign(b, { titolo: 'Ultimi articoli', n: 6, categoria: '' });
   if (tipo === 'galleria') b.album = '';
   if (tipo === 'agenda') b.n = 4;
-  if (tipo === 'sport') Object.assign(b, { titolo: '', sport: '', nArt: 3, banner: false });
+  if (tipo === 'sport') Object.assign(b, { titolo: '', sport: '', nArt: 3, banner: false, formato: 'piccolo' });
   if (tipo === 'avviso') Object.assign(b, { testo: '', link: '' });
   if (tipo === 'cinema') Object.assign(b, { titolo: '', nRec: 2 });
   return b;
@@ -5684,6 +5704,10 @@ function OrdineUltimi({ b, set, mostrati = [], pool = [], tutti = {} }) {
   );
 }
 
+const CampoFormato = ({ b, set }) => (
+  <label className="campo"><span>Grandezza degli articoli</span><select className="sel" value={b.formato || ''} onChange={e => set({ formato: e.target.value })}>
+    <option value="">Grandi (foto e testo)</option><option value="piccolo">Piccoli (miniatura e titolo)</option></select></label>
+);
 function CampiBlocco({ b, set, pubbl, album, cats, sports = [], dist }) {
   if (b.tipo === 'sport') return (
     <div className="campi">
@@ -5691,16 +5715,20 @@ function CampiBlocco({ b, set, pubbl, album, cats, sports = [], dist }) {
       <label className="campo"><span>Sport</span><select className="sel" value={b.sport || ''} onChange={e => set({ sport: e.target.value })}>
         <option value="">Tutti gli sport</option>{[...new Set([...sports, b.sport].filter(Boolean))].map(x => <option key={x}>{x}</option>)}</select></label>
       <label className="campo"><span>Articoli sport nel blocco</span><input className="input" type="number" min="0" max="6" value={b.nArt == null ? 3 : b.nArt} onChange={e => set({ nArt: Math.max(0, Math.min(6, parseInt(e.target.value, 10) || 0)) })} /></label>
+      <CampoFormato b={b} set={set} />
+      <label className="spunta" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={!b.senzaSquadre} onChange={e => set({ senzaSquadre: !e.target.checked })} /> Mostra i riquadri delle squadre con i risultati</label>
       <label className="spunta" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={!!b.banner} onChange={e => set({ banner: e.target.checked })} /> Mostra anche i banner della sezione Sport</label>
     </div>
   );
   if (b.tipo === 'apertura') return <SelArticolo v={b.articolo} on={v => set({ articolo: v })} vuoto="Automatico: l'articolo più recente" pubbl={pubbl} />;
   if (b.tipo === 'riga') return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div className="campi"><label className="campo largo"><span>Titolo sezione (facoltativo)</span><input className="input" value={b.titolo || ''} placeholder="Per esempio: Sport" onChange={e => set({ titolo: e.target.value })} /></label>
+        <CampoFormato b={b} set={set} /></div>
       {(b.articoli || []).map((id, k) => <div key={k} style={{ display: 'flex', gap: 6 }}>
         <div style={{ flex: 1, minWidth: 0 }}><SelArticolo v={id} pubbl={pubbl} on={v => set({ articoli: b.articoli.map((x, z) => z === k ? v : x) })} vuoto="— scegli un articolo —" /></div>
         <button className="btn btn-s" onClick={() => set({ articoli: b.articoli.filter((_, z) => z !== k) })} aria-label="Togli">✕</button></div>)}
-      {(b.articoli || []).length < 4 && <button className="btn btn-s" style={{ alignSelf: 'flex-start' }} onClick={() => set({ articoli: [...(b.articoli || []), ''] })}>+ articolo</button>}
+      {(b.articoli || []).length < 6 && <button className="btn btn-s" style={{ alignSelf: 'flex-start' }} onClick={() => set({ articoli: [...(b.articoli || []), ''] })}>+ articolo</button>}
     </div>
   );
   if (b.tipo === 'ultimi') return (
@@ -5709,6 +5737,7 @@ function CampiBlocco({ b, set, pubbl, album, cats, sports = [], dist }) {
       <label className="campo"><span>Quanti articoli</span><input className="input" type="number" min="1" max="24" value={b.n || 6} onChange={e => set({ n: Math.max(1, Math.min(24, +e.target.value || 6)) })} /></label>
       <label className="campo"><span>Categoria</span><select className="sel" value={b.categoria || ''} onChange={e => set({ categoria: e.target.value })}>
         <option value="">Tutte</option>{cats.map(c => <option key={c}>{c}</option>)}</select></label>
+      <CampoFormato b={b} set={set} />
       {dist && <div className="campo largo"><OrdineUltimi b={b} set={set} mostrati={dist.per[b.id]} pool={dist.pool[b.id]} tutti={dist.perId} /></div>}
     </div>
   );
