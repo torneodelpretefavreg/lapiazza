@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-22.5">
+<meta name="lp-versione" content="2026-12-26.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1864,8 +1864,66 @@ function unisciSport(sport, est) {
   };
 }
 
+/* ---------- dati automatici dal portale FIPAV ----------
+   basta il link della ricerca gare con società (SId) e campionato (CId):
+   https://….portalefipav.net/risultati-classifiche.aspx?PId=…&StId=…&SId=…&CId=… */
+function rifFipav(s) {
+  try {
+    const u = new URL(String((s && s.link) || '').trim()); if (!/(^|\.)portalefipav\.net$/i.test(u.hostname)) return null;
+    const q = {}; u.searchParams.forEach((v, k) => { q[k.toLowerCase()] = v.replace(/\D/g, ''); });
+    return q.cid && q.sid ? { base: 'https://' + u.hostname, cid: q.cid, sid: q.sid, pid: q.pid || '', stid: q.stid || '', k: u.hostname.split('.')[0] + '-' + q.stid + '-' + q.cid + '-' + q.sid } : null;
+  } catch (e) { return null; }
+}
+const righeFipav = html => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('tr')].filter(t => !t.querySelector('tr')).map(t => [...t.cells]);
+const cellaF = c => String((c && c.textContent) || '').replace(/\s+/g, ' ').trim();
+/* PALLAVOLO FABBRICO RE → Pallavolo Fabbrico (via la sigla della provincia, le altre sigle restano maiuscole) */
+const nomeFipav = n => String(n || '').replace(/\s+(RE|PR|PC|MO|BO|FE|RA|RN|FC)$/, '').replace(/^(A\.?S\.?D\.?|S\.?S\.?D\.?)\s+|\s+(A\.?S\.?D\.?|S\.?S\.?D\.?)$/g, '')
+  .split(' ').map(w => /\d/.test(w) || !/[AEIOUÀÈÉÌÒÙ]/.test(w) || /\..*\./.test(w) ? w : w.toLowerCase().replace(/(^|[’'\-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())).join(' ');
+function leggiGareFipav(html) {
+  return righeFipav(html).filter(c => c.length >= 6 && /^\d+$/.test(cellaF(c[0])) && /^\d\d\/\d\d\/\d\d/.test(cellaF(c[2]))).map(c => {
+    const d = /^(\d\d)\/(\d\d)\/(\d\d)(?:\s+(\d\d:\d\d))?/.exec(cellaF(c[2])), g = /^(\d)\s*-\s*(\d)/.exec(cellaF(c[5]));
+    const set = String((c[6] && c[6].innerHTML) || '').replace(/<[^>]+>/g, ' ').match(/\d+\s*-\s*\d+/g) || [];
+    return { n: cellaF(c[0]), g: cellaF(c[1]), data: '20' + d[3] + '-' + d[2] + '-' + d[1], ora: d[4] || '', casa: cellaF(c[3]), ospite: cellaF(c[4]), gc: g ? +g[1] : '', go: g ? +g[2] : '', set: g ? set.map(x => x.replace(/\s/g, '')) : [] };
+  });
+}
+/* Pos, Squadra, Punti, PG, PV, PP, SF, SS… */
+const leggiClassificaFipav = html => righeFipav(html).filter(c => c.length >= 8 && /^\d+$/.test(cellaF(c[0])) && /^-?\d+$/.test(cellaF(c[2]))).map(c => [1, 2, 3, 4, 5, 6, 7].map(i => cellaF(c[i])));
+function useFipav(sport) {
+  const [st, setSt] = useState(() => { try { return JSON.parse(localStorage.getItem('lp_fipav')) || {}; } catch (e) { return {}; } });
+  const rif = ((sport && sport.squadre) || []).map(rifFipav).filter(Boolean);
+  const chiave = rif.map(x => x.k).join(',');
+  useEffect(() => {
+    let vivo = true;
+    const testo = u => fetch(u).then(r => r.ok ? r.text() : Promise.reject(r.status));
+    rif.filter(x => !(st[x.k] && Date.now() - st[x.k].t < 30 * 60 * 1000)).forEach(x => {
+      Promise.all([
+        testo(`${x.base}/risultati-classifiche.aspx?PId=${x.pid}&StId=${x.stid}&DataDa=&StatoGara=&CId=${x.cid}&SId=${x.sid}&btFiltro=CERCA`),
+        testo(`${x.base}/classifica.aspx?CId=${x.cid}`).catch(() => '')
+      ]).then(([a, b]) => {
+        const gare = leggiGareFipav(a); if (!gare.length || !vivo) return;
+        setSt(v => { const cl = leggiClassificaFipav(b), nx = { ...v, [x.k]: { t: Date.now(), gare, cl: cl.length ? cl : ((v[x.k] || {}).cl || []) } }; try { localStorage.setItem('lp_fipav', JSON.stringify(nx)); } catch (e) { } return nx; });
+      }).catch(() => { });
+    });
+    return () => { vivo = false; };
+  }, [chiave]);
+  return st;
+}
+function unisciFipav(sport, st) {
+  if (!sport || !st) return sport;
+  let partite = sport.partite || [];
+  const squadre = (sport.squadre || []).map(s => {
+    const x = rifFipav(s), d = x && st[x.k]; if (!d || !(d.gare || []).length) return s;
+    // la nostra squadra è quella presente in tutte le gare filtrate per società
+    const noi = [d.gare[0].casa, d.gare[0].ospite].find(n => d.gare.every(g => g.casa === n || g.ospite === n)); if (!noi) return s;
+    const nome = n => n === noi ? s.nome : nomeFipav(n);
+    partite = [...partite.filter(p => p.squadraId !== s.id), ...d.gare.map(g => ({ id: 'fipav-' + x.cid + '-' + g.n, squadraId: s.id, data: g.data, ora: g.ora, casa: nome(g.casa), ospite: nome(g.ospite), gc: g.gc, go: g.go, competizione: g.g ? g.g + 'ª giornata' : '', set: g.set, auto: true }))];
+    return { ...s, classificaRighe: (d.cl || []).length ? d.cl.map(r => [nome(r[0]), r[1], r[2], r[3], '', r[4], r[5], r[6]]) : null, volley: true, fonteAuto: true, fonteNome: 'Risultati e classifica dal portale ufficiale FIPAV' };
+  });
+  return { ...sport, squadre, partite };
+}
+
 const linkSq = s => { const u = String((s && s.link) || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; };
-const nomeSitoSq = u => { try { if (/torneodelpretefavreg\.github\.io\/tdp/i.test(u)) return 'sito della squadra'; const h = new URL(u).hostname.replace(/^www\./, ''); return /centrosportivoitaliano|csi/i.test(h) ? 'sito del CSI' : h; } catch (e) { return 'sito ufficiale'; } };
+const nomeSitoSq = u => { try { if (/torneodelpretefavreg\.github\.io\/tdp/i.test(u)) return 'sito della squadra'; if (/portalefipav\.net/i.test(u)) return 'sito della FIPAV'; const h = new URL(u).hostname.replace(/^www\./, ''); return /centrosportivoitaliano|csi/i.test(h) ? 'sito del CSI' : h; } catch (e) { return 'sito ufficiale'; } };
 function sportDi(sq) { const l = []; (sq || []).forEach(s => { const k = sportSq(s); if (!l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
 function categorieDi(sq) { const l = []; (sq || []).forEach(s => { const k = String(s.categoria || '').trim(); if (k && !l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
 function sportArt(a, sq) { const t = a.squadraId && (sq || []).find(s => s.id === a.squadraId); return String(a.sport || (t ? sportSq(t) : '')).trim(); }
@@ -2940,7 +2998,7 @@ function esito(p, noi) {
   return mio > loro ? 'V' : mio < loro ? 'S' : 'P';
 }
 
-function Tabellino({ s, partite }) {
+function Tabellino({ s, partite, tutte }) {
   const oggi = oggiISO();
   const p = partite.filter(x => x.squadraId === s.id);
   const ult = p.filter(giocata).sort(perDataDesc)[0];
@@ -2951,14 +3009,14 @@ function Tabellino({ s, partite }) {
   const wTc = !ult && !pro ? ['Partita', 'ProssimaPartita'].map(tcU).filter(Boolean) : [];
   if (wTc.length) return (
     <div className="tabellino tab-tc">
-      <a className="tab-hd" href={'#/sport/' + slugSport(s.nome)}>
+      <a className="tab-hd" href={'#/sport/' + slugSq(s, tutte)}>
         <div>{s.categoria && <span className="tab-cat">{s.categoria}</span>}<b>{s.nome}</b><small>{[s.sport, s.campionato].filter(Boolean).join(' · ')}</small></div>
       </a>
       <div className="tab-tc-w">{wTc.map(u => <iframe key={u} className="tc-w" src={u} height="290" loading="lazy" scrolling="no" title={(TC_NOME[tipoTC(u)] || 'Partita') + ' ' + s.nome + ' su Tuttocampo'} />)}</div>
     </div>
   );
   return (
-    <a className="tabellino" href={'#/sport/' + slugSport(s.nome)}>
+    <a className="tabellino" href={'#/sport/' + slugSq(s, tutte)}>
       <div className="tab-hd">
         <div>{s.categoria && <span className="tab-cat">{s.categoria}</span>}<b>{s.nome}</b><small>{[s.sport, s.campionato].filter(Boolean).join(' · ')}</small></div>
         {e && <span className={'esito e-' + e.toLowerCase()}>{{ V: 'VITTORIA', P: 'PAREGGIO', S: 'SCONFITTA' }[e]}</span>}
@@ -3036,7 +3094,7 @@ function BloccoSport({ sport, b = {}, articoli = [] }) {
     <section className="sez">
       <SezHd t={b.titolo || sel || 'Sport'} sub={sel ? 'Risultati e notizie' : 'Le squadre del paese'} link={sel ? '#/sport/' + slugSport(sel) : '#/sport'} label="Risultati e classifiche" />
       {banner.length > 0 && <BannerSport banner={banner} />}
-      {sq.length > 0 && <div className="sport-scroll">{sq.map(s => <Tabellino key={s.id} s={s} partite={sport.partite || []} />)}</div>}
+      {sq.length > 0 && <div className="sport-scroll">{sq.map(s => <Tabellino key={s.id} s={s} partite={sport.partite || []} tutte={sport.squadre} />)}</div>}
       {articoli.length > 0 && <div className="griglia sport-art">{articoli.map(a => <Card key={a.id} a={a} />)}</div>}
     </section>
   );
@@ -3219,7 +3277,7 @@ function BloccoOggi({ dati }) {
     </a>);
   }
   if (partita) {
-    schede.push(<a key="sport" className="og-sch og-link" href={'#/sport/' + slugSport(sqP.nome)}>
+    schede.push(<a key="sport" className="og-sch og-link" href={'#/sport/' + slugSq(sqP, sq)}>
       <span className="og-tit">Prossima partita · {sportSq(sqP)}</span>
       <b className="og-big">{partita.casa} – {partita.ospite}</b>
       <span>{quando(partita.data)}{partita.ora ? ' · ' + partita.ora : ''}{partita.competizione ? ' · ' + partita.competizione : ''}</span>
@@ -3435,11 +3493,11 @@ function vociTicker(dati, pubblicati) {
   const oggi = oggiISO();
   if (T.risultati) sq.forEach(s => {
     const u = pt.filter(p => p.squadraId === s.id && giocata(p)).sort(perDataDesc)[0];
-    if (u) voci.push({ k: 'r' + s.id, tag: [s.sport, s.categoria].filter(Boolean).join(' ') || 'Sport', testo: `${u.casa} ${u.gc}–${u.go} ${u.ospite}`, link: '#/sport/' + slugSport(sportSq(s)), esito: esito(u, s.nome) });
+    if (u) voci.push({ k: 'r' + s.id, tag: [s.sport, s.categoria].filter(Boolean).join(' ') || 'Sport', testo: `${u.casa} ${u.gc}–${u.go} ${u.ospite}`, link: '#/sport/' + slugSq(s, sq), esito: esito(u, s.nome) });
   });
   if (T.prossime) sq.forEach(s => {
     const n = pt.filter(p => p.squadraId === s.id && !giocata(p) && p.data >= oggi).sort(perDataAsc)[0];
-    if (n) voci.push({ k: 'p' + s.id, tag: 'Prossima' + (s.categoria ? ' ' + s.categoria : ''), testo: `${n.casa} – ${n.ospite} · ${fmtGiorno(n.data)}${n.ora ? ' ' + n.ora : ''}`, link: '#/sport/' + slugSport(sportSq(s)) });
+    if (n) voci.push({ k: 'p' + s.id, tag: 'Prossima' + (s.categoria ? ' ' + s.categoria : ''), testo: `${n.casa} – ${n.ospite} · ${fmtGiorno(n.data)}${n.ora ? ' ' + n.ora : ''}`, link: '#/sport/' + slugSq(s, sq) });
   });
   if (T.eventi) { const lim = isoDa(new Date(Date.now() + 14 * 864e5)); evProssimi(dati.agenda).filter(e => e.data <= lim).slice(0, 3).forEach(e => voci.push({ k: 'e' + e.id, tag: 'Agenda', testo: `${e.titolo} · ${fmtGiorno(e.data)}${e.ora ? ' ' + e.ora : ''}`, link: '#/agenda' })); }
   if (T.articoli) pubblicati.slice(0, +T.nArticoli || 4).forEach(a => voci.push({ k: 'a' + a.id, tag: a.categoria || 'Articolo', testo: a.titolo, link: '#/articolo/' + a.id, col: coloreCat(a.categoria) }));
@@ -3816,19 +3874,19 @@ const sigla = n => String(n || '').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/)
 function righeClassifica(t) {
   return String(t || '').split('\n').map(l => l.split(/[;\t]/).map(x => x.trim())).filter(r => r[0]);
 }
-function TabClassifica({ righe, noi }) {
+function TabClassifica({ righe, noi, volley }) {
   const ha = k => righe.some(r => r[k] != null && r[k] !== '');
-  const vnp = ha(3) && ha(4) && ha(5), gol = ha(6) && ha(7), drC = gol || ha(8);
+  const vnp = ha(3) && (ha(4) || volley) && ha(5), gol = ha(6) && ha(7), drC = !volley && (gol || ha(8));
   return (
     <div className="cl2-box"><table className="cl2">
       <thead><tr><th className="pos">#</th><th>Squadra</th><th className="n">Pt</th>{ha(2) && <th className="n">G</th>}
-        {vnp && <><th className="n opz">V</th><th className="n opz">N</th><th className="n opz">P</th></>}
-        {gol && <><th className="n opz">GF</th><th className="n opz">GS</th></>}{drC && <th className="n">DR</th>}</tr></thead>
+        {vnp && <><th className="n opz">V</th>{!volley && <th className="n opz">N</th>}<th className="n opz">P</th></>}
+        {gol && <><th className="n opz" title={volley ? 'Set vinti' : 'Gol fatti'}>{volley ? 'SV' : 'GF'}</th><th className="n opz" title={volley ? 'Set persi' : 'Gol subiti'}>{volley ? 'SP' : 'GS'}</th></>}{drC && <th className="n">DR</th>}</tr></thead>
       <tbody>{righe.map((r, i) => {
         const dr = r[8] != null && r[8] !== '' ? +r[8] : gol ? (+r[6] || 0) - (+r[7] || 0) : 0;
         return <tr key={i} className={norm(r[0]) === norm(noi) ? 'noi' : ''}>
           <td className="pos"><span>{i + 1}</span></td><td className="sq"><span className="sq-in"><i className="stemma">{sigla(r[0])}</i>{r[0]}</span></td><td className="n pt">{r[1] ?? ''}</td>{ha(2) && <td className="n">{r[2] ?? ''}</td>}
-          {vnp && <><td className="n opz">{r[3]}</td><td className="n opz">{r[4]}</td><td className="n opz">{r[5]}</td></>}
+          {vnp && <><td className="n opz">{r[3]}</td>{!volley && <td className="n opz">{r[4]}</td>}<td className="n opz">{r[5]}</td></>}
           {gol && <><td className="n opz">{r[6]}</td><td className="n opz">{r[7]}</td></>}{drC && <td className="n">{dr > 0 ? '+' + dr : dr}</td>}
         </tr>;
       })}</tbody>
@@ -3845,7 +3903,7 @@ function RigaPartita({ p, noi }) {
         <span className={p.ospite === noi ? 'noi' : ''}>{p.ospite}</span>
       </div>
       {g ? <div className="rp-gol"><b>{p.gc}</b><b>{p.go}</b></div> : <div className="rp-ora">{p.ora || '—'}</div>}
-      <div className="rp-fondo">{p.competizione || ''}{e ? <span className="rp-e">{{ V: 'Vinta', P: 'Pari', S: 'Persa' }[e]}</span> : null}</div>
+      <div className="rp-fondo">{[p.competizione, (p.set || []).join('  ')].filter(Boolean).join(' · ')}{e ? <span className="rp-e">{{ V: 'Vinta', P: 'Pari', S: 'Persa' }[e]}</span> : null}</div>
     </div>
   );
 }
@@ -3894,7 +3952,7 @@ function SezioneSquadra({ s, partite, articoli }) {
           <span className="occhiello-sez" style={{ color: coloreCat(sportSq(s)) }}>{[sportSq(s), s.campionato].filter(Boolean).join(' · ')}</span>
           <h2>{s.nome}{s.categoria && <span className="sq-cat">{s.categoria}</span>}</h2>
         </div>
-        {link && <a className="btn btn-s" href={link} target="_blank" rel="noopener">{/centrosportivoitaliano|csi/i.test(link) ? 'Sito del campionato' : 'Sito della squadra'} <IcoFreccia /></a>}
+        {link && <a className="btn btn-s" href={link} target="_blank" rel="noopener">{/centrosportivoitaliano|csi/i.test(link) ? 'Sito del campionato' : /portalefipav\.net/i.test(link) ? 'Sito FIPAV' : 'Sito della squadra'} <IcoFreccia /></a>}
       </header>
       {ult && <a className={'sq-ult' + (ult.immagine ? '' : ' senza-img')} href={'#/articolo/' + ult.id}>
         {ult.immagine && <div className="sq-ult-foto"><img src={imgUrl(ult.immagine, 900)} style={posFoto(ult.immagine)} alt="" /></div>}
@@ -3918,13 +3976,13 @@ function SezioneSquadra({ s, partite, articoli }) {
             {giocate.length > 6 && !tutte && <button className="link-txt sq-altre" onClick={() => setTutte(true)}>Tutti i {giocate.length} risultati</button>}
           </> : widget(wRis, 600))}
           {att === 'calendario' && (prossime.length ? <div className="rp-lista">{prossime.slice(0, 8).map(x => <RigaPartita key={x.id} p={x} noi={s.nome} />)}</div> : widget(wCal, 350))}
-          {att === 'classifica' && (cl.length ? <>{s.classificaNota && <p className="sq-nota-cl">{s.classificaNota}</p>}<TabClassifica righe={cl} noi={s.nome} /></> : widget(wCl, 650))}
+          {att === 'classifica' && (cl.length ? <>{s.classificaNota && <p className="sq-nota-cl">{s.classificaNota}</p>}<TabClassifica righe={cl} noi={s.nome} volley={s.volley} /></> : widget(wCl, 650))}
           {att === 'marcatori' && (marc.length ? <div className="cl2-box"><table className="cl2 marc">
             <thead><tr><th className="pos">#</th><th>Giocatore</th><th className="n">Gol</th><th className="n opz2">Partite a segno</th></tr></thead>
             <tbody>{marc.map((x, i) => <tr key={x.nome}><td className="pos"><span>{i + 1}</span></td><td className="sq">{x.nome}</td><td className="n pt">{x.gol}</td><td className="n opz2">{x.partite}</td></tr>)}</tbody>
           </table></div> : widget(wMarc, 600))}
           {(!p.length && !cl.length && (wRis || wCl || wMarc)) && <p className="tc-nota sq-nota">Dati forniti da Tuttocampo.it</p>}
-          {s.fonteAuto && <p className="tc-nota sq-nota">Dati aggiornati dal sito del {s.nome}</p>}
+          {s.fonteAuto && <p className="tc-nota sq-nota">{s.fonteNome || 'Dati aggiornati dal sito del ' + s.nome}</p>}
         </div>
       </> : <div className="sq-vuoto">{link ? <>Risultati e classifica arriveranno presto. Intanto li trovi sul <a href={link} target="_blank" rel="noopener">{nomeSitoSq(link)}</a>.</> : 'Risultati e classifica arriveranno presto.'}</div>}
       {altriArt.length > 0 && <div className="sq-art">
@@ -3942,8 +4000,11 @@ function PaginaSport({ sport, pubblicati, sportSel }) {
   const partite = sport.partite || [];
   const artSport = pubblicati.filter(isArtSport);
   const sel = squadre.find(x => slugSq(x, squadre) === sportSel)
+    || (sportSel && squadre.find(x => slugSport(x.nome) === sportSel))
     || (sportSel && squadre.find(x => slugSport(sportSq(x)) === sportSel))
     || squadre[0] || null;
+  const selId = sel ? sel.id : '';
+  useEffect(() => { const x = document.querySelector('.sq-scelta a.on'), n = x && x.parentNode; if (n) n.scrollLeft = Math.max(0, x.offsetLeft - n.offsetLeft - (n.clientWidth - x.offsetWidth) / 2); }, [selId]);
   const nomeSport = sel ? sportSq(sel) : '';
   const unicaDelloSport = sel && squadre.filter(x => norm(sportSq(x)) === norm(nomeSport)).length === 1;
   const artSq = sel ? artSport.filter(a => a.squadraId === sel.id || (!a.squadraId && unicaDelloSport && norm(sportArt(a, squadre)) === norm(nomeSport))) : [];
@@ -5999,7 +6060,8 @@ function GestioneSport({ ricarica, avvisa, dati }) {
           <label className="campo"><span>Categoria</span><input className="input" list="lp-cat-l" value={formSq.categoria || ''} placeholder="Maschile, Femminile, Under 15…" onChange={e => setFormSq({ ...formSq, categoria: e.target.value })} />
             <datalist id="lp-cat-l">{[...new Set([...categorieDi(sq), ...CAT_SUGG])].map(x => <option key={x} value={x} />)}</datalist></label>
           <label className="campo"><span>Campionato</span><input className="input" value={formSq.campionato} placeholder="Prima categoria girone B" onChange={e => setFormSq({ ...formSq, campionato: e.target.value })} /></label>
-          <label className="campo largo"><span>Link a classifica e calendario ufficiali (facoltativo)</span><input className="input" value={formSq.link || ''} placeholder="https://…" onChange={e => setFormSq({ ...formSq, link: e.target.value })} /></label>
+          <label className="campo largo"><span>Link a classifica e calendario ufficiali (facoltativo)</span><input className="input" value={formSq.link || ''} placeholder="https://…" onChange={e => setFormSq({ ...formSq, link: e.target.value })} />
+            <span className="nota">{rifFipav(formSq) ? 'Link FIPAV riconosciuto: risultati, calendario e classifica si aggiornano da soli.' : /portalefipav/i.test(formSq.link || '') ? 'Per l\'aggiornamento automatico scegli sul portale FIPAV sia il campionato sia la società, premi Cerca e copia l\'indirizzo della pagina.' : 'Pallavolo: con il link del portale FIPAV (campionato e società scelti) i risultati si aggiornano da soli.'}</span></label>
           <label className="campo largo"><span>Classifica: una squadra per riga, nel formato  Squadra ; Punti ; Giocate ; Vinte ; Pari ; Perse ; Gol fatti ; Gol subiti  (le ultime cinque sono facoltative)</span>
             <textarea className="input" style={{ minHeight: 150, fontFamily: 'monospace', fontSize: 14 }} value={formSq.classifica} placeholder={'Squadra A; 12; 5; 4; 0; 1; 14; 6\nSquadra B; 10; 5; 3; 1; 1; 9; 7'} onChange={e => setFormSq({ ...formSq, classifica: e.target.value })} /></label>
         </div>
@@ -6611,7 +6673,8 @@ function App() {
   useEffect(() => Auth.osserva(u => setLoggato(!!u)), [inRedazione]);
   const numeriPL = useNumeriProLoco();
   const sportEst = useSportEsterno(dati && dati.sport);
-  const datiV = useMemo(() => dati && { ...dati, sport: unisciSport(dati.sport, sportEst), numeri: { ...(dati.numeri || {}), numeri: unisciNumeri((dati.numeri || {}).numeri, numeriPL, !!(dati.numeri || {}).mostraUltimoPL) } }, [dati, numeriPL, sportEst]);
+  const fipav = useFipav(dati && dati.sport);
+  const datiV = useMemo(() => dati && { ...dati, sport: unisciFipav(unisciSport(dati.sport, sportEst), fipav), numeri: { ...(dati.numeri || {}), numeri: unisciNumeri((dati.numeri || {}).numeri, numeriPL, !!(dati.numeri || {}).mostraUltimoPL) } }, [dati, numeriPL, sportEst, fipav]);
   const pubblicati = useMemo(() => {
     if (!dati) return [];
     const ora = Date.now();
