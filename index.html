@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-26.5">
+<meta name="lp-versione" content="2026-12-26.6">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -637,7 +637,9 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.55}
 .tk-nastro{display:flex;width:max-content;height:100%;align-items:center;animation:scorri 40s linear infinite}
 .tk-nastro.fermo{animation:none}
 .tk-vis:has(.fermo){overflow-x:auto;scrollbar-width:none}
-.ticker:hover .tk-nastro,.ticker:focus-within .tk-nastro{animation-play-state:paused}
+/* si ferma sotto il mouse o quando ci si arriva con la tastiera; dopo un clic (.va) riparte subito */
+@media(hover:hover){.ticker:not(.va):hover .tk-nastro{animation-play-state:paused}}
+.ticker:has(a:focus-visible) .tk-nastro{animation-play-state:paused}
 @keyframes scorri{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .tk-voce{display:inline-flex;align-items:center;gap:8px;padding:0 20px;white-space:nowrap;height:100%;position:relative}
 .tk-voce::after{content:'';position:absolute;right:0;top:12px;bottom:12px;width:1px;background:rgba(255,255,255,.16)}
@@ -3581,8 +3583,9 @@ function Ticker({ dati, pubblicati }) {
     const prop = { key: v.k + copia, className: 'tk-voce' + (v.cls ? ' ' + v.cls : ''), 'aria-hidden': copia ? 'true' : undefined, tabIndex: copia ? -1 : undefined };
     return v.link ? <a href={v.link} {...prop}>{dentro}</a> : <span {...prop}>{dentro}</span>;
   });
+  const dopoClic = e => { const a = e.target.closest('a'); if (!a || !e.detail) return; a.blur(); e.currentTarget.classList.add('va'); };
   return (
-    <div className="ticker" role="region" aria-label="Ultime notizie e risultati">
+    <div className="ticker" role="region" aria-label="Ultime notizie e risultati" onClick={dopoClic} onMouseLeave={e => e.currentTarget.classList.remove('va')}>
       <span className="tk-lab">Le ultime</span>
       <div className="tk-vis">
         <div className={'tk-nastro' + (MOTO_RIDOTTO ? ' fermo' : '')} style={{ animationDuration: durata + 's' }}>{lista('')}{!MOTO_RIDOTTO && lista('-2')}</div>
