@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-28.1">
+<meta name="lp-versione" content="2026-12-30.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4083,8 +4083,7 @@ function PaginaSport({ sport, pubblicati, sportSel }) {
   const gruppo = sel ? squadre.filter(x => stessaSoc(x, sel)) : [];
   useEffect(() => { document.querySelectorAll('.sq-scelta a.on, .sq-gruppo a.on').forEach(x => { const n = x.parentNode; n.scrollLeft = Math.max(0, x.offsetLeft - n.offsetLeft - (n.clientWidth - x.offsetWidth) / 2); }); }, [selId]);
   const nomeSport = sel ? sportSq(sel) : '';
-  const unicaDelloSport = sel && squadre.filter(x => norm(sportSq(x)) === norm(nomeSport)).length === 1;
-  const artSq = sel ? artSport.filter(a => a.squadraId === sel.id || (!a.squadraId && unicaDelloSport && norm(sportArt(a, squadre)) === norm(nomeSport))) : [];
+  const artSq = sel ? artSport.filter(a => a.squadraId === sel.id || (!a.squadraId && norm(sportArt(a, squadre)) === norm(nomeSport))) : [];
   const altri = artSport.filter(a => !artSq.includes(a));
   const banner = bannerAttivi(sport, nomeSport);
   if (!squadre.length && !artSport.length && !banner.length) return <><div className="pag-hd"><h1>Sport</h1></div><div className="vuoto">I risultati delle squadre del paese arriveranno presto.</div></>;
@@ -5322,16 +5321,20 @@ function CampoGalleria({ foto, onChange, avvisa }) {
     setOcc(''); onChange([...(foto || []), ...nuove]);
   };
   const setDid = (i, v) => onChange(foto.map((x, k) => k === i ? { ...x, didascalia: v } : x));
+  const scambia = (i, j) => { const l = [...foto]; [l[i], l[j]] = [l[j], l[i]]; onChange(l); };
   return (
-    <div className="campo largo"><span>Galleria fotografica (facoltativa)</span>
+    <div className="campo largo campo-gal"><span>Altre foto{(foto || []).length ? ' (' + foto.length + ')' : ' (facoltative)'}</span>
+      <p className="nota" style={{ margin: '0 0 8px' }}>Si vedono in fondo all'articolo, nella sezione «Fotografie», e si aprono a tutto schermo. Puoi sceglierne più di una alla volta.</p>
       {(foto || []).length > 0 && <div className="thumbs" style={{ marginBottom: 8 }}>{foto.map((x, i) => (
         <div className="thumb" key={i}><img src={imgUrl(x.url, 300)} style={posFoto(x.url)} alt="" />
           <div className="p"><input className="input" placeholder="Didascalia" value={x.didascalia || ''} onChange={e => setDid(i, e.target.value)} />
-            <div className="azioni"><button type="button" className="btn btn-s" onClick={() => setMod(i)}>Modifica</button>
+            <div className="azioni">{foto.length > 1 && <><button type="button" className="btn btn-s" disabled={i === 0} onClick={() => scambia(i, i - 1)} aria-label="Sposta prima" title="Sposta prima">←</button>
+              <button type="button" className="btn btn-s" disabled={i === foto.length - 1} onClick={() => scambia(i, i + 1)} aria-label="Sposta dopo" title="Sposta dopo">→</button></>}
+            <button type="button" className="btn btn-s" onClick={() => setMod(i)}>Modifica</button>
             <button type="button" className="btn btn-s btn-d" onClick={() => onChange(foto.filter((_, k) => k !== i))}>Togli</button></div></div>
         </div>))}</div>}
       {mod >= 0 && foto[mod] && <EditorFoto url={foto[mod].url} avvisa={avvisa} onChiudi={() => setMod(-1)} onSalva={u => { onChange(foto.map((x, k) => k === mod ? { ...x, url: u } : x)); setMod(-1); }} />}
-      <label className="btn" style={{ alignSelf: 'flex-start', cursor: 'pointer' }}>{occ ? 'Caricamento ' + occ : '+ Aggiungi foto'}
+      <label className="btn" style={{ alignSelf: 'flex-start', cursor: 'pointer' }}>{occ ? 'Caricamento ' + occ : '+ Aggiungi altre foto'}
         <input type="file" accept="image/*" multiple hidden onChange={carica} disabled={!!occ} /></label>
     </div>
   );
@@ -5645,23 +5648,25 @@ function Editor({ iniziale, utente, categorie, avvisa, chiudi, sport }) {
           {a.categoria === 'Cinema' && <PannelloCinema a={a} set={set} />}
           {(a.categoria === 'Sport' || a.sport || a.squadraId) && (() => {
             const sq = (sport && sport.squadre) || [];
-            const sp = sportDi(sq);
+            const sp = sportDi(sq), piu = g => sq.filter(x => sportSq(x) === g).length > 1;
+            const gen = !a.squadraId && sp.find(g => piu(g) && norm(g) === norm(a.sport || ''));
             return <div className="pannello"><h3>Sport</h3><div className="campi">
-              <label className="campo"><span>Squadra (facoltativo)</span><select className="sel" value={a.squadraId || ''} onChange={e => { const id = e.target.value; const t = sq.find(x => x.id === id); setA(x => ({ ...x, squadraId: id, sport: t ? (t.sport || '') : x.sport })); }}>
+              <label className="campo"><span>Squadra (facoltativo)</span><select className="sel" value={a.squadraId || (gen ? 'sport:' + gen : '')} onChange={e => { const id = e.target.value; if (id.startsWith('sport:')) { setA(x => ({ ...x, squadraId: '', sport: id.slice(6) })); return; } const t = sq.find(x => x.id === id); setA(x => ({ ...x, squadraId: id, sport: t ? (t.sport || '') : x.sport })); }}>
                 <option value="">— nessuna squadra in particolare —</option>
                 {a.squadraId && !sq.find(x => x.id === a.squadraId) && <option value={a.squadraId}>(squadra eliminata)</option>}
-                {sp.map(g => <optgroup key={g} label={g}>{sq.filter(x => sportSq(x) === g).map(x => <option key={x.id} value={x.id}>{x.nome}{x.categoria ? ' · ' + x.categoria : ''}</option>)}</optgroup>)}
+                {sp.map(g => <optgroup key={g} label={g}>{piu(g) && <option value={'sport:' + g}>Tutte le squadre di {g.toLowerCase()} (articolo generale)</option>}{sq.filter(x => sportSq(x) === g).map(x => <option key={x.id} value={x.id}>{x.nome}{x.categoria ? ' · ' + x.categoria : ''}</option>)}</optgroup>)}
               </select></label>
               <label className="campo"><span>Sport</span><input className="input" list="lp-sport-ed" value={a.sport || ''} placeholder="Calcio, Pallavolo…" onChange={e => set('sport', e.target.value)} />
                 <datalist id="lp-sport-ed">{[...new Set([...sp.filter(x => x !== 'Altri sport'), ...SPORT_SUGG])].map(x => <option key={x} value={x} />)}</datalist></label>
               <label className="spunta" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={!a.soloSport} onChange={e => set('soloSport', !e.target.checked)} /> Anche in prima pagina</label>
             </div>
-            <p className="nota" style={{ margin: '8px 0 0' }}>L'articolo compare sempre nella sezione Sport, nella scheda del suo sport. Con <b>Anche in prima pagina</b> spuntato entra anche negli articoli automatici della prima pagina (blocco Sport e Ultimi articoli).</p>
+            <p className="nota" style={{ margin: '8px 0 0' }}>L'articolo compare sempre nella sezione Sport, nella scheda della squadra scelta. Se parla di più squadre scegli <b>Tutte le squadre di…</b>: lo vedrà chi apre una qualsiasi di quelle. Con <b>Anche in prima pagina</b> spuntato entra anche negli articoli automatici della prima pagina (blocco Sport e Ultimi articoli).</p>
             </div>;
           })()}
           <div className="pannello"><div className="campi">
             <CampoImmagine valore={a.immagine} onChange={v => set('immagine', v)} avvisa={avvisa} etichetta="Immagine principale" />
             <label className="campo largo"><span>Didascalia</span><input className="input" value={a.didascalia} onChange={e => set('didascalia', e.target.value)} /></label>
+            <CampoGalleria foto={a.galleria} onChange={v => set('galleria', v)} avvisa={avvisa} />
           </div></div>
           <div className="pannello">
             <div className="campo"><span>Testo</span>
@@ -5669,7 +5674,6 @@ function Editor({ iniziale, utente, categorie, avvisa, chiudi, sport }) {
                 : <EditorTesto valore={a.testo || ''} onChange={v => set('testo', v)} placeholder="Scrivi qui l'articolo…" />}
             </div>
           </div>
-          <div className="pannello"><div className="campi"><CampoGalleria foto={a.galleria} onChange={v => set('galleria', v)} avvisa={avvisa} /></div></div>
         </fieldset>
         <div className="ed-prev" onClickCapture={e => { if (e.target.closest('a')) e.preventDefault(); }}>
           <div className="ed-prev-tit">Anteprima in prima pagina</div>
