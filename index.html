@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-30.1">
+<meta name="lp-versione" content="2026-12-30.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -620,6 +620,11 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.55}
 .blocco-ed .hd b{font-size:15px}
 .login{max-width:420px;margin:44px auto;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:13px;box-shadow:var(--ombra)}
 .login h2{font-family:var(--font-t);font-weight:800;letter-spacing:-.035em;color:var(--ink);margin:0;text-align:center;font-size:26px}
+.scelta-sq{display:flex;flex-direction:column;gap:12px}
+.scelta-sq small{display:block;font-weight:700;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.scelta-sq>div>div{display:flex;flex-wrap:wrap;gap:7px}
+.scelta-sq button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.scelta-sq button.on{background:var(--bordeaux);border-color:var(--bordeaux);color:#fff}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .thumb{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
 .thumb img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--bg-2)}
@@ -1802,6 +1807,7 @@ function voceIndice(a) {
     // sport: disciplina, squadra collegata e "solo nella sezione Sport"
     ...(isArtSport(a) && a.sport ? { sport: String(a.sport).trim() } : {}),
     ...(isArtSport(a) && a.squadraId ? { squadraId: a.squadraId } : {}),
+    ...(isArtSport(a) && (a.squadreIds || []).length > 1 ? { squadreIds: a.squadreIds } : {}),
     ...(isArtSport(a) && a.soloSport ? { soloSport: true } : {}),
     // cinema: film recensito, voto e "solo nella sezione Cinema"
     ...(isArtCinema(a) && a.film ? { film: String(a.film).trim() } : {}),
@@ -1973,13 +1979,15 @@ const linkSq = s => { const u = String((s && s.link) || '').trim(); return /^htt
 const nomeSitoSq = u => { try { if (/torneodelpretefavreg\.github\.io\/tdp/i.test(u)) return 'sito della squadra'; if (/portalefipav\.net/i.test(u)) return 'sito della FIPAV'; if (/tuttocampo\.it/i.test(u)) return 'sito di Tuttocampo'; const h = new URL(u).hostname.replace(/^www\./, ''); return /centrosportivoitaliano|csi/i.test(h) ? 'sito del CSI' : h; } catch (e) { return 'sito ufficiale'; } };
 function sportDi(sq) { const l = []; (sq || []).forEach(s => { const k = sportSq(s); if (!l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
 function categorieDi(sq) { const l = []; (sq || []).forEach(s => { const k = String(s.categoria || '').trim(); if (k && !l.some(x => norm(x) === norm(k))) l.push(k); }); return l; }
+/* le squadre di cui parla l'articolo: una (squadraId) o più (squadreIds) */
+const sqArt = a => (a.squadreIds || []).length ? a.squadreIds : a.squadraId ? [a.squadraId] : [];
 function sportArt(a, sq) { const t = a.squadraId && (sq || []).find(s => s.id === a.squadraId); return String(a.sport || (t ? sportSq(t) : '')).trim(); }
 /* l'articolo rientra nel filtro sport / categoria scelto? */
 function artNelFiltro(a, sq, sport, cat) {
   if (!isArtSport(a)) return false;
-  const t = a.squadraId && (sq || []).find(s => s.id === a.squadraId);
-  if (sport && norm(sportArt(a, sq)) !== norm(sport)) return false;
-  if (cat && !(t && norm(t.categoria) === norm(cat))) return false;
+  const t = (sq || []).filter(s => sqArt(a).includes(s.id));
+  if (sport && norm(sportArt(a, sq)) !== norm(sport) && !t.some(x => norm(sportSq(x)) === norm(sport))) return false;
+  if (cat && !t.some(x => norm(x.categoria) === norm(cat))) return false;
   return true;
 }
 
@@ -4083,7 +4091,7 @@ function PaginaSport({ sport, pubblicati, sportSel }) {
   const gruppo = sel ? squadre.filter(x => stessaSoc(x, sel)) : [];
   useEffect(() => { document.querySelectorAll('.sq-scelta a.on, .sq-gruppo a.on').forEach(x => { const n = x.parentNode; n.scrollLeft = Math.max(0, x.offsetLeft - n.offsetLeft - (n.clientWidth - x.offsetWidth) / 2); }); }, [selId]);
   const nomeSport = sel ? sportSq(sel) : '';
-  const artSq = sel ? artSport.filter(a => a.squadraId === sel.id || (!a.squadraId && norm(sportArt(a, squadre)) === norm(nomeSport))) : [];
+  const artSq = sel ? artSport.filter(a => sqArt(a).includes(sel.id) || (!sqArt(a).length && norm(sportArt(a, squadre)) === norm(nomeSport))) : [];
   const altri = artSport.filter(a => !artSq.includes(a));
   const banner = bannerAttivi(sport, nomeSport);
   if (!squadre.length && !artSport.length && !banner.length) return <><div className="pag-hd"><h1>Sport</h1></div><div className="vuoto">I risultati delle squadre del paese arriveranno presto.</div></>;
@@ -5649,18 +5657,25 @@ function Editor({ iniziale, utente, categorie, avvisa, chiudi, sport }) {
           {(a.categoria === 'Sport' || a.sport || a.squadraId) && (() => {
             const sq = (sport && sport.squadre) || [];
             const sp = sportDi(sq), piu = g => sq.filter(x => sportSq(x) === g).length > 1;
-            const gen = !a.squadraId && sp.find(g => piu(g) && norm(g) === norm(a.sport || ''));
+            const scelte = sqArt(a).filter(id => sq.some(x => x.id === id));
+            const cambiaSq = t => setA(x => {
+              const ora = sqArt(x).filter(id => sq.some(y => y.id === id)), l = ora.includes(t.id) ? ora.filter(id => id !== t.id) : [...ora, t.id];
+              const prima = sq.find(y => y.id === l[0]);
+              return { ...x, squadraId: l[0] || '', squadreIds: l.length > 1 ? l : [], sport: prima ? (prima.sport || '') : '' };
+            });
+            const gen = !scelte.length && sp.find(g => piu(g) && norm(g) === norm(a.sport || ''));
             return <div className="pannello"><h3>Sport</h3><div className="campi">
-              <label className="campo"><span>Squadra (facoltativo)</span><select className="sel" value={a.squadraId || (gen ? 'sport:' + gen : '')} onChange={e => { const id = e.target.value; if (id.startsWith('sport:')) { setA(x => ({ ...x, squadraId: '', sport: id.slice(6) })); return; } const t = sq.find(x => x.id === id); setA(x => ({ ...x, squadraId: id, sport: t ? (t.sport || '') : x.sport })); }}>
-                <option value="">— nessuna squadra in particolare —</option>
-                {a.squadraId && !sq.find(x => x.id === a.squadraId) && <option value={a.squadraId}>(squadra eliminata)</option>}
-                {sp.map(g => <optgroup key={g} label={g}>{piu(g) && <option value={'sport:' + g}>Tutte le squadre di {g.toLowerCase()} (articolo generale)</option>}{sq.filter(x => sportSq(x) === g).map(x => <option key={x.id} value={x.id}>{x.nome}{x.categoria ? ' · ' + x.categoria : ''}</option>)}</optgroup>)}
-              </select></label>
+              <div className="campo largo"><span>Squadre (facoltativo, anche più di una)</span>
+                <div className="scelta-sq">{sp.map(g => { const l = sq.filter(x => sportSq(x) === g); return (
+                  <div key={g} role="group" aria-label={g}><small>{g}</small><div>
+                    {piu(g) && <button type="button" className={gen === g ? 'on' : ''} aria-pressed={gen === g} onClick={() => setA(x => ({ ...x, squadraId: '', squadreIds: [], sport: gen === g ? '' : g }))}>Tutte</button>}
+                    {l.map(x => { const on = scelte.includes(x.id); return <button type="button" key={x.id} className={on ? 'on' : ''} aria-pressed={on} onClick={() => cambiaSq(x)}>{l.some(y => y !== x && y.nome === x.nome) ? (x.categoria || x.nome) : x.nome}</button>; })}
+                  </div></div>); })}</div></div>
               <label className="campo"><span>Sport</span><input className="input" list="lp-sport-ed" value={a.sport || ''} placeholder="Calcio, Pallavolo…" onChange={e => set('sport', e.target.value)} />
                 <datalist id="lp-sport-ed">{[...new Set([...sp.filter(x => x !== 'Altri sport'), ...SPORT_SUGG])].map(x => <option key={x} value={x} />)}</datalist></label>
               <label className="spunta" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={!a.soloSport} onChange={e => set('soloSport', !e.target.checked)} /> Anche in prima pagina</label>
             </div>
-            <p className="nota" style={{ margin: '8px 0 0' }}>L'articolo compare sempre nella sezione Sport, nella scheda della squadra scelta. Se parla di più squadre scegli <b>Tutte le squadre di…</b>: lo vedrà chi apre una qualsiasi di quelle. Con <b>Anche in prima pagina</b> spuntato entra anche negli articoli automatici della prima pagina (blocco Sport e Ultimi articoli).</p>
+            <p className="nota" style={{ margin: '8px 0 0' }}>L'articolo compare sempre nella sezione Sport, nella pagina di ogni squadra scelta. Con <b>Tutte</b> lo vede chi apre una qualsiasi squadra di quello sport. Con <b>Anche in prima pagina</b> spuntato entra anche negli articoli automatici della prima pagina (blocco Sport e Ultimi articoli).</p>
             </div>;
           })()}
           <div className="pannello"><div className="campi">
