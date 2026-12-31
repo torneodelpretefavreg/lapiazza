@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-30.2">
+<meta name="lp-versione" content="2026-12-31.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1497,7 +1497,12 @@ a.og-link:hover .og-big{color:var(--bordeaux)}
   main{padding:22px 0 44px}
   .wrap{padding:0 16px}
   .sez{margin-bottom:44px}
-  .sez-hd{margin-bottom:18px}
+  /* titolo e link vanno a capo da soli se non ci stanno sulla stessa riga: mai uno sopra l'altro */
+  .sez-hd{margin-bottom:18px;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+  .sez-hd>div{display:contents}
+  .sez-hd>div>.occhiello-sez{flex:0 0 100%;margin:0}
+  .sez-hd>div>h2{flex:0 1 auto;min-width:0;max-width:100%;margin-right:auto;overflow-wrap:break-word}
+  .sez-hd>.vedi{flex:none;max-width:100%}
   .griglia,.riga{grid-template-columns:minmax(0,1fr);gap:0}
   .griglia>.pezzo,.riga>.pezzo{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:14px;align-items:start;padding:16px 0;border-left:0;border-top:1px solid var(--line)}
   .griglia>.pezzo:first-child,.riga>.pezzo:first-child{border-top:0;padding-top:0}
