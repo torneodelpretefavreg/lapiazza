@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-31.1">
+<meta name="lp-versione" content="2026-12-31.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -317,7 +317,7 @@ table.clas tr.noi td{background:var(--bordeaux-ch);color:var(--bordeaux);font-we
 .voce.senza{grid-template-columns:1fr;padding:16px 18px}
 .voce img{width:124px;height:100%;min-height:96px;object-fit:cover;border-radius:12px;background:var(--bg-2)}
 .voce h3{margin:7px 0 4px;font-family:var(--font-t);font-weight:700;font-size:19px;line-height:1.2;letter-spacing:-.025em}
-.voce:hover h3{color:var(--bordeaux)}
+@media(hover:hover){.voce:hover h3{color:var(--bordeaux)}}
 .voce p{margin:0 0 4px;font-size:14.5px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:520px){.voce{grid-template-columns:92px 1fr;gap:12px}.voce img{width:92px}}
 
@@ -1036,7 +1036,7 @@ a.t-orecchio:hover b{color:var(--bordeaux)}
 .apertura:hover .ap-foto img{transform:scale(1.02)}
 .ap-c{display:flex;flex-direction:column;gap:16px;min-width:0}
 .apertura h2{font-family:var(--serif);font-weight:700;font-size:clamp(32px,3.9vw,54px);line-height:1.07;letter-spacing:-.01em;margin:0;transition:color .15s}
-.apertura:hover h2{color:var(--bordeaux)}
+@media(hover:hover){.apertura:hover h2{color:var(--bordeaux)}}
 .apertura p{margin:0;font-size:clamp(17px,1.5vw,19.5px);line-height:1.5;color:var(--ink-2)}
 .apertura .meta{font-size:13.5px;color:var(--muted)}
 .leggi{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-t);font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--bordeaux);margin-top:2px;transition:gap .15s}
@@ -1055,7 +1055,7 @@ a.t-orecchio:hover b{color:var(--bordeaux)}
 .pz-ph span{font-family:var(--serif);font-weight:700;font-size:60px;color:rgba(255,255,255,.9)}
 .pz-c{display:flex;flex-direction:column;gap:8px;min-width:0}
 .pezzo h3{font-family:var(--serif);font-weight:700;font-size:23px;line-height:1.2;letter-spacing:-.005em;margin:0;transition:color .15s}
-.pezzo:hover h3{color:var(--bordeaux)}
+@media(hover:hover){.pezzo:hover h3{color:var(--bordeaux)}}
 .pezzo p{margin:0;font-size:15.5px;line-height:1.55;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pezzo .meta{font-size:13px;color:var(--muted)}
 .pezzo.grande{gap:18px}
@@ -1227,7 +1227,7 @@ a.t-orecchio:hover b{color:var(--bordeaux)}
 @keyframes pulsa-b{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{box-shadow:0 0 0 7px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
 @media(prefers-reduced-motion:reduce){.sq-ult-tag i{animation:none}}
 .sq-ult h3{font-family:var(--serif);font-weight:700;font-size:clamp(22px,2.4vw,30px);line-height:1.15;margin:0;transition:color .15s}
-.sq-ult:hover h3{color:var(--bordeaux)}
+@media(hover:hover){.sq-ult:hover h3{color:var(--bordeaux)}}
 .sq-ult p{margin:0;color:var(--ink-2);font-size:16px;line-height:1.5}
 .sq-ult .meta{font-size:13px;color:var(--muted)}
 .sq-ult:hover .leggi{gap:12px}
@@ -1400,7 +1400,7 @@ a.og-link:hover .og-big{color:var(--bordeaux)}
 .picc>img{width:92px;height:92px;flex:none;object-fit:cover;border-radius:10px;background:var(--bg-2)}
 .picc>div{min-width:0;flex:1}
 .picc h3{font-family:var(--serif);font-weight:700;font-size:17.5px;line-height:1.22;margin:4px 0 5px;overflow-wrap:break-word}
-.picc:hover h3{color:var(--bordeaux)}
+@media(hover:hover){.picc:hover h3{color:var(--bordeaux)}}
 .picc .meta{font-size:12.5px;color:var(--muted)}
 @media(max-width:960px){.picc-gr{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.picc-gr{grid-template-columns:minmax(0,1fr);gap:0}.picc{padding:12px 0;border-top:1px solid var(--line)}.picc:first-child{border-top:0;padding-top:0}.picc>img{width:76px;height:76px}}
@@ -2840,8 +2840,12 @@ function Kicker({ c }) {
   if (!c) return null;
   return <span className="kicker" style={{ color: coloreCat(c) }}>{c}</span>;
 }
+/* negli articoli di sport l'etichetta dice quale sport: Calcio, Futsal, Pallavolo… invece del generico "Sport" */
+const nomeSportBreve = s => /^calcio a (5|cinque)$/i.test(s) ? 'Futsal' : s;
+const etichettaArt = a => { const s = a.categoria === 'Sport' ? String(a.sport || '').trim() : ''; return s ? { t: nomeSportBreve(s), col: coloreCat(s) } : { t: a.categoria, col: coloreCat(a.categoria) }; };
+function KickerArt({ a }) { const e = etichettaArt(a); return e.t ? <span className="kicker" style={{ color: e.col }}>{e.t}</span> : null; }
 function Etichette({ a }) {
-  return <div className="etichette"><Kicker c={a.categoria} /><Nuovo a={a} />{a.daPubblicare && <span className="da-pubbl">Da pubblicare</span>}</div>;
+  return <div className="etichette"><KickerArt a={a} /><Nuovo a={a} />{a.daPubblicare && <span className="da-pubbl">Da pubblicare</span>}</div>;
 }
 
 const ICONE_TAB = {
@@ -3580,7 +3584,7 @@ function vociTicker(dati, pubblicati) {
     if (n) voci.push({ k: 'p' + s.id, tag: 'Prossima' + (s.categoria ? ' ' + s.categoria : ''), testo: `${n.casa} – ${n.ospite} · ${fmtGiorno(n.data)}${n.ora ? ' ' + n.ora : ''}`, link: '#/sport/' + slugSq(s, tutteSq) });
   });
   if (T.eventi) { const lim = isoDa(new Date(Date.now() + 14 * 864e5)); evProssimi(dati.agenda).filter(e => e.data <= lim).slice(0, 3).forEach(e => voci.push({ k: 'e' + e.id, tag: 'Agenda', testo: `${e.titolo} · ${fmtGiorno(e.data)}${e.ora ? ' ' + e.ora : ''}`, link: '#/agenda/' + e.id })); }
-  if (T.articoli) pubblicati.slice(0, +T.nArticoli || 4).forEach(a => voci.push({ k: 'a' + a.id, tag: a.categoria || 'Articolo', testo: a.titolo, link: '#/articolo/' + a.id, col: coloreCat(a.categoria) }));
+  if (T.articoli) pubblicati.slice(0, +T.nArticoli || 4).forEach(a => voci.push({ k: 'a' + a.id, tag: etichettaArt(a).t || 'Articolo', testo: a.titolo, link: '#/articolo/' + a.id, col: etichettaArt(a).col }));
   return voci;
 }
 const MOTO_RIDOTTO = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
@@ -3801,7 +3805,7 @@ function VistaArticolo({ a, social, fineRef, onCondividi = () => {}, piace = nul
   const gal = a.galleria || [];
   return (
     <article className="art">
-      <div className="art-sport"><Kicker c={a.categoria} />{isArtSport(a) && a.sport && <a className="vedi" href={'#/sport/' + slugSport(a.sport)}>Risultati {a.sport} <IcoFreccia /></a>}{isArtCinema(a) && <a className="vedi" href="#/cinema">Film in sala <IcoFreccia /></a>}</div>
+      <div className="art-sport"><KickerArt a={a} />{isArtSport(a) && a.sport && <a className="vedi" href={'#/sport/' + slugSport(a.sport)}>Risultati {nomeSportBreve(a.sport)} <IcoFreccia /></a>}{isArtCinema(a) && <a className="vedi" href="#/cinema">Film in sala <IcoFreccia /></a>}</div>
       <h1>{a.titolo || 'Senza titolo'}</h1>
       {a.occhiello && <p className="occhiello">{a.occhiello}</p>}
       <div className="autore">
@@ -3937,7 +3941,7 @@ function Archivio({ pubblicati, categorie, cat0 }) {
             <a className={'voce' + (a.immagine ? '' : ' senza')} href={'#/articolo/' + a.id}>
               {a.immagine && <img src={imgUrl(a.immagine, 260)} style={posFoto(a.immagine)} alt="" loading="lazy" />}
               <div>
-                <div className="etichette"><Kicker c={a.categoria} /><Nuovo a={a} /></div>
+                <div className="etichette"><KickerArt a={a} /><Nuovo a={a} /></div>
                 <h3>{a.titolo}</h3>
                 <p>{a.occhiello || riassunto(a.sommario, 150)}</p>
                 <div className="nota" style={{ fontSize: 13 }}>{metaArticolo(a)}</div>
