@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="lp-versione" content="2026-12-31.2">
+<meta name="lp-versione" content="2027-01-02.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1175,15 +1175,27 @@ a.t-orecchio:hover b{color:var(--bordeaux)}
 .sq-scelta a:hover{border-color:var(--ink-2)}
 .sq-scelta a.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .sq-scelta a.on small{color:var(--ocra)}
-.sq-gruppo{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;margin:-14px 0 24px;padding:2px}
-.sq-gruppo::-webkit-scrollbar{display:none}
+.sq-gruppo{display:flex;flex-wrap:wrap;gap:8px;margin:-14px 0 24px;padding:2px}
 .sq-gruppo a{flex:none;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14.5px;white-space:nowrap}
 .sq-gruppo a:hover{border-color:var(--ink-2)}
 .sq-gruppo a.on{background:var(--bordeaux);border-color:var(--bordeaux);color:#fff}
+.sq-scelta a small i{font-style:normal}
+/* telefono e tablet stretto: società e squadre tutte visibili, niente da scorrere di lato */
+@media(max-width:760px){
+  .sq-scelta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible;padding:0;margin-bottom:26px}
+  .sq-scelta a{min-width:0;padding:13px 6px 11px;align-items:center;text-align:center;border-radius:14px;gap:4px}
+  .sq-scelta a::before{left:14px;right:14px;top:0;bottom:auto;width:auto;height:3px;border-radius:0 0 3px 3px}
+  .sq-scelta a small{font-size:10px;letter-spacing:.06em}
+  .sq-scelta a small i{display:none}
+  .sq-scelta a b{font-size:clamp(13.5px,4.1vw,16px);line-height:1.15;max-width:100%;overflow-wrap:break-word}
+  .sq-gruppo{gap:7px;padding:0;margin:-10px 0 22px}
+  .sq-gruppo a{padding:7px 12px;font-size:13.5px}
+}
 .sq-sez{margin-bottom:60px}
 .sq-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:3px solid var(--ink);padding-top:14px;margin-bottom:22px}
 .sq-hd h2{font-family:var(--font-t);font-weight:800;font-size:clamp(30px,4vw,44px);letter-spacing:-.04em;line-height:1.02;margin:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .sq-hd .sq-cat{font-size:13px;letter-spacing:0}
+@media(max-width:640px){.sq-hd .sq-cat{display:table;margin:8px 0 0}}
 .stemma{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg-2);color:var(--ink-2);font-style:normal;font-family:var(--font-t);font-weight:800;font-size:11px;letter-spacing:.02em}
 .cp-gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:26px}
 .cp{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px 16px;display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -1265,7 +1277,6 @@ table.cl2 tr.noi td{background:var(--bordeaux-ch)}
 table.cl2 tr.noi .sq{color:var(--bordeaux);font-weight:800}
 table.cl2 tr.noi .stemma{background:var(--bordeaux);color:#fff}
 @media(max-width:640px){
-  .sq-scelta a{min-width:160px;padding:10px 14px}
   .cp-gr{grid-template-columns:minmax(0,1fr);gap:12px}
   .cp-num{font-size:34px}
   .rp{grid-template-columns:50px minmax(0,1fr) auto;padding:12px 14px;column-gap:12px}
@@ -4110,7 +4121,7 @@ function PaginaSport({ sport, pubblicati, sportSel }) {
       <BannerSport key={nomeSport} banner={banner} />
       {societaDi(squadre).length > 1 && <nav className="sq-scelta" aria-label="Società">{societaDi(squadre).map(g => { const x = g[0], on = sel && stessaSoc(sel, x); return (
         <a key={x.id} href={'#/sport/' + slugSq(x, squadre)} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} style={{ '--c': coloreCat(sportSq(x)) }}>
-          <small>{sportSq(x)}{g.length > 1 ? ' · ' + g.length + ' squadre' : x.categoria ? ' · ' + x.categoria : ''}</small><b>{x.nome}</b>
+          <small>{nomeSportBreve(sportSq(x))}<i>{g.length > 1 ? ' · ' + g.length + ' squadre' : x.categoria ? ' · ' + x.categoria : ''}</i></small><b>{x.nome}</b>
         </a>); })}</nav>}
       {sel && gruppo.length > 1 && <nav className="sq-gruppo" aria-label={'Squadre: ' + sel.nome}>{gruppo.map(x => (
         <a key={x.id} href={'#/sport/' + slugSq(x, squadre)} className={sel.id === x.id ? 'on' : ''} aria-current={sel.id === x.id ? 'page' : undefined}>{x.categoria || x.campionato || x.nome}</a>))}</nav>}
